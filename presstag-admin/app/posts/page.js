@@ -83,6 +83,7 @@ export default function PostsPage() {
         limit: LIMIT,
         type: filterType,
         category: filterCategory,
+        lite: true, // list only: skip full article bodies
       });
 
       if (res?.error) throw new Error(res.error);

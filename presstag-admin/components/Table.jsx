@@ -286,7 +286,7 @@ export default function Table({ posts, type, onStatusChange, status }) {
                     </td>
                     <td className="px-4 py-3 text-center">
                       <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                        {article.content && article.content.split(" ").length}
+                        {article.wordCount ?? (article.content && article.content.split(" ").length)}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-center">

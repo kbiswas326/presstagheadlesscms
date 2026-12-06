@@ -12,7 +12,7 @@ const Page = () => {
 
   // Function to update data when status or page changes
   const fetchData = () => {
-    const url = `/api/backend/posts?status=${status}&type=Newsletter&limit=${limit}&page=${currentPage}`;
+    const url = `/api/backend/posts?status=${status}&type=Newsletter&limit=${limit}&page=${currentPage}&lite=1`;
     fetchAllPostedData(url, 'Newsletter');
   };
 

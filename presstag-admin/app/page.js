@@ -69,8 +69,8 @@ export default function HomePage() {
 
         // Fetch only 5 recent items for the UI panels — never all posts
         const [pendingRes, draftsRes] = await Promise.all([
-          fetch(`${BASE}/api/posts?status=pending&limit=5`, { headers }),
-          fetch(`${BASE}/api/posts?status=draft&limit=5`, { headers }),
+          fetch(`${BASE}/api/posts?status=pending&limit=5&lite=1`, { headers }),
+          fetch(`${BASE}/api/posts?status=draft&limit=5&lite=1`, { headers }),
         ]);
 
         if (pendingRes.ok) {

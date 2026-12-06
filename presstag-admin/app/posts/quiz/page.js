@@ -15,9 +15,9 @@ const Page = () => {
   const fetchData = () => {
     let url;
     if(status==='pending-approval'){
-      url = `/api/backend/posts?status=pending&type=Quiz&limit=${limit}&page=${currentPage}`;
+      url = `/api/backend/posts?status=pending&type=Quiz&limit=${limit}&page=${currentPage}&lite=1`;
     } else {
-      url = `/api/backend/posts?status=${status}&type=Quiz&limit=${limit}&page=${currentPage}`;
+      url = `/api/backend/posts?status=${status}&type=Quiz&limit=${limit}&page=${currentPage}&lite=1`;
     }
     fetchAllPostedData(url, 'Quiz');
   };
