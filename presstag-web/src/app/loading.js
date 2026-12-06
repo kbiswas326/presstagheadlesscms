@@ -4,7 +4,7 @@ export default function Loading() {
       role="status"
       aria-live="polite"
       aria-label="Loading page"
-      className="min-h-[55vh] w-full py-8"
+      className="min-h-screen w-full py-8"
     >
       <div className="mb-8 flex items-center gap-3 text-sm font-medium text-gray-600">
         <span

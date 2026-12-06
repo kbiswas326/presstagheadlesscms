@@ -17,7 +17,10 @@ export default function cloudflareImageLoader({ src, width, quality }) {
   if (!source) return '';
 
   const q = quality || 75;
-  const enableResizing = process.env.NEXT_PUBLIC_ENABLE_CF_IMAGE_RESIZING === '1';
+  // On by default: Image Resizing is enabled on the sportzpoint.com zone, and builds
+  // from GitHub (Workers Builds) don't have the local .env.production. Set the
+  // variable to '0' to turn resizing off for a zone without it.
+  const enableResizing = process.env.NEXT_PUBLIC_ENABLE_CF_IMAGE_RESIZING !== '0';
 
   // Cloudflare Image Resizing must be enabled on the zone for /cdn-cgi/image to work.
   // Keep a safe passthrough default so deployments without it continue to serve images.

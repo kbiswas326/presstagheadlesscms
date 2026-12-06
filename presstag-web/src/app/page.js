@@ -1,6 +1,6 @@
 /// web> src> app> page.js | Main homepage component for the Presstag web app. This component fetches the layout configuration and posts from the backend API to dynamically render the homepage sections based on the admin-defined settings. It includes a hero section with featured posts, followed by multiple sections that can be customized to display posts from specific categories, tags, authors, or content types. The component also handles fallback images for posts that do not have a specific image set, ensuring a consistent visual experience. The sidebar is included for additional widgets and content as defined in the layout configuration. //
 import React from "react";
-import { getFallbackImage, resolvePostImage } from '../lib/imageHelper';
+import { getImageUrl, resolvePostImage } from '../lib/imageHelper';
 import { fetchWithTenant, fetchLayoutConfig } from '../lib/fetchWithTenant';
 import { resolveTemplateId } from '../lib/templates';
 import { renderHomeByTemplate } from '../templates/home';
@@ -71,18 +71,23 @@ async function getPosts(params = {}) {
 }
 
 export default async function Page() {
-  const config = await getLayoutConfig();
-  const fallbackImage = await getFallbackImage();
+  // Fetch the settings and the hero posts at the same time instead of one after
+  // another (each backend call takes over a second). The fallback image comes
+  // from the same settings, so it no longer needs its own request.
+  const [config, h, heroPosts] = await Promise.all([
+    getLayoutConfig(),
+    headers(),
+    getPosts({ limit: 5 }),
+  ]);
+  const fallbackImage = getImageUrl(config?.branding?.fallbackImage) || null;
 
   const primaryColor = config?.branding?.primaryColor || '#006356';
   const urlStructure = config?.seo?.postUrlStructure || '/{category}/{slug}';
   const tagPrefix = String(config?.seo?.tagPrefix || 'tag').trim() === 'tags' ? 'tags' : 'tag';
-  const h = await headers();
   const templateOverride = h.get('x-template-id');
   const templateId = resolveTemplateId(templateOverride || config?.branding?.templateId);
 
   // HERO POSTS
-  const heroPosts = await getPosts({ limit: 5 });
   const featuredPost = heroPosts[0]
     ? { ...heroPosts[0], image: resolvePostImage(heroPosts[0], fallbackImage) }
     : null;

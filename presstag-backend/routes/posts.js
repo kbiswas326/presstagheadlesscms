@@ -461,7 +461,9 @@ router.get('/', async (req, res) => {
     if (sort === 'trending') sortConfig = { views: -1 };
 
     // ✅ 1. Get accurate total count for the SPECIFIC query (Crucial for 14k+ articles)
-    const total = await db.collection('posts').countDocuments(query);
+    // Started now, awaited together with the list below, so the count and the
+    // list run at the same time instead of one after the other.
+    const totalPromise = db.collection('posts').countDocuments(query);
 
     const pipeline = [
       { $match: query },
@@ -588,7 +590,10 @@ router.get('/', async (req, res) => {
       { $project: { categoriesPop: 0, primaryCategoryPop: 0, tagsPop: 0, authorPop: 0, authorsPop: 0, editorPop: 0, 'author.password': 0, 'authors.password': 0, 'editor.password': 0 } },
     );
 
-    const postsWithRelations = await db.collection('posts').aggregate(pipeline).toArray();
+    const [total, postsWithRelations] = await Promise.all([
+      totalPromise,
+      db.collection('posts').aggregate(pipeline).toArray(),
+    ]);
 
     res.json({
       posts: postsWithRelations.filter(Boolean),
