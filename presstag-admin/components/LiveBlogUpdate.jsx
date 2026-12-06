@@ -50,7 +50,7 @@ const LiveBlogUpdate = ({ postId }) => {
       try {
         const token = Cookies.get("token");
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/post/${postId}/live-blog/updates`,
+          `/api/backend/post/${postId}/live-blog/updates`,
           {
             method: "GET",
             headers: {
@@ -78,7 +78,7 @@ const LiveBlogUpdate = ({ postId }) => {
 
     const fetchData = async () => {
       const data = await fetchDataById(
-        `${process.env.NEXT_PUBLIC_API_URL}/article/${postId}`
+        `/api/backend/article/${postId}`
       );
       if (data && data.article) {
         // Handle the fetched data
@@ -104,7 +104,7 @@ const LiveBlogUpdate = ({ postId }) => {
         const {status,...restData}=status;
         
         
-        await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/post/publish/${post._id}`, {
+        await fetch(`/api/backend/admin/post/publish/${post._id}`, {
           method: isCreate ? "POST" : "PUT",
           headers: {
             "Content-Type": "application/json",
@@ -117,7 +117,7 @@ const LiveBlogUpdate = ({ postId }) => {
       const data = { pinned: value };
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/live-blog/update/${id}`,
+        `/api/backend/live-blog/update/${id}`,
         {
           method: "PATCH",
           body: JSON.stringify(data),
@@ -157,7 +157,7 @@ const LiveBlogUpdate = ({ postId }) => {
     try {
       const token = Cookies.get("token");
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/live-blog/update/${id}`,
+        `/api/backend/live-blog/update/${id}`,
         {
           method: "DELETE",
           headers: {
@@ -185,8 +185,8 @@ const LiveBlogUpdate = ({ postId }) => {
       const token = Cookies.get("token");
       const endpoint =
         editPost !== ""
-          ? `${process.env.NEXT_PUBLIC_API_URL}/live-blog/update/${editPost}`
-          : `${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/live-blog/update`;
+          ? `/api/backend/live-blog/update/${editPost}`
+          : `/api/backend/posts/${postId}/live-blog/update`;
 
       const method = editPost !== "" ? "PATCH" : "POST";
       alert(endpoint);

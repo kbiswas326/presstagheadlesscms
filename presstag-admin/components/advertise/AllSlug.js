@@ -5,7 +5,7 @@ import Cookies from "js-cookie";
 import { getTenantId } from "../../lib/api";
 
 const AllSlug = ({ allSlugs }) => {
-  const BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/api$/, '');
+  const BASE = '/api/backend';
   // Initialize with an object instead of an array.
   const [allSlug, setAllSlug] = useState({
     section_card: { before: "", after: "" },

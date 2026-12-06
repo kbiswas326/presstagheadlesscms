@@ -28,7 +28,7 @@ function ActionMenu({status, id, type }) {
     try {
       const token = Cookies.get("token"); // Get token from cookies
   
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/article/${id}`, {
+      const response = await fetch(`/api/backend/article/${id}`, {
         method: "DELETE", // Use DELETE HTTP method
         headers: {
           "Content-Type": "application/json",
@@ -42,11 +42,11 @@ function ActionMenu({status, id, type }) {
       }
       let url="";
       if(status==='pending-approval'){
-        url = `${process.env.NEXT_PUBLIC_API_URL}/posts/pending-approval/all?type=${type}&limit=${15}&page=${currentPage}`;
+        url = `/api/backend/posts/pending-approval/all?type=${type}&limit=${15}&page=${currentPage}`;
   
       }else{
   
-        url = `${process.env.NEXT_PUBLIC_API_URL}/posts/${status}?type=${type}&limit=${15}&page=${currentPage}`;
+        url = `/api/backend/posts/${status}?type=${type}&limit=${15}&page=${currentPage}`;
       }
       fetchAllPostedData(url, 'Article');
       

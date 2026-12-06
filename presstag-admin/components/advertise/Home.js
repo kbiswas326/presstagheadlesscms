@@ -5,7 +5,7 @@ import Cookies from 'js-cookie';
 import { getTenantId } from "../../lib/api";
 
 const Home = ({ home_page }) => {
-    const BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/api$/, '');
+    const BASE = '/api/backend';
     const [homePageData, setHomePageData] = useState({
         article_card: {
             before: "",

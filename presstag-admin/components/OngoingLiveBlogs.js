@@ -14,7 +14,7 @@ const OngoingLiveBlogs = ({ onStopLive, onAddUpdate }) => {
       setError(null);
 
       const response = await axios.get(
-        `${process.env.NEXT_PUBLIC_API_URL}/liveblogs`,
+        `/api/backend/liveblogs`,
       );
 
       setOngoingPosts(response.data.liveBlogs);
@@ -40,7 +40,7 @@ const OngoingLiveBlogs = ({ onStopLive, onAddUpdate }) => {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/admin/post/stop-live/${postId}`,
+        `/api/backend/admin/post/stop-live/${postId}`,
         {
           method: "PUT",
           headers: {

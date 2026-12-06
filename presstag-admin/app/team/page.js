@@ -60,7 +60,7 @@ export default function TeamPage() {
       const userList = (data.users || data || []).map(u => ({
         ...u,
         id: u._id || u.id,
-        preview: u.image ? (typeof u.image === 'object' ? u.image.url : (u.image.startsWith('http') ? u.image : `${process.env.NEXT_PUBLIC_API_URL}${u.image}`)) : null
+        preview: u.image ? (typeof u.image === 'object' ? u.image.url : (u.image.startsWith('http') ? u.image : `${process.env.NEXT_PUBLIC_API_URL_IMG}${u.image}`)) : null
       }));
       setAuthors(userList);
     } catch (error) {

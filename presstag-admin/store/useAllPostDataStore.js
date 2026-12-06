@@ -21,7 +21,7 @@ const useAllPostDataStore = create((set, get) => ({
             }
 
             const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/posts/pending-approval/all?type=${type}&limit=1&page=1`,
+                `/api/backend/posts/pending-approval/all?type=${type}&limit=1&page=1`,
                 {
                     headers: {
                         'Authorization': `Bearer ${token}`,

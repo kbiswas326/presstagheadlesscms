@@ -31,7 +31,7 @@ const ResetPasswordPage = () => {
       return;
     }
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/reset-password/${token}`, {
+      const res = await fetch(`/api/backend/auth/reset-password/${token}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

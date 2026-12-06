@@ -9,7 +9,7 @@ import { useTheme } from '../../context/ThemeContext';
 const Page = () => {
   const { isDark } = useTheme();
   const { fetchAllPostedData, allPosts, totalPages, loading } = useAllPostDataStore();
-  const BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/api$/, '');
+  const BASE = '/api/backend';
   const [currentPage, setCurrentPage] = useState(1);
   const [status, setStatus] = useState('published'); // Default status
   const limit = 15;

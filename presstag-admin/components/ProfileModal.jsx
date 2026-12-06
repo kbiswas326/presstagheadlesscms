@@ -36,7 +36,7 @@ const ProfileModal = ({ isOpen, onClose, userData }) => {
         }
 
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/user/${userId}`,
+          `/api/backend/user/${userId}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -117,7 +117,7 @@ const ProfileModal = ({ isOpen, onClose, userData }) => {
       };
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/user/my-profile/update/${userId}`,
+        `/api/backend/user/my-profile/update/${userId}`,
         {
           method: "PUT",
           headers: {

@@ -27,7 +27,7 @@ import ExcludeFromHomepageToggle from '../../../../../components/ExcludeFromHome
  */
 export default function WebStoryEditorPage() {
 const params = useParams();
-const BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/api\/?$/, '');
+const BASE = '/api/backend';
 const postId = params?.id; // enables edit mode later
 const { user } = useUser();
 const role = normalizeRole(user?.role);
@@ -594,7 +594,7 @@ const saveSlideToLibrary = async (index) => {
     const token = localStorage.getItem('token');
 
     const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/media/upload`,
+      `/api/backend/media/upload`,
       {
         method: 'POST',
         headers: token ? { Authorization: `Bearer ${token}` } : {},

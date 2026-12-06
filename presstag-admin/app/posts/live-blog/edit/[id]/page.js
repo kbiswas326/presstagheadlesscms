@@ -39,7 +39,7 @@ export default function LiveBlogEditorPage() {
   const [activeTab, setActiveTab] = useState('content');
   const [isContentExpanded, setIsContentExpanded] = useState(true);
   const router = useRouter();
-  const BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/api\/?$/, '');
+  const BASE = '/api/backend';
   const [siteUrl, setSiteUrl] = useState('');
 
   // Loading and Alert states

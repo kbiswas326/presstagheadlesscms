@@ -15,7 +15,11 @@ export const getImageUrl = (relativePath) => {
   }
   
   // Get API base URL from environment
-  const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001').replace(/\/api$/, '');
+  const API_ORIGIN = (
+  process.env.NEXT_PUBLIC_API_URL_IMG ||
+  process.env.NEXT_PUBLIC_API_ORIGIN ||
+  'http://localhost:5000'
+).replace(/\/api\/?$/, '');
   
   // Ensure no double slashes
   const path = relativePath.startsWith('/') ? relativePath : `/${relativePath}`;
@@ -48,7 +52,7 @@ const resolveTenantId = () => {
  * @returns {Promise<Object>} Upload response
  */
 export const uploadImage = async (file, metadata = {}) => {
-  const API_BASE = normalizeApiBase(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001');
+  const API_BASE = '/api/backend';
   
   const formData = new FormData();
   formData.append('file', file);

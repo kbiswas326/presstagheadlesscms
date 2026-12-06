@@ -59,7 +59,7 @@ export default function Table({ posts, type, onStatusChange, status }) {
   // Add debounced search effect
   useEffect(() => {
     const timer = setTimeout(() => {
-      const apiUrl = `${process.env.NEXT_PUBLIC_API_URL}/articles/search?title=${searchQuery}&type=${type}&status=${status}&page=1&limit=15`;
+      const apiUrl = `/api/backend/articles/search?title=${searchQuery}&type=${type}&status=${status}&page=1&limit=15`;
       fetchAllPostedData(apiUrl);
     }, 600);
 
@@ -88,7 +88,7 @@ export default function Table({ posts, type, onStatusChange, status }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const apiUrl = `${process.env.NEXT_PUBLIC_API_URL}/articles/search?title=${searchQuery}&type=${type}&status=${status}&page=1&limit=15`;
+    const apiUrl = `/api/backend/articles/search?title=${searchQuery}&type=${type}&status=${status}&page=1&limit=15`;
     fetchAllPostedData(apiUrl);
   };
 
@@ -100,7 +100,7 @@ export default function Table({ posts, type, onStatusChange, status }) {
         throw new Error("Authorization token not found");
       }
 
-      const apiUrl = `${process.env.NEXT_PUBLIC_API_URL}/article/update/${id}`;
+      const apiUrl = `/api/backend/article/update/${id}`;
 
       const response = await fetch(apiUrl, {
         method: "PUT", // Use PATCH for partial updates

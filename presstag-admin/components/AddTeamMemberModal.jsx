@@ -19,7 +19,7 @@ const AddTeamMemberModal = ({ isOpen, onClose, onSuccess }) => {
     try {
       const token = Cookies.get('token');
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/user/team-members/create`,
+        `/api/backend/user/team-members/create`,
         {
           method: 'POST',
           headers: {

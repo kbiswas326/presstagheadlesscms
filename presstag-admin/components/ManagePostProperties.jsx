@@ -230,7 +230,7 @@ function ManagePostProperties({ type, id }) {
         if (!requiredData) {
           try {
             const data = await fetchDataById(
-              `${process.env.NEXT_PUBLIC_API_URL}/article/${id}`
+              `/api/backend/article/${id}`
             );
             if (data && data.article) {
               requiredData = data.article;
@@ -413,8 +413,8 @@ function ManagePostProperties({ type, id }) {
         }
 
         const apiUrl = isCreate
-          ? `${process.env.NEXT_PUBLIC_API_URL}/article/create`
-          : `${process.env.NEXT_PUBLIC_API_URL}/article/update/${postedIdDraft}`;
+          ? `/api/backend/article/create`
+          : `/api/backend/article/update/${postedIdDraft}`;
 
         const isAnyFieldNonEmpty = Object.entries(transformedData)
           .filter(
@@ -498,8 +498,8 @@ function ManagePostProperties({ type, id }) {
           }
 
           const apiUrl = isCreate
-            ? `${process.env.NEXT_PUBLIC_API_URL}/article/create`
-            : `${process.env.NEXT_PUBLIC_API_URL}${
+            ? `/api/backend/article/create`
+            : `/api/backend${
                 status === "published" || status === "update"
                   ? `/admin/post/publish/${postedIdDraft}`
                   : `/article/update/${postedIdDraft}`
@@ -545,7 +545,7 @@ function ManagePostProperties({ type, id }) {
             uploadPostData.article.status === "published" &&
             status === "published"
           ) {
-            await fetch(`${process.env.NEXT_PUBLIC_API_URL}/send`, {
+            await fetch(`/api/backend/send`, {
               method: "POST", // Specify the HTTP method
               headers: {
                 "Content-Type": "application/json", // Set the content type to JSON

@@ -31,7 +31,7 @@ export default function HomePage() {
 
   // ✅ FIX: NEXT_PUBLIC_API_URL already ends without /api in some setups.
   // The stats endpoint is at /api/posts/stats — build the URL carefully.
-  const BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/api$/, '');
+  const BASE = '/api/backend';
 
   useEffect(() => {
     fetchDropDownData(`${BASE}/api/categories`, 'category');

@@ -16,7 +16,7 @@ export default function PendingPosts() {
   const { isDark } = useTheme();
   const { user } = useUser();
   const role = normalizeRole(user?.role);
-  const BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/api\/?$/, '');
+  const BASE = '/api/backend';
   
   const [publicOrigin, setPublicOrigin] = useState('');
   const [urlStructure, setUrlStructure] = useState('/{category}/{slug}');
@@ -323,7 +323,7 @@ export default function PendingPosts() {
     if(!confirm("Are you sure you want to approve this post?")) return;
     try {
       const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/posts/${post._id}/status`,
+          `/api/backend/posts/${post._id}/status`,
           {
             method: 'PATCH',
             headers: {

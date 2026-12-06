@@ -9,9 +9,9 @@ function RestOfPostEdit({ formData, handleChange}) {
   
   useEffect(() => {
     // Fetch the dropdown data for categories, tags, and credits
-    fetchDropDownData(`${process.env.NEXT_PUBLIC_API_URL}/category`, 'category');
-    fetchDropDownData(`${process.env.NEXT_PUBLIC_API_URL}/tag`, 'tag');
-    fetchDropDownData(`${process.env.NEXT_PUBLIC_API_URL}/user`, 'roleBaseUser');
+    fetchDropDownData(`/api/backend/category`, 'category');
+    fetchDropDownData(`/api/backend/tag`, 'tag');
+    fetchDropDownData(`/api/backend/user`, 'roleBaseUser');
   }, [fetchDropDownData]);
 
   // Options for dropdowns

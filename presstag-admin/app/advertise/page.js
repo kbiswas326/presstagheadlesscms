@@ -10,7 +10,7 @@ import HeadScript from '../../components/advertise/HeadScript'
 import RouteGuard from '../../components/RouteGuard';
 import { getTenantId } from "../../lib/api";
 const Advertise = () => {
-  const BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/api$/, '');
+  const BASE = '/api/backend';
   const [top_nav, setTop_nav] = useState(null);
   const [after_nav, setAfter_nav] = useState(null);
   const [before_home_body, setBefore_home_body] = useState(null);

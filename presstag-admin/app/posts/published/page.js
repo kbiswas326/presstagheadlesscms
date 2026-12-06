@@ -19,7 +19,7 @@ export default function PublishedPosts() {
   const { user } = useUser();
   const role = normalizeRole(user?.role);
 
-  const BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/api\/?$/, '');
+  const BASE = '/api/backend';
 
   function handleEdit(post) {
     if (!canEditPost(role, post, user?._id)) {

@@ -1,4 +1,4 @@
-﻿///app>media>MediaImagesSelector.js///
+///app>media>MediaImagesSelector.js///
 "use client";
 
 import { useState, useEffect } from "react";
@@ -89,7 +89,7 @@ export default function MediaImagesSelector({ onSelect, onClose }) {
   const resolveImageUrl = (url) => {
     if (!url) return "";
     if (url.startsWith("http")) return url;
-    return `${process.env.NEXT_PUBLIC_API_URL.replace('/api', '')}${url}`;
+    return `${process.env.NEXT_PUBLIC_API_URL_IMG}${url}`;
   };
 
   const generateSlug = (name) =>

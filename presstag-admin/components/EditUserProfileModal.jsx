@@ -85,7 +85,7 @@ const EditUserProfileModal = ({ isOpen, onClose, userData, onSuccess }) => {
       };
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/user/team-members/update/${userData._id}`,
+        `/api/backend/user/team-members/update/${userData._id}`,
         {
           method: "PUT",
           headers: {

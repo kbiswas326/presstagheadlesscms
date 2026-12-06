@@ -17,9 +17,9 @@ const Page = () => {
   const fetchData = () => {
     let url;
     if (status === 'pending-approval') {
-      url = `${process.env.NEXT_PUBLIC_API_URL}/posts?status=pending&type=Gallery&limit=${limit}&page=${currentPage}`;
+      url = `/api/backend/posts?status=pending&type=Gallery&limit=${limit}&page=${currentPage}`;
     } else {
-      url = `${process.env.NEXT_PUBLIC_API_URL}/posts?status=${status}&type=Gallery&limit=${limit}&page=${currentPage}`;
+      url = `/api/backend/posts?status=${status}&type=Gallery&limit=${limit}&page=${currentPage}`;
     }
     fetchAllPostedData(url, 'Gallery');
   };
