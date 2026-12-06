@@ -22,7 +22,11 @@ router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
     const user = await User.login(email, password, req.tenantId);
-    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '30d' });
+    const token = jwt.sign(
+  { userId: user._id.toString(), tenantId: req.tenantId },
+  process.env.JWT_SECRET,
+  { expiresIn: '30d' }
+);
     res.json({ token, user });
   } catch (error) {
     res.status(401).json({ error: error.message });
@@ -34,7 +38,11 @@ router.post('/refresh', authMiddleware, async (req, res) => {
   try {
     const user = await User.findById(req.user._id, req.tenantId);
     if (!user) return res.status(404).json({ error: 'User not found' });
-    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '30d' });
+    const token = jwt.sign(
+  { userId: user._id.toString(), tenantId: req.tenantId },
+  process.env.JWT_SECRET,
+  { expiresIn: '30d' }
+);
     res.json({ token, user });
   } catch (error) {
     res.status(500).json({ error: error.message });

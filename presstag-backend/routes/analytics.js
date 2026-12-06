@@ -7,6 +7,8 @@ const { JWT } = require('google-auth-library');
 const axios = require('axios');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
+const { getTenantById } = require('../config/tenantRegistry');
+const { allowTenantDatabase } = require('../config/db');
 
 function getJwtClient() {
   const clientEmail = String(process.env.GA4_CLIENT_EMAIL || '').trim();
@@ -232,6 +234,15 @@ router.get('/ga4/oauth/callback', async (req, res) => {
 
     const state = verifyStateToken(stateToken);
     if (!state || !state.tenantId) return res.status(400).send('Invalid state.');
+
+    // Google calls back without the tenant header, so confirm the tenant
+    // from the signed state against the registry before using its database.
+    const registeredTenant = await getTenantById(state.tenantId);
+    if (!registeredTenant) return res.status(400).send('Unknown tenant.');
+    allowTenantDatabase(
+      registeredTenant.tenantId,
+      registeredTenant.databaseName || registeredTenant.tenantId
+    );
 
     const tokenData = await exchangeCodeForTokens(code);
     const refreshToken = String(tokenData.refresh_token || '').trim();

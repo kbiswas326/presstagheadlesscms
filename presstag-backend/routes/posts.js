@@ -463,25 +463,43 @@ router.get('/', async (req, res) => {
     // ✅ 1. Get accurate total count for the SPECIFIC query (Crucial for 14k+ articles)
     const total = await db.collection('posts').countDocuments(query);
 
-    const pipeline = [{ $match: query }];
-
-    if (liteMode) {
-      pipeline.push({
-        $project: {
-          content: 0,
-          excerpt: 0,
-          images: 0,
-          stories: 0,
-          liveUpdates: 0,
-          seo: 0,
-        },
-      });
-    }
-
-    pipeline.push(
+    const pipeline = [
+      { $match: query },
       { $sort: sortConfig },
       { $skip: skip },
       { $limit: limitNum },
+    ];
+
+    // Lite mode drops the heavy fields after paging, so only this page's posts
+    // are touched. wordCount is worked out in the database, so lists can show
+    // it without downloading the whole article body.
+    if (liteMode) {
+      pipeline.push(
+        {
+          $addFields: {
+            wordCount: {
+              $cond: [
+                { $eq: [{ $type: '$content' }, 'string'] },
+                { $size: { $split: ['$content', ' '] } },
+                null,
+              ],
+            },
+          },
+        },
+        {
+          $project: {
+            content: 0,
+            excerpt: 0,
+            images: 0,
+            stories: 0,
+            liveUpdates: 0,
+            seo: 0,
+          },
+        }
+      );
+    }
+
+    pipeline.push(
       { $lookup: { from: 'categories', localField: 'categories', foreignField: '_id', as: 'categoriesPop' } },
       { $lookup: { from: 'categories', localField: 'primary_category', foreignField: '_id', as: 'primaryCategoryPop' } },
       { $lookup: { from: 'tags', localField: 'tags', foreignField: '_id', as: 'tagsPop' } },

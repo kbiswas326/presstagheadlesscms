@@ -37,13 +37,29 @@ class Category {
       return await db.collection('categories').find({}).sort({ name: 1, slug: 1 }).toArray();
     }
     
-    const pipeline = [
-      { $lookup: { from: 'posts', localField: '_id', foreignField: 'categories', as: 'matchedPosts' } },
-      { $addFields: { postCount: { $size: '$matchedPosts' } } },
-      { $project: { matchedPosts: 0 } }
-    ];
+    // Count posts per categorie with one pass over posts. The old $lookup copied every
+    // matching post into each categorie and broke MongoDB's 16 MB limit on big sites.
+    const [items, counts] = await Promise.all([
+      db.collection('categories').find({}).toArray(),
+      db.collection('posts').aggregate([
+        { $match: { categories: { $exists: true, $ne: [] } } },
+        { $project: { categories: 1 } },
+        { $unwind: '$categories' },
+        { $group: { _id: '$categories', n: { $sum: 1 } } },
+      ]).toArray(),
+    ]);
 
-    return await db.collection('categories').aggregate(pipeline).toArray();
+    // Some posts store the id as text, others as an ObjectId: add both together.
+    const countById = new Map();
+    for (const c of counts) {
+      const key = String(c._id);
+      countById.set(key, (countById.get(key) || 0) + c.n);
+    }
+
+    return items.map((item) => ({
+      ...item,
+      postCount: countById.get(String(item._id)) || 0,
+    }));
   }
 
   static async findById(id, tenantId = null) {
