@@ -78,7 +78,7 @@ export default function LayoutContent({ children }) {
 
   useEffect(() => {
     let cancelled = false;
-    const apiBase = normalizeApiBase(process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000");
+    const apiBase = '/api/backend';
     fetch(`${apiBase}/layout-config`, {
       headers: {
         "Content-Type": "application/json",

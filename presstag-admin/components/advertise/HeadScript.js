@@ -5,7 +5,7 @@ import Cookies from "js-cookie";
 import { getTenantId } from "../../lib/api";
 
 const HeadScript = ({ initialHeadScript = [] }) => {
-  const BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/api$/, '');
+  const BASE = '/api/backend';
   // Initialize the state with an array of strings
   const [headScript, setHeadScript] = useState([]);
 

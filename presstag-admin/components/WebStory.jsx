@@ -77,7 +77,7 @@ const WebStoryEditor = ({ content, htmlJsonGrab }) => {
               >
                 {item.img_src && (
                   <Image
-                    src={item.img_src.startsWith('http') ? item.img_src : `${process.env.NEXT_PUBLIC_API_URL}${item.img_src}`}
+                    src={item.img_src.startsWith('http') ? item.img_src : `${process.env.NEXT_PUBLIC_API_URL_IMG}${item.img_src}`}
                     alt={item.title}
                     layout="fill"
                     objectFit="cover"
@@ -107,7 +107,7 @@ const WebStoryEditor = ({ content, htmlJsonGrab }) => {
               <div className="flex-1">
                 <div className="w-full h-[300px] relative">
                   <Image
-                    src={selectedItem.img_src.startsWith('http') ? selectedItem.img_src : `${process.env.NEXT_PUBLIC_API_URL}${selectedItem.img_src}`}
+                    src={selectedItem.img_src.startsWith('http') ? selectedItem.img_src : `${process.env.NEXT_PUBLIC_API_URL_IMG}${selectedItem.img_src}`}
                     alt=""
                     layout="fill"
                     objectFit="cover"

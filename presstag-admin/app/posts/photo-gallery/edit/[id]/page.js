@@ -21,7 +21,7 @@ export default function PhotoGalleryEditorPage() {
   const canPublish = canPublishPost(role);
   const params = useParams();
   const postId = params?.id;
-  const BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/api\/?$/, '');
+  const BASE = '/api/backend';
   // Author, Categories, Tags state and dropdowns (copied from article editor)
   const [author, setAuthor] = useState('');
   const [authors, setAuthors] = useState([]);

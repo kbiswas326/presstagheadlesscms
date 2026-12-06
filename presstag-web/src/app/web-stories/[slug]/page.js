@@ -36,6 +36,9 @@ export async function generateMetadata({ params }) {
   return {
     title: post.seo?.metaTitle || post.title,
     description: post.seo?.metaDescription || post.summary,
+    alternates: {
+      canonical: `/web-stories/${encodeURIComponent(String(resolvedParams.slug))}`,
+    },
     openGraph: {
       title: post.seo?.metaTitle || post.title,
       description: post.seo?.metaDescription || post.summary,

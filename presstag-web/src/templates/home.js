@@ -262,9 +262,9 @@ export const renderHomeEditorial = ({
                     <span className="h-4 w-1 rounded-full" style={{ backgroundColor: primaryColor }} />
                     <h2 className="text-xs font-bold uppercase tracking-widest text-gray-500">Latest</h2>
                   </div>
-                  <a href="/posts" className="text-[11px] font-bold uppercase tracking-widest hover:opacity-80" style={{ color: primaryColor }}>
+                  <Link href="/posts" className="text-[11px] font-bold uppercase tracking-widest hover:opacity-80" style={{ color: primaryColor }}>
                     View all <span aria-hidden="true">&rarr;</span>
-                  </a>
+                  </Link>
                 </div>
                 <div className="divide-y divide-gray-100">
                   {(Array.isArray(sidePosts) ? sidePosts : []).slice(0, 8).map((post, i) => (

@@ -161,7 +161,7 @@ export default function Sidebar() {
       };
 
   useEffect(() => {
-    const BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/api$/, "");
+    const BASE = '/api/backend';
     const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
     const tenantId = getTenantId();
     if (!token) {

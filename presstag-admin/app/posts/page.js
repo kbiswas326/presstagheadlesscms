@@ -14,7 +14,7 @@ export default function PostsPage() {
   const router = useRouter();
   const { isDark } = useTheme();
 
-  const BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/api$/, '');
+  const BASE = '/api/backend';
 
   const [posts, setPosts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -83,6 +83,7 @@ export default function PostsPage() {
         limit: LIMIT,
         type: filterType,
         category: filterCategory,
+        lite: true, // list only: skip full article bodies
       });
 
       if (res?.error) throw new Error(res.error);

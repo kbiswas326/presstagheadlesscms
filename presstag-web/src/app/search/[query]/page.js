@@ -7,6 +7,11 @@ import { headers } from 'next/headers';
 
 export const revalidate = 60;
 
+// Search results shouldn't appear in Google; links on them are still followed.
+export const metadata = {
+  robots: { index: false, follow: true },
+};
+
 async function getLayoutConfig() {
   try {
     const res = await fetchWithTenant('/layout-config', { next: { revalidate: 60 } });

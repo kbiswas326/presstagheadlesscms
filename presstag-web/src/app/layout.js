@@ -67,9 +67,6 @@ export async function generateMetadata() {
       template: `%s | ${siteTitle}`
     },
     description: description,
-    alternates: {
-      canonical: '/',
-    },
     icons: {
       icon: iconUrl,
       shortcut: iconUrl,

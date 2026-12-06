@@ -15,7 +15,7 @@ const footerSections = ['Quick Links', 'Company Info', 'Social Media', 'Contact 
 
 export default function CustomizationPage() {
   const { isDark } = useTheme();
-  const BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/api$/, '');
+  const BASE = '/api/backend';
   const [isSaving, setIsSaving] = useState(false);
   const fileInputRef = useRef(null);
   const [showFallbackImagePicker, setShowFallbackImagePicker] = useState(false);

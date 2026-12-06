@@ -7,7 +7,7 @@ import { getImageUrl } from '@/lib/imageHelper';
 import { getTenantId } from "../../lib/api";
 
 const Page = () => {
-  const BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/api$/, '');
+  const BASE = '/api/backend';
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [image, setImage] = useState(null);

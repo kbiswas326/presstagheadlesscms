@@ -4,8 +4,8 @@ import Cookies from "js-cookie";
 import ImageGallaryPagination from "./ImagegalleryPagination";
 import { getTenantId } from "../lib/api";
 const ImageGalleryPopup = ({ onSelect, onClose, onImageSelect }) => {
-  const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/api$/, '');
-  const API_BASE = `${API_ORIGIN}/api`;
+  const API_ORIGIN = process.env.NEXT_PUBLIC_API_URL_IMG || 'http://localhost:5000';
+  const API_BASE = "/api/backend";
   const [images, setImages] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedImage, setSelectedImage] = useState(null);
@@ -249,7 +249,7 @@ const ImageGalleryPopup = ({ onSelect, onClose, onImageSelect }) => {
                         }}
                       >
                         <img
-                          src={img.url.startsWith('http') ? img.url : `${process.env.NEXT_PUBLIC_API_URL.replace('/api', '')}${img.url}`}
+                          src={img.url.startsWith('http') ? img.url : `${process.env.NEXT_PUBLIC_API_URL_IMG}${img.url}`}
                           alt={img.altText || `Image ${index + 1}`}
                           className="h-full w-full object-cover transition-transform group-hover:scale-105"
                         />

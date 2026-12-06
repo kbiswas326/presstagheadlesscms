@@ -11,7 +11,7 @@ const Page = () => {
 
   useEffect(() => {
     fetchAllPostedData(
-      `${process.env.NEXT_PUBLIC_API_URL}/articles/type/Newsletter?limit=${limit}&page=${currentPage}`,
+      `/api/backend/articles/type/Newsletter?limit=${limit}&page=${currentPage}`,
       'Newsletter'
     )
   }, [])

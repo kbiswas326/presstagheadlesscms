@@ -8,6 +8,12 @@ import { headers } from 'next/headers';
 
 export const revalidate = 60;
 
+// The homepage is its own canonical. (The root layout no longer sets one,
+// because every page without its own canonical inherited '/'.)
+export const metadata = {
+  alternates: { canonical: '/' },
+};
+
 const isObjectId = (v) => /^[a-f0-9]{24}$/i.test(String(v || '').trim());
 
 const normalizeTagQuery = (v) => {

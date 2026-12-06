@@ -13,7 +13,7 @@ const LiveBlogUpdates = ({ postId, onAddUpdate }) => {
     try {
       const token = Cookies.get("token");
       const response = await axios.get(
-        `${process.env.NEXT_PUBLIC_API_URL}/post/${postId}/live-blog/updates`,
+        `/api/backend/post/${postId}/live-blog/updates`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -37,7 +37,7 @@ const LiveBlogUpdates = ({ postId, onAddUpdate }) => {
     try {
       const token = Cookies.get("token");
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/posts/${postId}/live-blog/update`,
+        `/api/backend/posts/${postId}/live-blog/update`,
         {
           method: "POST",
           headers: {
@@ -60,7 +60,7 @@ const LiveBlogUpdates = ({ postId, onAddUpdate }) => {
   const handleEdit = async (updateId, content) => {
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/live-blog/update/${updateId}`,
+        `/api/backend/live-blog/update/${updateId}`,
         {
           method: "PUT",
           headers: {
@@ -84,7 +84,7 @@ const LiveBlogUpdates = ({ postId, onAddUpdate }) => {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/live-blog/update/${updateId}`,
+        `/api/backend/live-blog/update/${updateId}`,
         {
           method: "DELETE",
         },

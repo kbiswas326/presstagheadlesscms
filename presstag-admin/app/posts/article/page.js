@@ -18,9 +18,9 @@ const Page = () => {
   const fetchData = () => {
     let url;
     if(status==='pending-approval'){
-      url = `${process.env.NEXT_PUBLIC_API_URL}/posts?status=pending&type=Article&limit=${limit}&page=${currentPage}`;
+      url = `/api/backend/posts?status=pending&type=Article&limit=${limit}&page=${currentPage}&lite=1`;
     } else {
-      url = `${process.env.NEXT_PUBLIC_API_URL}/posts?status=${status}&type=Article&limit=${limit}&page=${currentPage}`;
+      url = `/api/backend/posts?status=${status}&type=Article&limit=${limit}&page=${currentPage}&lite=1`;
     }
     fetchAllPostedData(url, 'Article');
   };

@@ -5,7 +5,7 @@ import Cookies from 'js-cookie';
 import { getTenantId } from "../../lib/api";
 
 const Advertise = ({  categoryAdd }) => {
-  const BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/api$/, '');
+  const BASE = '/api/backend';
   const [categoryPage, setCategoryPage] = useState([]);
 
   // Initialize the categoryPage state with the passed categoryAdd prop

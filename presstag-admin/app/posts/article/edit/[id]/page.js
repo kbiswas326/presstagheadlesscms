@@ -24,7 +24,7 @@ export default function ArticleEditorPage() {
   const router = useRouter();
   const params = useParams();
   const [postId, setPostId] = useState(params?.id);
-  const BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/api\/?$/, '');
+  const BASE = '/api/backend';
   const [siteUrl, setSiteUrl] = useState('');
   const [showMediaSelector, setShowMediaSelector] = useState(false); // Add this for media selector
   const [generatingCaption, setGeneratingCaption] = useState(false); // AI State
@@ -325,7 +325,7 @@ export default function ArticleEditorPage() {
     setGeneratingCaption(true);
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/posts/generate-caption`, {
+      const res = await fetch(`/api/backend/api/posts/generate-caption`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -885,7 +885,7 @@ export default function ArticleEditorPage() {
       let preservedPublishedAt = undefined;
       if (postId && postId !== 'new') {
         try {
-          const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/posts/${postId}`);
+          const response = await fetch(`/api/backend/api/posts/${postId}`);
           if (response.ok) {
             const currentPost = await response.json();
             preservedPublishedAt = currentPost.publishedAt;

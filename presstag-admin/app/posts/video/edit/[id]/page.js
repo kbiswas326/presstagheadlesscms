@@ -24,7 +24,7 @@ export default function VideoEditorPage() {
   const router = useRouter();
   const params = useParams();
   const [postId, setPostId] = useState(params?.id);
-  const BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/api\/?$/, '');
+  const BASE = '/api/backend';
   const [siteUrl, setSiteUrl] = useState('');
 
   useEffect(() => {
@@ -869,7 +869,7 @@ export default function VideoEditorPage() {
       let preservedPublishedAt = undefined;
       if (postId && postId !== 'new') {
         try {
-          const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/posts/${postId}`);
+          const response = await fetch(`/api/backend/api/posts/${postId}`);
           if (response.ok) {
             const currentPost = await response.json();
             preservedPublishedAt = currentPost.publishedAt;

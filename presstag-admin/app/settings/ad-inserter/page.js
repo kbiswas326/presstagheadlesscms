@@ -28,7 +28,7 @@ const createEmptyFormData = () => ({
 
 export default function AdInserterPage() {
   const { isDark } = useTheme();
-  const BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/api$/, '');
+  const BASE = '/api/backend';
   const [ads, setAds] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [adsTxt, setAdsTxt] = useState('');

@@ -31,7 +31,7 @@ export default function HomePage() {
 
   // ✅ FIX: NEXT_PUBLIC_API_URL already ends without /api in some setups.
   // The stats endpoint is at /api/posts/stats — build the URL carefully.
-  const BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/api$/, '');
+  const BASE = '/api/backend';
 
   useEffect(() => {
     fetchDropDownData(`${BASE}/api/categories`, 'category');
@@ -69,8 +69,8 @@ export default function HomePage() {
 
         // Fetch only 5 recent items for the UI panels — never all posts
         const [pendingRes, draftsRes] = await Promise.all([
-          fetch(`${BASE}/api/posts?status=pending&limit=5`, { headers }),
-          fetch(`${BASE}/api/posts?status=draft&limit=5`, { headers }),
+          fetch(`${BASE}/api/posts?status=pending&limit=5&lite=1`, { headers }),
+          fetch(`${BASE}/api/posts?status=draft&limit=5&lite=1`, { headers }),
         ]);
 
         if (pendingRes.ok) {

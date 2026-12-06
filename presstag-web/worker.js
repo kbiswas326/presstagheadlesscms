@@ -174,12 +174,22 @@ function freshFor(pathname) {
   return 300;
 }
 
-function cacheKeyFor(url) {
+// Ads are chosen per visitor country, so each country gets its own cached copy.
+function visitorCountry(request) {
+  const c = String(request.headers.get("cf-ipcountry") || "").toUpperCase();
+  return /^[A-Z]{2}$/.test(c) && c !== "XX" && c !== "T1" ? c : "";
+}
+
+// Age-verified visitors may see age-gated ads, so their pages are never shared.
+const AGE_COOKIE = /(?:^|;\s*)pt-verified-age=/;
+
+function cacheKeyFor(url, request) {
   const u = new URL(url.href);
   for (const k of Array.from(u.searchParams.keys())) {
     if (TRACKING.test(k)) u.searchParams.delete(k);
   }
   u.searchParams.sort();
+  u.searchParams.set("__cc", visitorCountry(request));
   u.hash = "";
   return new Request(u.toString(), { method: "GET" });
 }
@@ -275,13 +285,14 @@ export default {
       request.method === "GET" &&
       !request.headers.get("rsc") &&
       !request.headers.get("next-router-prefetch") &&
+      !AGE_COOKIE.test(request.headers.get("cookie") || "") &&
       !SKIP.test(url.pathname) &&
       !LIVE_URL.test(url.pathname);
 
     if (!cacheable) return openNext.fetch(request, env, ctx);
 
     const cache = caches.default;
-    const key = cacheKeyFor(url);
+    const key = cacheKeyFor(url, request);
 
     const hit = await cache.match(key);
     if (hit) {

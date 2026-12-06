@@ -16,6 +16,7 @@ export async function GET(request) {
     'Disallow: /*&arena_mid',
     'Disallow: /*?startAfter',
     'Disallow: /_live/',
+    'Disallow: /admin/',
     '',
     `Sitemap: ${origin}/sitemap.xml`,
     '',

@@ -87,7 +87,7 @@ const ArticlePostEditComponent = ({
           onImageSelect={(url, altText) => {
             // Extract the relative path from the URL
             // If it's a full URL with API_URL, extract just the path
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
+            const apiUrl = (process.env.NEXT_PUBLIC_API_URL_IMG || '').replace(/\/+$/, '');
             const relativePath = url.startsWith(apiUrl) 
               ? url.replace(apiUrl, '') 
               : url.startsWith('http') 
@@ -299,7 +299,7 @@ const ArticlePostEditComponent = ({
                 <img
                   src={formDataPostEdit.banner_image.startsWith('http') 
                     ? formDataPostEdit.banner_image 
-                    : `${process.env.NEXT_PUBLIC_API_URL.replace('/api', '')}${formDataPostEdit.banner_image}`}
+                    : `${process.env.NEXT_PUBLIC_API_URL_IMG}${formDataPostEdit.banner_image}`}
                   alt={formDataPostEdit.banner_desc}
                   className="object-cover w-full h-full rounded-md"
                 />

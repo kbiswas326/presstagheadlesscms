@@ -5,7 +5,7 @@ import Cookies from "js-cookie";
 import { getTenantId } from "../../lib/api";
 
 const BlogsAdd = ({ blog_post }) => {
-  const BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/api$/, '');
+  const BASE = '/api/backend';
   // Destructure blog_post with default empty object and null values
   const {
     after_banner = null, 

@@ -18,7 +18,7 @@ const LiveBlogsTable = ({ liveBlogIdpas, liveBlogId }) => {
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
-        await fetchLiveBlogs(`${process.env.NEXT_PUBLIC_API_URL}/posts/live/all`);
+        await fetchLiveBlogs(`/api/backend/posts/live/all`);
       } catch (error) {
         console.error('Error fetching live blogs:', error);
       } finally {
@@ -42,7 +42,7 @@ const LiveBlogsTable = ({ liveBlogIdpas, liveBlogId }) => {
 
     const data = { isLive: false };
     try {
-      const url = `${process.env.NEXT_PUBLIC_API_URL}/article/update/${id}`;
+      const url = `/api/backend/article/update/${id}`;
       const response = await fetch(url, {
         method: 'PUT',
         headers: {
