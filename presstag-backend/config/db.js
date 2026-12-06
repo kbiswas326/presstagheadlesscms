@@ -1,9 +1,10 @@
 // config/db.js | Multi-tenant MongoDB connection setup
+
 const { MongoClient } = require('mongodb');
 require('dotenv').config();
 
 let client;
-const dbCache = {}; // Cache database connections per tenant
+const dbCache = {};
 
 const connectDB = async () => {
   try {
@@ -12,32 +13,77 @@ const connectDB = async () => {
       family: 4,
       tlsAllowInvalidCertificates: true,
     });
+
     await client.connect();
-    
-    // Default DB is presstag (platform DB)
+
     dbCache['presstag'] = client.db('presstag');
-    
-    console.log('✅ MongoDB connected');
+
+    console.log('MongoDB connected');
     return dbCache['presstag'];
   } catch (error) {
-    console.error('❌ MongoDB connection failed:', error.message);
-    console.warn('⚠️ Server entering FAILSAFE MODE.');
+    console.error('MongoDB connection failed:', error.message);
+    console.warn('Server entering FAILSAFE MODE.');
   }
 };
 
-// Get DB for a specific tenant — defaults to presstag
+// Tenants the registry has confirmed: tenantId -> database name.
+const allowedTenants = new Map();
+let registryEnforced = false;
+
+// Called once by server.js. Scripts and migrations don't call it,
+// so they keep the old behaviour.
+const enforceTenantRegistry = () => {
+  registryEnforced = true;
+};
+
+const allowTenantDatabase = (tenantId, databaseName) => {
+  if (tenantId && databaseName) allowedTenants.set(tenantId, databaseName);
+};
+
 const getDB = (tenantId = null) => {
   if (!client) return null;
-  
+
   if (!tenantId) return dbCache['presstag'];
-  
-  // Return cached connection or create new one
-  if (!dbCache[tenantId]) {
-    dbCache[tenantId] = client.db(tenantId);
-    console.log(`🔌 Connected to tenant DB: ${tenantId}`);
+
+  let databaseName = tenantId;
+
+  if (registryEnforced) {
+    databaseName = allowedTenants.get(tenantId);
+
+    if (!databaseName) {
+      console.warn(
+        `[DB] Refused unregistered tenant: ${String(tenantId).slice(0, 64)}`
+      );
+      return null;
+    }
   }
-  
-  return dbCache[tenantId];
+
+  if (!dbCache[databaseName]) {
+    dbCache[databaseName] = client.db(databaseName);
+    console.log(`Connected to tenant DB: ${databaseName}`);
+  }
+
+  return dbCache[databaseName];
 };
 
-module.exports = { connectDB, getDB };
+// Central platform database — separate from customer databases.
+const getPlatformDB = () => {
+  if (!client) return null;
+
+  const platformDbName =
+    process.env.PLATFORM_DB_NAME || 'presstag_platform';
+
+  if (!dbCache[platformDbName]) {
+    dbCache[platformDbName] = client.db(platformDbName);
+  }
+
+  return dbCache[platformDbName];
+};
+
+module.exports = {
+  connectDB,
+  getDB,
+  getPlatformDB,
+  enforceTenantRegistry,
+  allowTenantDatabase,
+};

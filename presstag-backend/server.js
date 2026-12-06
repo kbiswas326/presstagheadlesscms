@@ -3,7 +3,8 @@ const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
 
-const { connectDB } = require('./config/db');
+const { connectDB, enforceTenantRegistry } = require('./config/db');
+const { resolveTenant, requireVerifiedApp } = require('./middleware/resolveTenant');
 
 const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/users');
@@ -19,25 +20,7 @@ const analyticsRoutes = require('./routes/analytics');
 
 const app = express();
 
-// Tenant detection middleware
-app.use((req, res, next) => {
-  const host = req.headers.host || '';
-  const tenantHeader = req.headers['x-tenant-id'];
-  const tenantQuery = req.query.tenantId;
-
-  if (tenantHeader) {
-    req.tenantId = tenantHeader;
-  } else if (tenantQuery) {
-    req.tenantId = tenantQuery;
-  } else if (host.includes('sportzpoint')) {
-    req.tenantId = 'sportzpoint';
-  } else {
-    req.tenantId = 'presstag';
-  }
-
-  next();
-});
-
+// CORS first, so error answers (e.g. unknown tenant) still reach the browser.
 app.use(cors({
   origin: '*',
   credentials: false,
@@ -48,13 +31,19 @@ app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 connectDB();
 
+// getDB only opens databases the tenant registry has approved.
+enforceTenantRegistry();
+
 app.use('/uploads', express.static('uploads'));
 
 app.get('/api/test', (req, res) => {
   res.json({ message: 'Backend is working! 🎉' });
 });
 
-app.use('/api/auth', authRoutes);
+// Every API route below needs a tenant confirmed by the registry.
+app.use('/api', resolveTenant);
+
+app.use('/api/auth', requireVerifiedApp, authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/tags', tagRoutes);

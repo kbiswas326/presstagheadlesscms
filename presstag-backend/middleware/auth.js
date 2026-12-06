@@ -2,6 +2,7 @@
 const jwt = require('jsonwebtoken');
 const { ObjectId } = require('mongodb');
 const { getDB } = require('../config/db');
+const { isSignedAdminRequired } = require('./resolveTenant');
 const fs = require('fs');
 const path = require('path');
 
@@ -42,6 +43,18 @@ const authMiddleware = async (req, res, next) => {
     if (!decoded.userId || !ObjectId.isValid(decoded.userId)) {
       logAuthError(`Invalid token payload: ${JSON.stringify(decoded)}`);
       return res.status(401).json({ error: 'Invalid token payload' });
+    }
+
+    // A token only works for the tenant it was issued for.
+    // Older tokens have no tenantId; they keep working until they expire.
+    if (decoded.tenantId && decoded.tenantId !== req.tenantId) {
+      logAuthError(`Tenant mismatch: token=${decoded.tenantId} request=${req.tenantId}`);
+      return res.status(401).json({ error: 'Invalid token' });
+    }
+
+    // Once switched on, logged-in routes only accept requests from the admin proxy.
+    if (isSignedAdminRequired() && !req.applicationVerified) {
+      return res.status(401).json({ error: 'Requests must come through the admin app' });
     }
 
     // 🔍 Fetch user from DB
