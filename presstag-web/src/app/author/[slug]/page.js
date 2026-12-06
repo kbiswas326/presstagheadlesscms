@@ -98,6 +98,9 @@ export async function generateMetadata({ params }) {
     return {
         title,
         description,
+        alternates: slug
+            ? { canonical: `/author/${encodeURIComponent(String(slug))}` }
+            : undefined,
         openGraph: {
             title,
             description,
