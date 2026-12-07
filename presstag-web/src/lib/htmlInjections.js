@@ -1,4 +1,19 @@
 import React from 'react';
+import Script from 'next/script';
+
+// Ad, news and tag scripts added in the admin's custom code are heavy and slow
+// down the first view of the page (Core Web Vitals). Load these after the page
+// has finished loading instead. Their inline setup code (adsbygoogle.push,
+// SWG_BASIC.push, dataLayer) queues work, so it still runs once they arrive.
+const LOAD_LATE_HOSTS = /(^|\.)(googlesyndication\.com|doubleclick\.net|googletagmanager\.com|googletagservices\.com|news\.google\.com|fundingchoicesmessages\.google\.com|platform\.twitter\.com|connect\.facebook\.net)$/i;
+
+const shouldLoadLate = (src) => {
+  try {
+    return LOAD_LATE_HOSTS.test(new URL(String(src), 'https://x.invalid').hostname);
+  } catch {
+    return false;
+  }
+};
 
 const parseAttributes = (raw) => {
   const attrs = {};
@@ -16,6 +31,10 @@ const parseAttributes = (raw) => {
 };
 
 const buildScript = (key, attrs, content) => {
+  if (attrs.src && !(content && String(content).trim()) && shouldLoadLate(attrs.src)) {
+    const { async: _async, defer: _defer, ...rest } = attrs;
+    return React.createElement(Script, { key, id: rest.id || key, strategy: 'lazyOnload', ...rest });
+  }
   const props = { key, ...attrs };
   if (content && String(content).length > 0) {
     props.dangerouslySetInnerHTML = { __html: String(content) };
