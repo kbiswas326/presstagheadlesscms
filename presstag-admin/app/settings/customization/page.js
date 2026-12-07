@@ -946,6 +946,17 @@ export default function CustomizationPage() {
                              className={inputClass}
                            />
                         </div>
+                        <div>
+                           <label className={label}>Number of articles</label>
+                           <select
+                             value={section.limit || 12}
+                             onChange={(e) => updateHomepageSection(index, 'limit', parseInt(e.target.value, 10))}
+                             className={selectClass}
+                           >
+                             {[4, 6, 8, 10, 12].map((n) => (<option key={n} value={n}>{n}</option>))}
+                           </select>
+                           <p className="mt-1 text-xs text-gray-500">Fewer articles make the homepage load faster on phones.</p>
+                        </div>
                         
                         {section.type === 'custom' && (
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
