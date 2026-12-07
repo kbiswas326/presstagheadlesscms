@@ -1,5 +1,5 @@
 import React from 'react';
-import Link from 'next/link';
+import Link from './ArticleLink';
 import { fetchWithTenant } from '@/lib/fetchWithTenant';
 import { buildPostUrl } from '@/lib/urlBuilder';
 import { resolveTemplateId } from '@/lib/templates';

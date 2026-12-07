@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useCallback } from 'react';
-import Link from 'next/link';
+import Link from './ArticleLink';
 import usePostStore from '../store/postStore';
 import { buildPostUrl } from '@/lib/urlBuilder';
 import { 
