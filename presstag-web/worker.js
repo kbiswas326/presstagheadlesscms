@@ -31,6 +31,7 @@ const KEEP = [
   "permissions-policy",
   "cross-origin-opener-policy",
   "strict-transport-security",
+  "content-security-policy",
   "content-language",
 ];
 

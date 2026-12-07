@@ -92,6 +92,13 @@ const nextConfig = {
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
           // Browsers always use https for this site (1 year). Subdomains are not included.
           { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
+          // Safe security policy: blocks old plugins, <base> tag hijacks and framing by other
+          // sites, and loads any http:// asset over https. It does NOT limit scripts or images,
+          // so ads, analytics and social embeds keep working.
+          {
+            key: 'Content-Security-Policy',
+            value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests",
+          },
         ],
       },
     ];
