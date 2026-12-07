@@ -575,6 +575,7 @@ if (!post) {
                           sizes="(max-width: 1024px) 100vw, 66vw"
                           className="object-cover object-center opacity-80"
                           priority
+                          fetchPriority="high"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/70 to-gray-950/20" />
                       </>
@@ -670,6 +671,7 @@ if (!post) {
                       sizes="(max-width: 1024px) 100vw, 66vw"
                       className="object-cover"
                       priority
+                      fetchPriority="high"
                     />
                   </div>
                 ) : null}
@@ -839,6 +841,7 @@ if (!post) {
                         sizes="(max-width: 1024px) 100vw, 66vw"
                         className="object-cover"
                         priority
+                        fetchPriority="high"
                       />
                     </div>
                     {(post.featuredImageCaption || post.featuredImage?.caption || post.caption) ? (
@@ -1057,6 +1060,7 @@ if (!post) {
                   sizes="(max-width: 768px) 100vw, 72vw"
                   className="object-cover"
                   priority
+                  fetchPriority="high"
                 />
               </div>
             )}
