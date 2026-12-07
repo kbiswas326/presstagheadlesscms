@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect, useSyncExternalStore } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from './ArticleLink';
 import { FaTimes, FaChevronLeft, FaChevronRight, FaSearchPlus, FaTh } from 'react-icons/fa';
 import Sidebar from './Sidebar';
 import AdSpot from './AdSpot';

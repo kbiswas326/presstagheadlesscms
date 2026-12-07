@@ -1,5 +1,5 @@
 import React from 'react';
-import Link from 'next/link';
+import Link from './ArticleLink';
 
 const Pagination = ({ currentPage, totalPages, baseUrl }) => {
   if (totalPages <= 1) return null;

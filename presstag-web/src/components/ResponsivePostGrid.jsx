@@ -2,7 +2,7 @@
 import React from 'react';
 import ArticleGridCard from './ArticleGridCard';
 import HorizontalCard from './HorizontalCard';
-import Link from 'next/link';
+import Link from './ArticleLink';
 
 const ResponsivePostGrid = ({ posts, title, sectionName, primaryColor = '#006356', viewAllUrl, urlStructure, variant = 'classic' }) => {
   if (!posts || posts.length === 0) return null;

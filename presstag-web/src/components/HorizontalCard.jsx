@@ -3,7 +3,7 @@ import { formatDate } from "../util/timeFormat";
 import { calculateReadTime } from "../util/readTime";
 import Image from "next/image";
 import React from "react";
-import Link from "next/link";
+import Link from "./ArticleLink";
 import { getImageUrl, resolvePostImage } from '@/lib/imageHelper';
 import { buildPostUrl } from '@/lib/urlBuilder';
 

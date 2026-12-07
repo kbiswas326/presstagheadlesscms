@@ -3,7 +3,7 @@ import HorizontalCard from '../components/HorizontalCard';
 import ArticleGridCard from '../components/ArticleGridCard';
 import ResponsivePostGrid from '../components/ResponsivePostGrid';
 import Sidebar from '../components/Sidebar';
-import Link from 'next/link';
+import Link from '../components/ArticleLink';
 import Image from 'next/image';
 import { formatDate } from '../util/timeFormat';
 import { buildPostUrl } from '../lib/urlBuilder';

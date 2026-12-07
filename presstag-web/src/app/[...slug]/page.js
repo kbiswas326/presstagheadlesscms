@@ -1,7 +1,7 @@
 ///web> src> app> [...slug]> page.js | Catch-all route for dynamic post URLs. Extracts the slug from the last URL segment and fetches the post from the backend. Renders the same layout as posts/[id]/page.js regardless of URL structure set in admin.
 import React from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '../../components/ArticleLink';
 import { notFound, redirect, permanentRedirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { inter } from '../../lib/fonts';

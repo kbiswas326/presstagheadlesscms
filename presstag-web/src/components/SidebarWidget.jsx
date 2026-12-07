@@ -1,7 +1,7 @@
 /// web> src> components> SidebarWidget.jsx | Component that renders individual widgets in the sidebar based on the type defined in the admin panel. It supports various widget types such as Trending Posts, Recent Posts, Related Posts, Newsletter Subscription, Social Links, Ads, and Categories. The component fetches necessary data for each widget type from the backend API and displays it in a visually appealing manner. It also applies the primary branding color to widget titles and handles image URLs with a fallback mechanism for better user experience. The component is designed to be reusable and adaptable to different widget configurations defined by the admin. // --- IGNORE ---
 'use client';
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
+import Link from './ArticleLink';
 import Image from 'next/image';
 import { FaFacebook, FaTwitter, FaInstagram, FaYoutube, FaLinkedin, FaTiktok, FaGlobe, FaPinterest, FaReddit, FaWhatsapp, FaTelegram } from 'react-icons/fa';
 import usePostStore from '../store/postStore';
