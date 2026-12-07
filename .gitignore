@@ -41,3 +41,7 @@ temp/
 *.bak
 /powershell
 .wrangler/
+
+# OpenNext build output
+presstag-web/.open-next/
+presstag-admin/.open-next/

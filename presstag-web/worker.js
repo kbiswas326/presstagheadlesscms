@@ -30,6 +30,7 @@ const KEEP = [
   "referrer-policy",
   "permissions-policy",
   "cross-origin-opener-policy",
+  "strict-transport-security",
   "content-language",
 ];
 
@@ -206,7 +207,7 @@ async function fetchAndStore(request, env, ctx, cache, key, pathname) {
   }
 
   // Redirect that Next.js streamed with status 200: send a real redirect, do not store it
-  const rd = html.match(/data-dgst="NEXT_REDIRECT;[a-z]+;([^;"]+);(30[1-8]);/);
+  const rd = html.match(/NEXT_REDIRECT;[a-z]+;([^;"\\]+);(30[1-8]);/);
   if (rd) {
     ctx.waitUntil(cache.delete(key));
     const target = new URL(rd[1].replace(/&amp;/g, "&"), request.url).toString();

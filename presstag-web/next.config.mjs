@@ -78,10 +78,6 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'pub-fc6b0668ad0242ec8180d92255407043.r2.dev',
       },
-      {
-        protocol: 'https',
-        hostname: 'laudable-integrity-production-cc28.up.railway.app',
-      },
     ],
   },
   async headers() {
@@ -94,6 +90,8 @@ const nextConfig = {
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
+          // Browsers always use https for this site (1 year). Subdomains are not included.
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
         ],
       },
     ];

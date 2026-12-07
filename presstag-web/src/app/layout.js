@@ -186,8 +186,6 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="en" data-template={templateId} className={inter.variable} style={{ '--primary-color': primaryColor }}>
       <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
         {faviconUrl ? (
           <>
             <link rel="icon" href={faviconUrl} />
