@@ -26,6 +26,9 @@ export default function cloudflareImageLoader({ src, width, quality }) {
   // Keep a safe passthrough default so deployments without it continue to serve images.
   if (enableResizing) {
     if (source.includes('/cdn-cgi/image/')) return source;
+    // Cloudflare's resizer refuses AVIF originals (it answers 415), so the image
+    // would show as broken. AVIF files are already small: serve them as they are.
+    if (/\.avif(?:[?#]|$)/i.test(source)) return source;
 
     if (source.startsWith('/')) {
       return `/cdn-cgi/image/width=${width},quality=${q},format=auto${source}`;
