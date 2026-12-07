@@ -121,7 +121,7 @@ const usePostStore = create((set, get) => ({
   fetchLatestStory: async (url) => {
     const targetUrl = (typeof url === 'string' && url)
       ? (url.startsWith('http') ? url : `${API_BASE}${url.startsWith('/') ? url : `/${url}`}`)
-      : `${API_BASE}/posts?limit=10&status=published&excludeType=custompage`;
+      : `${API_BASE}/posts?limit=10&status=published&excludeType=custompage&lite=1`;
     console.log('[PostStore] Fetching latest stories from:', targetUrl);
     set({ loading: true, error: null });
     try {

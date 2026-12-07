@@ -178,6 +178,11 @@ function visitorCountry(request) {
 // Age-verified visitors may see age-gated ads, so their pages are never shared.
 const AGE_COOKIE = /(?:^|;\s*)pt-verified-age=/;
 
+// Id of the running deploy (Cloudflare version metadata). Stored with each cached page.
+function deployId(env) {
+  return (env.CF_VERSION_METADATA && env.CF_VERSION_METADATA.id) || "dev";
+}
+
 function cacheKeyFor(url, request) {
   const u = new URL(url.href);
   for (const k of Array.from(u.searchParams.keys())) {
@@ -233,6 +238,7 @@ async function fetchAndStore(request, env, ctx, cache, key, pathname) {
     "cache-control": `public, s-maxage=${fresh + STALE}`,
     "x-edge-cached-at": String(Date.now()),
     "x-edge-fresh": String(fresh),
+    "x-edge-build": deployId(env),
   });
   for (const name of KEEP) {
     const v = res.headers.get(name);
@@ -297,7 +303,9 @@ export default {
       const fresh = Number(hit.headers.get("x-edge-fresh")) || freshFor(url.pathname);
       const age = (Date.now() - Number(hit.headers.get("x-edge-cached-at") || 0)) / 1000;
 
-      if (age <= fresh + STALE) {
+      // A copy saved by an older deploy points to files that are gone: render a new one.
+      const sameDeploy = hit.headers.get("x-edge-build") === deployId(env);
+      if (sameDeploy && age <= fresh + STALE) {
         const out = new Response(hit.body, hit);
         out.headers.set("Cache-Control", "public, max-age=60");
         if (age > fresh) {

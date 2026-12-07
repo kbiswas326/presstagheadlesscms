@@ -72,7 +72,7 @@ const TrendingWidget = ({ widget, currentPostId, excludePostKeys, urlStructure, 
 
         if (isHomeSidebar) {
           const recentRes = await fetchWithTenant(
-            `/posts?status=published&excludeType=custompage&limit=${desiredCount * 10}${homepageQuery}`,
+            `/posts?status=published&excludeType=custompage&limit=${desiredCount * 10}${homepageQuery}&lite=1`,
             { cache: 'no-store' }
           );
           if (recentRes.ok) {
@@ -87,7 +87,7 @@ const TrendingWidget = ({ widget, currentPostId, excludePostKeys, urlStructure, 
         }
 
         const res = await fetchWithTenant(
-          `/posts?sort=trending&status=published&excludeType=custompage&limit=${desiredCount * 3}${homepageQuery}`,
+          `/posts?sort=trending&status=published&excludeType=custompage&limit=${desiredCount * 3}${homepageQuery}&lite=1`,
           { cache: 'no-store' }
         );
         if (res.ok) {
@@ -101,7 +101,7 @@ const TrendingWidget = ({ widget, currentPostId, excludePostKeys, urlStructure, 
         }
 
         const fallbackRes = await fetchWithTenant(
-          `/posts?status=published&excludeType=custompage&limit=${desiredCount * 10}${homepageQuery}`,
+          `/posts?status=published&excludeType=custompage&limit=${desiredCount * 10}${homepageQuery}&lite=1`,
           { cache: 'no-store' }
         );
         if (fallbackRes.ok) {
@@ -188,7 +188,7 @@ const RecentPostsWidget = ({ widget, urlStructure, fallbackImage, isHomepage }) 
       try {
         const { fetchWithTenant } = await import('../lib/fetchWithTenant');
         const response = await fetchWithTenant(
-          '/posts?limit=10&status=published&excludeType=custompage&homepage=1',
+          '/posts?limit=10&status=published&excludeType=custompage&homepage=1&lite=1',
           { cache: 'no-store' }
         );
         if (!response.ok) throw new Error('Failed to fetch homepage recent posts');
