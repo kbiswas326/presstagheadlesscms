@@ -135,8 +135,8 @@ export default function CookieConsentBanner() {
   if (!visible || !portalRoot) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[2147483647] flex items-end justify-center p-4 pb-10 sm:pb-14 bg-black/10">
-      <div className="relative w-full max-w-3xl rounded-xl border border-gray-200 bg-white shadow-lg p-6 sm:p-8 text-center sm:text-left">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[2147483647] flex justify-center p-3 sm:p-4">
+      <div className="pointer-events-auto relative w-full max-w-3xl rounded-xl border border-gray-200 bg-white shadow-lg p-4 sm:p-5 text-center sm:text-left">
         <button
           type="button"
           onClick={closeForNow}
@@ -155,7 +155,7 @@ export default function CookieConsentBanner() {
           We use cookies to improve your experience and understand site usage. Accept to agree to our cookie policy.
         </div>
 
-        <div className="mt-6 flex flex-col sm:flex-row flex-wrap items-center sm:items-start justify-center sm:justify-start gap-3">
+        <div className="mt-4 flex flex-col sm:flex-row flex-wrap items-center sm:items-start justify-center sm:justify-start gap-3">
           <button
             type="button"
             onClick={decline}
