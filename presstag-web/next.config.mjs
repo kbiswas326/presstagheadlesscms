@@ -3,6 +3,9 @@ import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   productionBrowserSourceMaps: false,
+  // Put the site's CSS straight into the page instead of separate files the
+  // browser must download before it can show anything (faster first paint/LCP).
+  experimental: { inlineCss: true },
   images: {
     loader: 'custom',
     loaderFile: './src/lib/cloudflareImageLoader.js',

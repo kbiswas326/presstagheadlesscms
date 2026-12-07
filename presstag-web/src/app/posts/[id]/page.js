@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { getCategories } from '../../../lib/api';
 import { notFound, redirect, permanentRedirect } from 'next/navigation';
 import { headers } from 'next/headers';
-import { Inter } from 'next/font/google';
+import { inter } from '../../../lib/fonts';
 import VideoPlayer from '../../../components/VideoPlayer';
 import WebStoryViewer from '../../../components/WebStoryViewer';
 import LiveBlogViewer from '../../../components/LiveBlogViewer';
@@ -27,7 +27,6 @@ import { resolveTemplateId } from '@/lib/templates';
 
 export const revalidate = 60;
 
-const inter = Inter({ subsets: ['latin'], display: 'swap' });
 
 function normalizePath(input) {
   const raw = String(input || '').trim();

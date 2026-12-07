@@ -2,7 +2,7 @@
 import Script from "next/script";
 import "./globals.css";
 import "../styles/scrollbar-hide.css";
-import { Inter } from 'next/font/google';
+import { inter } from '../lib/fonts';
 import { cookies, headers } from 'next/headers';
 import LayoutClient from "../components/LayoutClient";
 import GoogleAnalytics from "../components/GoogleAnalytics";
@@ -13,11 +13,6 @@ import { buildOpenGraphImage, resolveSiteAssetUrl } from '../lib/seo';
 import { renderHtmlInjection } from '../lib/htmlInjections';
 import { resolveTemplateId } from '../lib/templates';
 
-const inter = Inter({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-inter',
-});
 
 export async function generateMetadata() {
   const config = await getLayoutConfig();

@@ -25,7 +25,7 @@ export default function EmbedScripts() {
     <>
       <Script
         src="https://platform.twitter.com/widgets.js"
-        strategy="afterInteractive"
+        strategy="lazyOnload"
         async
         charSet="utf-8"
         onLoad={() => {
@@ -36,7 +36,7 @@ export default function EmbedScripts() {
       />
       <Script
         src="https://www.instagram.com/embed.js"
-        strategy="afterInteractive"
+        strategy="lazyOnload"
         async
         onLoad={() => {
           try {

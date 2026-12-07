@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Script from 'next/script';
 import { FaShareAlt, FaLinkedin, FaMapPin, FaSync } from 'react-icons/fa';
-import { Inter } from 'next/font/google';
+import { inter } from '../lib/fonts';
 import Sidebar from './Sidebar';
 import AdSpot from './AdSpot';
 import SocialShareButtons from './SocialShareButtons';
@@ -12,7 +12,6 @@ import ArticleGridCard from './ArticleGridCard';
 import { fetchWithTenant } from '@/lib/fetchWithTenant';
 import { fixPublivePath } from '@/lib/imageHelper';
 
-const inter = Inter({ subsets: ['latin'], display: 'swap' });
 
 const LiveBlogViewer = ({ post, tagPrefix = 'tag', templateId = 'classic' }) => {
     const [livePost, setLivePost] = useState(post);
