@@ -11,6 +11,14 @@
         "directory": ".open-next/assets",
         "binding": "ASSETS"
     },
+    // Keep variables added in the Cloudflare dashboard when deploying.
+    "keep_vars": true,
+    // This site's settings, read by worker.js (one Worker per tenant site).
+    "vars": {
+        "SITE_TENANT_ID": "sportzpoint",
+        "SITE_CANONICAL_HOST": "sportzpoint.com",
+        "SITE_API_URL": "https://laudable-integrity-production-2328.up.railway.app/api"
+    },
     "services": [
         {
             "binding": "WORKER_SELF_REFERENCE",

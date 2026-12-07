@@ -1,4 +1,18 @@
 import openNext from "./.open-next/worker.js";
+import { TAG_REDIRECTS_BY_TENANT } from "./tenant-redirects.js";
+
+// Site settings come from this Worker's variables (see wrangler.jsonc), so the
+// same code can serve any PressTag tenant:
+//   SITE_TENANT_ID       tenant id sent to the backend (e.g. sportzpoint)
+//   SITE_CANONICAL_HOST  main address; www.<host> is redirected to it
+//   SITE_API_URL         backend base URL ending in /api (used by live blogs)
+function siteFromEnv(env) {
+  return {
+    tenantId: String(env.SITE_TENANT_ID || "").trim().toLowerCase(),
+    canonicalHost: String(env.SITE_CANONICAL_HOST || "").trim().toLowerCase(),
+    apiUrl: String(env.SITE_API_URL || "").trim().replace(/\/+$/, ""),
+  };
+}
 
 const STALE = 86400; // seconds an old copy may be served while refreshing (normal pages only)
 
@@ -21,49 +35,28 @@ const KEEP = [
 
 const TRACKING = /^(utm_|fbclid$|gclid$|msclkid$|yclid$|twclid$|igshid$|mc_|_ga|ref$|ref_src$)/i;
 
-// Old tag addresses (lowercase, decoded) -> where they should go
-const TAG_REDIRECTS = {
-  "null": "/",
-  "indian-women039s-cricket": "/tags/indian-womens-cricket",
-  "women039s-cricket": "/tags/womens-cricket",
-  "laliga": "/tags/la-liga",
-  "new-castle-united": "/tags/newcastle-united",
-  "ballon-d039or": "/tags/ballon-dor",
-  "women039s-ballon-d039or": "/tags/womens-ballon-dor",
-  "srilanka-cricket": "/tags/sri-lanka-cricket",
-  "indian-men039s-hockey-team": "/tags/indian-mens-hockey-team",
-  "surya-kumar-yadav": "/tags/suryakumar-yadav",
-  "rasmus-hajlund": "/tags/rasmus-hojlund",
-  "icc-u-19-world-cup": "/tags/icc-u19-world-cup",
-  "ipl2021": "/tags/ipl-2021",
-  "icc-u-19-womens-t20-world-cup": "/tags/icc-u19-womens-t20-world-cup",
-  "ole-gunnar-solskjar": "/tags/ole-gunnar-solskjaer",
-  "sacrgio-conceiassapso": "/tags/sergio-conceicao",
-  "barcelona-femena": "/tags/barcelona-femeni",
-  "marc-andrac-ter-stegen": "/tags/marc-andre-ter-stegen",
-  "vaibhav suryavanshi": "/tags/vaibhav-suryavanshi",
-  "english premier league 2025-26": "/tags/english-premier-league-2025-26",
-  "la liga 2025-26": "/tags/la-liga-2025-26",
-  "uefa champions league 2025-26": "/tags/uefa-champions-league-2025-26",
-  "icc womens world cup 2025": "/tags/icc-womens-world-cup-2025",
-};
 
 // ---- Live blog updates: shared 5-second cache ----
-const LIVE_ORIGIN = "https://laudable-integrity-production-2328.up.railway.app/api";
 const LIVE_API = /^\/_live\/posts\/slug\/([A-Za-z0-9._%-]+)$/;
 const LIVE_API_FRESH = 5;    // seconds a live API answer is shared between readers
 const LIVE_API_GRACE = 60;   // if Railway fails, an answer this young may still be served
 
-async function fetchLiveOrigin(slug) {
-  return fetch(`${LIVE_ORIGIN}/posts/slug/${slug}`, {
-    headers: { "x-tenant-id": "sportzpoint", accept: "application/json" },
+async function fetchLiveOrigin(slug, site) {
+  return fetch(`${site.apiUrl}/posts/slug/${slug}`, {
+    headers: { "x-tenant-id": site.tenantId, accept: "application/json" },
   });
 }
 
-async function liveApi(slug, ctx) {
+async function liveApi(slug, ctx, site, origin) {
+  if (!site.apiUrl || !site.tenantId) {
+    return new Response(JSON.stringify({ error: "Live updates not configured" }), {
+      status: 503,
+      headers: { "content-type": "application/json", "cache-control": "no-store" },
+    });
+  }
   try {
     const cache = caches.default;
-    const key = new Request("https://sportzpoint.com/_live-cache/" + slug);
+    const key = new Request(origin + "/_live-cache/" + slug);
 
     let oldBody = null;
     let oldType = "application/json";
@@ -88,7 +81,7 @@ async function liveApi(slug, ctx) {
 
     let res = null;
     try {
-      res = await fetchLiveOrigin(slug);
+      res = await fetchLiveOrigin(slug, site);
     } catch {}
 
     if (!res || res.status !== 200) {
@@ -143,7 +136,7 @@ async function liveApi(slug, ctx) {
     // Never crash: fall back to a plain pass-through and report why
     const msg = String(e && e.message ? e.message : e).replace(/[^\x20-\x7E]/g, "?").slice(0, 150);
     try {
-      const res = await fetchLiveOrigin(slug);
+      const res = await fetchLiveOrigin(slug, site);
       const body = await res.arrayBuffer();
       return new Response(body, {
         status: res.status,
@@ -263,21 +256,24 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
+    const site = siteFromEnv(env);
+
     // One main address: send www to the non-www site
-    if (url.hostname === "www.sportzpoint.com") {
-      return Response.redirect("https://sportzpoint.com" + url.pathname + url.search, 301);
+    if (site.canonicalHost && url.hostname === "www." + site.canonicalHost) {
+      return Response.redirect("https://" + site.canonicalHost + url.pathname + url.search, 301);
     }
 
     // Live blog updates API (checked first)
     const liveMatch = url.pathname.match(LIVE_API);
-    if (liveMatch && request.method === "GET") return liveApi(liveMatch[1], ctx);
+    if (liveMatch && request.method === "GET") return liveApi(liveMatch[1], ctx, site, url.origin);
 
     // Old tag addresses: permanent redirect to the new one
     const tagMatch = url.pathname.match(/^\/tags?\/([^\/]+)\/?$/);
     if (tagMatch && request.method === "GET") {
       let tagKey = "";
       try { tagKey = decodeURIComponent(tagMatch[1]).toLowerCase(); } catch {}
-      const to = tagKey && Object.prototype.hasOwnProperty.call(TAG_REDIRECTS, tagKey) ? TAG_REDIRECTS[tagKey] : "";
+      const tagRedirects = TAG_REDIRECTS_BY_TENANT[site.tenantId] || {};
+      const to = tagKey && Object.prototype.hasOwnProperty.call(tagRedirects, tagKey) ? tagRedirects[tagKey] : "";
       if (to) return Response.redirect(url.origin + to, 301);
     }
 
