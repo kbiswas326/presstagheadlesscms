@@ -1,5 +1,6 @@
 "use client";
 import Script from 'next/script';
+import DeferredScript from './DeferredScript';
 
 export default function GoogleAnalytics({ measurementId }) {
   const id = String(measurementId || '').trim();
@@ -7,10 +8,9 @@ export default function GoogleAnalytics({ measurementId }) {
 
   return (
     <>
-      <Script
-        src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`}
-        strategy="lazyOnload"
-      />
+      {/* The tag library loads after the main content (see DeferredScript);
+          the setup below only queues events, which are sent once it arrives. */}
+      <DeferredScript src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`} />
       <Script id="ga4-init" strategy="lazyOnload">
         {`
           window.dataLayer = window.dataLayer || [];
