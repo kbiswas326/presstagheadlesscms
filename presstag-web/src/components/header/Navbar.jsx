@@ -223,12 +223,12 @@ const NavigationBar = ({navigationItems, top_nav, after_nav, branding, templateI
               value={searchQuery}
               onChange={handleSearchChange}
               onKeyDown={(e) => e.key === 'Enter' && handleSearchSubmit(e)}
-              className="flex-1 border border-gray-300 rounded px-3 py-2 text-black focus:outline-none focus:border-emerald-600"
+              className="flex-1 border border-gray-300 rounded px-3 py-2 text-black focus:outline-none focus:border-[var(--primary-color)]"
               autoFocus={search === 'add'}
             />
             <button
               onClick={handleSearchSubmit}
-              className="bg-emerald-600 text-white px-4 py-2 rounded hover:bg-emerald-700"
+              className="bg-[var(--primary-color)] text-white px-4 py-2 rounded hover:opacity-90"
             >
               Search
             </button>

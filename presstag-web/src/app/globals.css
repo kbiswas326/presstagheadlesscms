@@ -99,7 +99,7 @@ a {
 
 /* Blog post link styling */
 .blog-content a {
-  color: #006356;
+  color: var(--primary-color, #006356);
   text-decoration: underline;
   text-decoration-color: currentColor;
   text-underline-offset: 0.18em;
@@ -107,7 +107,7 @@ a {
 }
 
 .blog-content a:hover {
-  color: #004d42;
+  color: color-mix(in srgb, var(--primary-color, #006356) 80%, black);
 }
 
 /* Responsive spacing and images */

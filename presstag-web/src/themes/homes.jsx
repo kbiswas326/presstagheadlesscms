@@ -6,6 +6,7 @@
 // in their order and under their names, and uses Classic's labels.
 import Sidebar from '../components/Sidebar';
 import FollowNewsletter, { FOLLOW_WIDGETS } from './FollowNewsletter';
+import StickyRail from './StickyRail';
 import {
   Link, Pic, LiveTag, LABELS, ViewAll, Newsletter, buildPool, makePicker, postKey, postHref,
   categoryLabel, authorName, shortDate, readMinutes, summaryOf,
@@ -139,8 +140,10 @@ export function HomeEditorial({ featuredPost, sidePosts, sectionsData, excludePo
           })}
         </div>
         <div className="lg:col-span-4 lg:border-l border-[#d9d9d6] lg:pl-8 theme-rail">
-          <FollowNewsletter tpl="editorial" stack className="mb-8" />
-          <Sidebar variant="homepage" excludePostKeys={excludePostKeys} skipTypes={FOLLOW_WIDGETS} />
+          <StickyRail>
+            <FollowNewsletter tpl="editorial" stack className="mb-8" />
+            <Sidebar variant="homepage" excludePostKeys={excludePostKeys} skipTypes={FOLLOW_WIDGETS} />
+          </StickyRail>
         </div>
       </div>
     </div>
@@ -255,6 +258,7 @@ export function HomeModern({ featuredPost, sidePosts, sectionsData, excludePostK
       </div>
 
       <aside className="lg:col-span-4 lg:border-l border-[#e3e3e3] lg:pl-8 theme-rail">
+        <StickyRail>
         {popular.length ? (
           <section>
             <MoLabel href={trending?.viewAllUrl}>{trending?.name || 'Trending Now'}</MoLabel>
@@ -275,6 +279,7 @@ export function HomeModern({ featuredPost, sidePosts, sectionsData, excludePostK
           <FollowNewsletter tpl="modern" stack newsletter={false} className="mb-8" />
           <Sidebar variant="homepage" excludePostKeys={excludePostKeys} skipTypes={popular.length ? ['trending', ...FOLLOW_WIDGETS] : FOLLOW_WIDGETS} />
         </div>
+        </StickyRail>
       </aside>
     </div>
   );
@@ -620,9 +625,9 @@ export function HomeMinimal({ featuredPost, sidePosts, sectionsData, urlStructur
             <div className="divide-y divide-[#ececec]">{firstList.map((p, i) => <MnRow key={postKey(p, i)} post={p} urlStructure={urlStructure} />)}</div>
           </div>
           <aside className="lg:col-span-4">
-            <div className="lg:sticky lg:top-24">
+            <StickyRail>
               <FollowNewsletter tpl="minimal" stack />
-            </div>
+            </StickyRail>
           </aside>
         </section>
       ) : null}

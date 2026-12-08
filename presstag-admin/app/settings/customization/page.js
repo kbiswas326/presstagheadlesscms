@@ -1054,7 +1054,7 @@ export default function CustomizationPage() {
                     : 'The widgets below replace the default sidebar (Trending Posts, Newsletter and Follow Us). Remove them all to go back to the default.'}
                 </p>
                 <p className={`mt-1 text-xs ${isDark ? 'text-blue-300' : 'text-blue-800'}`}>
-                  The Follow Us icons across the site use the links in a Social Links widget. In the site templates other than Classic, Newsletter and Follow Us already appear on every page, so they are not repeated in the sidebar.
+                  Newsletter and Follow Us always appear on every page, even if you remove them here. Their icons use the links in a Social Links widget. In Classic they sit in the sidebar; in the other templates they have their own box on the page, so they are not repeated in the sidebar. The sidebar stays in view as readers scroll on wide screens.
                 </p>
               </div>
               

@@ -23,6 +23,8 @@ import ThemeArticle from '../../themes/ThemeArticle';
 import { formatPublishDateTime } from '../../util/timeFormat';
 import { resolveTemplateId } from '@/lib/templates';
 import { buildPageUrl, buildPageUrlByStructure, buildPostUrl, buildPostUrlByStructure, extractSlugFromUrl } from '@/lib/urlBuilder';
+import StickyRail from '../../themes/StickyRail';
+import FollowNewsletter from '../../themes/FollowNewsletter';
 
 export const revalidate = 60;
 
@@ -340,6 +342,7 @@ export default async function CatchAllPostPage({ params }) {
         permanentRedirect(canonicalPath);
       }
 
+      const pageTemplate = resolveTemplateId((await headers()).get('x-template-id') || layoutConfig?.branding?.templateId);
       return (
         <div className="min-h-screen bg-gray-50">
           <div className="max-w-4xl mx-auto px-4 py-10">
@@ -351,6 +354,7 @@ export default async function CatchAllPostPage({ params }) {
                 <ArticleContent content={maybePage.content} />
               </div>
             </div>
+            <FollowNewsletter tpl={pageTemplate} className="mt-8" />
           </div>
         </div>
       );
@@ -451,6 +455,7 @@ if (!post) {
               </section>
             ) : null}
           </div>
+          <FollowNewsletter tpl={templateId} className="mt-8" />
         </div>
       </div>
     );
@@ -782,13 +787,15 @@ if (!post) {
           ) : null}
         </main>
 
-        <aside className="w-full lg:w-[28%] space-y-8 lg:sticky lg:top-0">
+        <aside className="w-full lg:w-[28%] lg:self-stretch">
+          <StickyRail className="space-y-8">
           <SidebarDeferredClient
             currentPostId={post?.slug || post?._id}
             categorySlug={post?.categories?.[0]?.slug}
             authorId={post?.author?._id || post?.authorId || post?.author}
             excludePostKeys={[String(post?.slug || post?._id || '')].filter(Boolean)}
           />
+          </StickyRail>
         </aside>
       </div>
 

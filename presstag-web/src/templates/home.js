@@ -2,6 +2,7 @@ import FeaturedHero from '../components/FeaturedHero';
 import HorizontalCard from '../components/HorizontalCard';
 import ResponsivePostGrid from '../components/ResponsivePostGrid';
 import Sidebar from '../components/Sidebar';
+import StickyRail from '../themes/StickyRail';
 import { THEME_HOMES } from '../themes/homes';
 
 const postKey = (post, i) => `${String(post?.slug || post?._id || 'post')}-${i}`;
@@ -64,8 +65,8 @@ export const renderHomeClassic = ({
               />
             ))}
           </div>
-          <div className="lg:col-span-4 lg:sticky lg:top-0">
-            <Sidebar variant="homepage" excludePostKeys={excludePostKeys} />
+          <div className="lg:col-span-4">
+            <StickyRail><Sidebar variant="homepage" excludePostKeys={excludePostKeys} /></StickyRail>
           </div>
         </div>
       </div>

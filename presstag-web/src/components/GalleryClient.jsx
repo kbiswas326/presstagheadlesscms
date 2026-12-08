@@ -10,6 +10,7 @@ import SocialShareButtons from './SocialShareButtons';
 import { formatPublishDateTime } from '../util/timeFormat';
 import ArticleGridCard from './ArticleGridCard';
 import { fetchWithTenant } from '@/lib/fetchWithTenant';
+import StickyRail from '../themes/StickyRail';
 
 const GalleryClient = ({ post, templateId = 'classic' }) => {
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
@@ -259,7 +260,7 @@ const GalleryClient = ({ post, templateId = 'classic' }) => {
                         <div className="py-8">
                             <div className="flex items-center justify-between mb-6 gap-4">
                                 <h2 className="text-2xl font-bold flex items-center gap-2">
-                                    <FaTh className={isModern || isEditorial ? '' : 'text-green-500'} style={isModern || isEditorial ? { color: 'var(--primary-color)' } : undefined} />
+                                    <FaTh style={{ color: 'var(--primary-color)' }} />
                                     Gallery Photos <span className="text-gray-500 text-lg font-normal">({images.length})</span>
                                 </h2>
                                 <div className="flex items-center gap-2">
@@ -329,7 +330,7 @@ const GalleryClient = ({ post, templateId = 'classic' }) => {
                                                     <button
                                                         key={idx}
                                                         onClick={() => setCurrentImageIndex(idx)}
-                                                        className={`relative w-20 h-14 rounded-lg overflow-hidden border flex-shrink-0 ${active ? 'ring-2 ring-emerald-500 border-emerald-300' : 'border-gray-200 hover:border-gray-300'}`}
+                                                        className={`relative w-20 h-14 rounded-lg overflow-hidden border flex-shrink-0 ${active ? 'ring-2 ring-[var(--primary-color)] border-[var(--primary-color)]' : 'border-gray-200 hover:border-gray-300'}`}
                                                         aria-label={`Go to image ${idx + 1}`}
                                                     >
                                                         <Image src={thumb} alt={img?.caption || `thumb-${idx + 1}`} fill sizes="80px" className="object-cover" />
@@ -365,8 +366,10 @@ const GalleryClient = ({ post, templateId = 'classic' }) => {
                     </main>
 
                     {/* Sidebar */}
-                    <aside className="w-full lg:w-[28%] space-y-8 lg:sticky lg:top-0">
+                    <aside className="w-full lg:w-[28%] lg:self-stretch">
+                      <StickyRail className="space-y-8">
                         <Sidebar currentPostId={post?.slug || post?._id} categorySlug={post?.categories?.[0]?.slug} excludePostKeys={[String(post?.slug || post?._id || '')].filter(Boolean)} />
+                      </StickyRail>
                     </aside>
                 </div>
             </div>

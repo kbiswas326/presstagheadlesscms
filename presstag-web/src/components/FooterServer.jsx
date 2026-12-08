@@ -4,6 +4,7 @@ import { fetchWithTenant } from '@/lib/fetchWithTenant';
 import { buildPostUrl } from '@/lib/urlBuilder';
 import { resolveTemplateId } from '@/lib/templates';
 import ThemeFooter from '../themes/ThemeFooter';
+import { SocialIcon as AnySocialIcon } from '../themes/FollowNewsletter';
 
 const Icon = ({ title, children }) => (
   <svg
@@ -261,7 +262,7 @@ export default async function FooterServer({ config, templateId: templateIdProp 
                         aria-label={link.platform || 'Social link'}
                         className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors text-white"
                       >
-                        <SocialIcon platform={link.platform} />
+                        <AnySocialIcon platform={link.platform} />
                         <span className="sr-only">{link.platform || 'Social link'}</span>
                       </a>
                     ))}

@@ -1,6 +1,7 @@
 import React from 'react';
-import ArticleGridCard from '../../../components/ArticleGridCard';
-import Pagination from '../../../components/Pagination';
+import TemplateListing from '../../../components/TemplateListing';
+import { resolveTemplateId } from '../../../lib/templates';
+import { headers } from 'next/headers';
 import { fetchWithTenant } from '../../../lib/fetchWithTenant';
 import { buildOpenGraphImage, fillTemplate, resolveSiteAssetUrl } from '../../../lib/seo';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -158,33 +159,24 @@ export default async function TagPage({ params, searchParams }) {
 
   const title = decodedSlug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 
+  // Same page as /tag/..., in the chosen template.
+  const h = await headers();
+  const templateId = resolveTemplateId(h.get('x-template-id') || config?.branding?.templateId);
+  const primaryColor = config?.branding?.primaryColor || '#006356';
   return (
-    <div className="container mx-auto px-4 py-8 min-h-screen">
-      <div className="mb-8 border-b border-gray-200 pb-4">
-        <h1 className="text-3xl font-bold text-gray-900">
-          Tag: <span className="text-emerald-600">{title}</span>
-        </h1>
-      </div>
-
-      {posts.length > 0 ? (
-        <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {posts.map((post, i) => (
-              <ArticleGridCard key={post.slug || post._id || i} post={post} urlStructure={urlStructure} priority={page === 1 && i < 2} />
-            ))}
-          </div>
-
-          <Pagination
-            currentPage={page}
-            totalPages={totalPages}
-            baseUrl={`/${preferredPrefix}/${encodeURIComponent(decodedSlug)}`}
-          />
-        </>
-      ) : (
-        <div className="text-center py-20">
-          <h2 className="text-xl text-gray-500">No posts found for this tag.</h2>
-        </div>
-      )}
-    </div>
+    <TemplateListing
+      templateId={templateId}
+      kicker="Tag"
+      title={title}
+      heading={<>Tag:{' '}<span style={{ color: primaryColor }}>{title}</span></>}
+      meta={posts.length ? `${posts.length} articles • Page ${page}` : `Page ${page}`}
+      posts={posts}
+      page={page}
+      totalPages={totalPages}
+      baseUrl={`/${preferredPrefix}/${encodeURIComponent(decodedSlug)}`}
+      primaryColor={primaryColor}
+      urlStructure={urlStructure}
+      sidebar={true}
+    />
   );
 }

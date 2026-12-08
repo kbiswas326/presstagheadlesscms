@@ -11,6 +11,7 @@ import SocialShareButtons from './SocialShareButtons';
 import ArticleGridCard from './ArticleGridCard';
 import { fetchWithTenant } from '@/lib/fetchWithTenant';
 import { fixPublivePath } from '@/lib/imageHelper';
+import StickyRail from '../themes/StickyRail';
 
 
 const LiveBlogViewer = ({ post, tagPrefix = 'tag', templateId = 'classic' }) => {
@@ -716,7 +717,8 @@ const LiveBlogViewer = ({ post, tagPrefix = 'tag', templateId = 'classic' }) => 
                     </main>
 
                     {/* Sidebar */}
-                    <aside className="w-full lg:w-[28%] space-y-8 lg:sticky lg:top-0">
+                    <aside className="w-full lg:w-[28%] lg:self-stretch">
+                      <StickyRail className="space-y-8">
                         <Sidebar
                             currentPostId={String(livePost?.slug || livePost?._id || '') || undefined}
                             categorySlug={(() => {
@@ -733,6 +735,7 @@ const LiveBlogViewer = ({ post, tagPrefix = 'tag', templateId = 'classic' }) => 
                             })()}
                             excludePostKeys={[String(livePost?.slug || livePost?._id || '')].filter(Boolean)}
                         />
+                      </StickyRail>
                     </aside>
                 </div>
         </div>

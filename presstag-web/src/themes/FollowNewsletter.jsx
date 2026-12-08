@@ -116,6 +116,7 @@ async function loadSocialLinks() {
 export const FOLLOW_WIDGETS = ['newsletter', 'social_links', 'social'];
 
 const LOOKS = {
+  classic: { box: 'rounded-lg border border-gray-100 bg-white p-4 shadow-sm', h: 'border-l-4 border-[var(--primary-color)] pl-2 text-lg font-bold text-gray-900', icon: 'bg-[var(--primary-color)] text-white hover:opacity-90' },
   editorial: { box: 'border-y-2 border-[#121212] py-6', h: 'text-[12px] font-bold uppercase tracking-[0.1em]', icon: 'border border-[#d9d9d6] text-[#121212] hover:border-[#121212]' },
   modern: { box: 'border-t border-[#e3e3e3] pt-6', h: 'text-[12px] font-extrabold uppercase tracking-[0.1em]', icon: 'bg-[#f1f1f1] text-black hover:bg-black hover:text-white' },
   news: { box: 'rounded-md bg-[color-mix(in_srgb,var(--primary-color)_8%,white)] p-6', h: 'text-[15px] font-bold', icon: 'bg-[var(--primary-color)] text-white hover:opacity-90' },

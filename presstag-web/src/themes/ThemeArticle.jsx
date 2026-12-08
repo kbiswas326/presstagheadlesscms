@@ -13,6 +13,7 @@ import ArticleContent from '../components/ArticleContent';
 import SocialShareButtons from '../components/SocialShareButtons';
 import SidebarDeferredClient from '../components/SidebarDeferredClient';
 import FollowNewsletter, { FOLLOW_WIDGETS } from './FollowNewsletter';
+import StickyRail from './StickyRail';
 import { getImageUrl } from '../lib/imageHelper';
 import { Pic, LABELS, postHref, postKey, categoryLabel, shortDate, authorName } from './kit';
 
@@ -262,7 +263,7 @@ export default function ThemeArticle(props) {
 
   const aside = (
     <aside className={`lg:col-span-4 theme-rail ${s.aside}`}>
-      <SidebarDeferredClient {...sidebarProps} skipTypes={FOLLOW_WIDGETS} />
+      <StickyRail><SidebarDeferredClient {...sidebarProps} skipTypes={FOLLOW_WIDGETS} /></StickyRail>
     </aside>
   );
 

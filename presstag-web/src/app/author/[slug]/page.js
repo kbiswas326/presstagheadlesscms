@@ -10,6 +10,7 @@ import { getImageUrl } from '@/lib/imageHelper';
 import { buildOpenGraphImage, fillTemplate, resolveSiteAssetUrl } from '@/lib/seo';
 import { resolveTemplateId } from '@/lib/templates';
 import { headers } from 'next/headers';
+import FollowNewsletter from '@/themes/FollowNewsletter';
 
 export const revalidate = 60;
 
@@ -172,7 +173,7 @@ export default async function AuthorPage({ params, searchParams }) {
                     </div>
                     <h1 className={`text-3xl font-bold mb-2 ${isBold ? 'text-white' : 'text-gray-900'}`}>{author.name}</h1>
                     {author.role && (
-                        <span className={`inline-block text-xs px-2 py-1 rounded-full uppercase font-semibold tracking-wide mb-4 ${isBold ? 'bg-white/10 text-white' : 'bg-emerald-100 text-emerald-800'}`}>
+                        <span className={`inline-block text-xs px-2 py-1 rounded-full uppercase font-semibold tracking-wide mb-4 ${isBold ? 'bg-white/10 text-white' : 'bg-[color-mix(in_srgb,var(--primary-color)_12%,white)] text-[var(--primary-color)]'}`}>
                             {author.role}
                         </span>
                     )}
@@ -235,6 +236,8 @@ export default async function AuthorPage({ params, searchParams }) {
                         />
                     </div>
                 )}
+
+                <FollowNewsletter tpl={templateId} className="mt-12" />
             </div>
         </div>
     );

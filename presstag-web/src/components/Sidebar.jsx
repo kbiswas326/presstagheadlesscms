@@ -6,6 +6,18 @@ import SidebarWidget from './SidebarWidget';
 import AdSpot from './AdSpot';
 
 // `skipTypes`: widget types the page already shows in its own style.
+// Newsletter and Follow Us show on every page, so the sidebar always has them,
+// even when the admin's widget list leaves them out.
+const withFollow = (list) => {
+  const out = [...list];
+  if (!out.some((w) => w?.type === 'newsletter')) out.push({ type: 'newsletter', title: 'Subscribe' });
+  if (!out.some((w) => w?.type === 'social_links' || w?.type === 'social')) {
+    // Use the links from any Social Links widget the admin set up elsewhere.
+    out.push({ type: 'social_links', title: 'Follow Us', socialLinks: [] });
+  }
+  return out;
+};
+
 const Sidebar = ({ variant = 'post', currentPostId, categorySlug, authorId, excludePostKeys = [], skipTypes = [] }) => {
   const [widgets, setWidgets] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -41,7 +53,11 @@ const Sidebar = ({ variant = 'post', currentPostId, categorySlug, authorId, excl
                     : (sidebarConfig.postWidgets || sidebarConfig.widgets || []);
 
                 if (Array.isArray(nextWidgets) && nextWidgets.length > 0) {
-                    setWidgets(nextWidgets);
+                    const all = [...(sidebarConfig.postWidgets || []), ...(sidebarConfig.homepageWidgets || []), ...(sidebarConfig.widgets || [])];
+                    const social = all.find((w) => (w?.type === 'social_links' || w?.type === 'social') && Array.isArray(w?.socialLinks) && w.socialLinks.length);
+                    setWidgets(withFollow(nextWidgets).map((w) => (
+                      (w?.type === 'social_links' || w?.type === 'social') && !(w?.socialLinks || []).length && social ? { ...w, socialLinks: social.socialLinks } : w
+                    )));
                 } else {
                     setWidgets([
                         { type: 'trending', title: 'Trending Now' },

@@ -4,6 +4,7 @@ import Pagination from './Pagination';
 import Sidebar from './Sidebar';
 import { resolveTemplateId } from '@/lib/templates';
 import ThemeListing from '../themes/ThemeListing';
+import StickyRail from '../themes/StickyRail';
 
 export default function TemplateListing({
   templateId = 'classic',
@@ -73,8 +74,8 @@ export default function TemplateListing({
             )}
           </div>
           {sidebar ? (
-            <div className="lg:col-span-4 lg:sticky lg:top-0">
-              <Sidebar variant="post" />
+            <div className="lg:col-span-4">
+              <StickyRail><Sidebar variant="post" /></StickyRail>
             </div>
           ) : null}
         </div>

@@ -15,8 +15,8 @@ const Pagination = ({ currentPage, totalPages, baseUrl }) => {
       href={createPageLink(page)}
       className={`relative inline-flex items-center justify-center w-10 h-10 text-sm font-semibold rounded-lg transition-all duration-200 ${
         isActive
-          ? 'z-10 bg-emerald-600 text-white shadow-md scale-105'
-          : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 hover:text-emerald-600 hover:border-emerald-200 shadow-sm'
+          ? 'z-10 bg-[var(--primary-color)] text-white shadow-md scale-105'
+          : 'text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 hover:text-[var(--primary-color)] hover:border-[var(--primary-color)] shadow-sm'
       }`}
     >
       {page}
@@ -67,7 +67,7 @@ const Pagination = ({ currentPage, totalPages, baseUrl }) => {
         {currentPage > 1 ? (
             <Link
               href={createPageLink(currentPage - 1)}
-              className="relative inline-flex items-center justify-center px-4 h-10 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 hover:text-emerald-600 hover:border-emerald-200 transition-all duration-200 shadow-sm"
+              className="relative inline-flex items-center justify-center px-4 h-10 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 hover:text-[var(--primary-color)] hover:border-[var(--primary-color)] transition-all duration-200 shadow-sm"
             >
               <span className="sr-only">Previous</span>
               <svg className="w-5 h-5 mr-1" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor">
@@ -91,7 +91,7 @@ const Pagination = ({ currentPage, totalPages, baseUrl }) => {
         {currentPage < totalPages ? (
             <Link
               href={createPageLink(currentPage + 1)}
-              className="relative inline-flex items-center justify-center px-4 h-10 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 hover:text-emerald-600 hover:border-emerald-200 transition-all duration-200 shadow-sm"
+              className="relative inline-flex items-center justify-center px-4 h-10 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 hover:text-[var(--primary-color)] hover:border-[var(--primary-color)] transition-all duration-200 shadow-sm"
             >
               Next
               <span className="sr-only">Next</span>

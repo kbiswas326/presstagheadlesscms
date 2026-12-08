@@ -1,6 +1,7 @@
 // Category, tag, search and "all stories" pages for the templates other than Classic.
 import Sidebar from '../components/Sidebar';
 import FollowNewsletter, { FOLLOW_WIDGETS } from './FollowNewsletter';
+import StickyRail from './StickyRail';
 import { Link, Pic, LiveTag, LABELS, postHref, postKey, categoryLabel, authorName, shortDate, summaryOf } from './kit';
 
 const Empty = () => <div className="py-20 text-center text-[#666]">{LABELS.noPosts}</div>;
@@ -46,7 +47,7 @@ const Crumbs = ({ title, className = '' }) => (
 
 const Rail = ({ className = '' }) => (
   <aside className={`lg:col-span-4 theme-rail ${className}`}>
-    <Sidebar variant="post" skipTypes={FOLLOW_WIDGETS} />
+    <StickyRail><Sidebar variant="post" skipTypes={FOLLOW_WIDGETS} /></StickyRail>
   </aside>
 );
 
@@ -91,9 +92,9 @@ export default function ThemeListing({ tpl, title, kicker, posts, page, totalPag
                   ))}
                 </div>
                 {pager}
-                <FollowNewsletter tpl={tpl} className="mt-12" />
               </>
             ) : <Empty />}
+            <FollowNewsletter tpl={tpl} className="mt-12" />
           </div>
           {sidebar ? <Rail className="lg:border-l lg:border-[#d9d9d6] lg:pl-8" /> : null}
         </div>
@@ -151,9 +152,9 @@ export default function ThemeListing({ tpl, title, kicker, posts, page, totalPag
                   </section>
                 ) : null}
                 {pager}
-                <FollowNewsletter tpl={tpl} className="mt-12" />
               </>
             ) : <Empty />}
+            <FollowNewsletter tpl={tpl} className="mt-12" />
           </div>
           {sidebar ? <Rail className="lg:border-l lg:border-[#e3e3e3] lg:pl-8" /> : null}
         </div>
@@ -196,9 +197,9 @@ export default function ThemeListing({ tpl, title, kicker, posts, page, totalPag
                   ))}
                 </div>
                 {pager}
-                <FollowNewsletter tpl={tpl} className="mt-12" />
               </>
             ) : <Empty />}
+            <FollowNewsletter tpl={tpl} className="mt-12" />
           </div>
           {sidebar ? <Rail className="lg:border-l lg:border-[#e5e5e5] lg:pl-8" /> : null}
         </div>
@@ -229,9 +230,9 @@ export default function ThemeListing({ tpl, title, kicker, posts, page, totalPag
                   ))}
                 </div>
                 {pager}
-                <FollowNewsletter tpl={tpl} className="mt-12" />
               </>
             ) : <Empty />}
+            <FollowNewsletter tpl={tpl} className="mt-12" />
           </div>
           {sidebar ? <Rail /> : null}
         </div>
@@ -262,9 +263,9 @@ export default function ThemeListing({ tpl, title, kicker, posts, page, totalPag
                   ))}
                 </div>
                 {pager}
-                <FollowNewsletter tpl={tpl} className="mt-12" />
               </>
             ) : <Empty />}
+            <FollowNewsletter tpl={tpl} className="mt-12" />
           </div>
           {sidebar ? <Rail /> : null}
         </div>
@@ -298,9 +299,9 @@ export default function ThemeListing({ tpl, title, kicker, posts, page, totalPag
                 ))}
               </div>
               {pager}
-                <FollowNewsletter tpl={tpl} className="mt-12" />
             </>
           ) : <Empty />}
+          <FollowNewsletter tpl={tpl} className="mt-12" />
         </div>
         {sidebar ? <Rail /> : null}
       </div>
