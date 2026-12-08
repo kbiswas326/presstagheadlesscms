@@ -154,6 +154,8 @@ export default async function TagPage({ params, searchParams }) {
   return (
     <TemplateListing
       templateId={templateId}
+      kicker="Tag"
+      title={title}
       heading={
         <>
           Tag:{' '}

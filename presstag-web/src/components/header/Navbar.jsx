@@ -1,4 +1,5 @@
 "use client";
+import { logoScale } from '../../lib/logoSize';
 import Image from "next/image";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -7,6 +8,7 @@ import usePostStore from "../../store/postStore";
 import { usePathname } from 'next/navigation';
 import AdSpot from "../AdSpot";
 import { searchQueryToSlug } from "../../lib/search";
+import ThemeHeader from "../../themes/ThemeHeader";
 
 const Icon = ({ title, children, className }) => (
   <svg
@@ -95,6 +97,11 @@ const NavigationBar = ({navigationItems, top_nav, after_nav, branding, templateI
     return () => window.removeEventListener("keydown", handleEscape);
   }, []);
 
+  // Every template except Classic (and the old "bold") has its own header.
+  if (tpl && tpl !== 'classic' && tpl !== 'bold') {
+    return <ThemeHeader tpl={tpl} navigationItems={navigationItems} branding={branding} hidden={liveScoreToggle === true} />;
+  }
+
   return (
     
     <nav className={`${liveScoreToggle===true?'hidden':'block'} sticky top-0 z-[998]`}>
@@ -114,6 +121,8 @@ const NavigationBar = ({navigationItems, top_nav, after_nav, branding, templateI
                       height={36}
                       sizes="180px"
                       className="h-9 w-auto max-w-[180px] object-contain"
+                      // Branding > Logo size; Medium keeps Classic exactly as it was.
+                      style={branding?.logoSize && branding.logoSize !== 'medium' ? { height: Math.round(36 * logoScale(branding.logoSize)), maxWidth: branding.logoSize === 'large' ? 230 : 180 } : undefined}
                       priority
                     />
                 )}

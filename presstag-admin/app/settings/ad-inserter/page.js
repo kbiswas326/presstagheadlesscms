@@ -6,6 +6,7 @@ import { Plus, Trash2, Edit2, Save, X, Code, Layout, Check } from 'lucide-react'
 import { useTheme } from '../../context/ThemeContext';
 import { toast } from 'react-hot-toast';
 import { getTenantId } from '../../../lib/api';
+import AdPlacementPreview, { AD_POSITIONS } from '../../../components/AdPlacementPreview';
 
 const createEmptyFormData = () => ({
   name: '',
@@ -43,6 +44,9 @@ export default function AdInserterPage() {
   // Form state
   const [formData, setFormData] = useState(createEmptyFormData);
   const [countryCodes, setCountryCodes] = useState('');
+  // The ad code shown in the preview; set when "Preview ad" is pressed.
+  const [previewCode, setPreviewCode] = useState('');
+  const [mapPosition, setMapPosition] = useState('');
 
   const positions = [
     { value: 'header_top', label: 'Before Header' },
@@ -280,6 +284,7 @@ export default function AdInserterPage() {
       }
     });
     setCountryCodes((ad.displayConditions?.countries || []).join(', '));
+    setPreviewCode('');
     setIsModalOpen(true);
   };
 
@@ -460,6 +465,7 @@ export default function AdInserterPage() {
                 setEditingAd(null);
                 setFormData(createEmptyFormData());
                 setCountryCodes('');
+                setPreviewCode('');
                 setIsModalOpen(true);
             }}
             className={`${btnClass} bg-blue-600 text-white hover:bg-blue-700`}
@@ -467,6 +473,31 @@ export default function AdInserterPage() {
             <Plus size={20} />
             New Ad Block
           </button>
+        </div>
+
+        <div className={`${cardClass} mb-8`}>
+          <h2 className="text-xl font-bold">Where ads can go</h2>
+          <p className={`mt-1 mb-4 text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+            Every placement area on the website, drawn on a sample page. Pick one to see where it sits and what it is for.
+          </p>
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6">
+            <AdPlacementPreview position={mapPosition} showAll isDark={isDark} />
+            <ul className="space-y-1 max-h-[70vh] overflow-auto">
+              {positions.map(p => {
+                const meta = AD_POSITIONS[p.value] || {};
+                const on = mapPosition === p.value;
+                return (
+                  <li key={p.value}>
+                    <button type="button" onClick={() => setMapPosition(on ? '' : p.value)} className={`w-full text-left rounded-lg px-3 py-2 border transition-colors ${on ? 'border-blue-500 bg-blue-50 text-gray-900' : isDark ? 'border-gray-700 hover:bg-gray-700' : 'border-gray-200 hover:bg-gray-50'}`}>
+                      <div className="text-sm font-semibold">{p.label}</div>
+                      <div className={`text-xs mt-0.5 ${on ? 'text-gray-600' : 'text-gray-500'}`}>{meta.where}</div>
+                      <div className={`text-[11px] mt-1 ${on ? 'text-gray-600' : 'text-gray-400'}`}>{meta.pages} · {meta.size}</div>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
 
         {isLoading ? (
@@ -486,6 +517,7 @@ export default function AdInserterPage() {
                                 <span className="flex items-center gap-1"><Layout size={14} /> {positions.find(p => p.value === ad.position)?.label || ad.position}</span>
                                 <span className="flex items-center gap-1"><Code size={14} /> Priority: {ad.priority}</span>
                             </div>
+                            {AD_POSITIONS[ad.position] ? <p className="text-xs text-gray-400 mt-1">{AD_POSITIONS[ad.position].where}</p> : null}
                         </div>
                         <div className="flex items-center gap-2">
                             <button onClick={() => toggleStatus(ad)} className={`p-2 rounded-lg transition-colors ${isDark ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`} title="Toggle Status">
@@ -511,7 +543,7 @@ export default function AdInserterPage() {
         {/* Modal */}
         {isModalOpen && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-                <div className={`w-full max-w-2xl rounded-2xl shadow-2xl ${isDark ? 'bg-gray-800' : 'bg-white'} max-h-[90vh] overflow-y-auto`}>
+                <div className={`w-full max-w-4xl rounded-2xl shadow-2xl ${isDark ? 'bg-gray-800' : 'bg-white'} max-h-[90vh] overflow-y-auto`}>
                     <div className={`p-6 border-b ${isDark ? 'border-gray-700' : 'border-gray-100'} flex justify-between items-center sticky top-0 ${isDark ? 'bg-gray-800' : 'bg-white'} z-10`}>
                         <h2 className="text-xl font-bold">{editingAd ? 'Edit Ad Block' : 'New Ad Block'}</h2>
                         <button onClick={() => setIsModalOpen(false)} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full">
@@ -545,6 +577,11 @@ export default function AdInserterPage() {
                                             <option key={p.value} value={p.value}>{p.label}</option>
                                         ))}
                                     </select>
+                                    {AD_POSITIONS[formData.position] ? (
+                                        <p className="text-xs text-gray-500 mt-1">
+                                            {AD_POSITIONS[formData.position].where} Shown on: {AD_POSITIONS[formData.position].pages}. Best size: {AD_POSITIONS[formData.position].size}.
+                                        </p>
+                                    ) : null}
                                 </div>
 
                                 <div>
@@ -725,6 +762,28 @@ export default function AdInserterPage() {
                                     </div>
                                 )}
                             </div>
+                        </div>
+
+                        <div className={`p-4 rounded-xl border ${isDark ? 'border-gray-700 bg-gray-700/30' : 'border-gray-100 bg-gray-50'}`}>
+                            <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                                <div>
+                                    <h3 className="font-semibold text-sm uppercase tracking-wider text-gray-500">Preview</h3>
+                                    <p className="text-xs text-gray-500 mt-1">See where this ad will appear and how it looks, before you save it or turn it on.</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setPreviewCode(formData.code || ' ')}
+                                    className={`${btnClass} text-sm bg-gray-900 text-white hover:bg-gray-700`}
+                                >
+                                    {previewCode ? 'Refresh preview' : 'Preview ad'}
+                                </button>
+                            </div>
+                            <AdPlacementPreview
+                                position={formData.position}
+                                code={previewCode}
+                                insertion={formData.displayConditions.insertionParameter}
+                                isDark={isDark}
+                            />
                         </div>
 
                         <div className="flex justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">

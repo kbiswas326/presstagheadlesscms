@@ -8,6 +8,7 @@ import { toast } from 'react-hot-toast';
 import { uploadImage, getImageUrl } from '../../../lib/imageHelper';
 import MediaImagesSelector from '../../media/MediaImagesSelector';
 import { getTenantId } from '../../../lib/api';
+import LogoStudio, { autoTrimLogo } from '../../../components/LogoStudio';
 
 const navbarItems = ['Home', 'About', 'Blog', 'News', 'Events', 'Contact', 'Gallery', 'Services'];
 const sidebarSections = ['Recent Posts', 'Popular Tags', 'Categories', 'Newsletter', 'Social Media', 'Ads', 'About Widget'];
@@ -91,6 +92,8 @@ export default function CustomizationPage() {
   siteUrl: '',
   templateId: 'classic',
   logoDisplayMode: 'both',
+  logoSize: 'medium',
+  logoLight: '',
   showTaglineInHeader: false,
   logoFile: null,
   fallbackImage: ''
@@ -246,17 +249,20 @@ export default function CustomizationPage() {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
-      reader.onload = (event) => {
+      reader.onload = async (event) => {
+        // Cut away the empty space around the logo so it fills the header.
+        const trimmed = await autoTrimLogo(event.target?.result);
         setSettings(prev => ({
           ...prev,
           branding: {
             ...prev.branding,
-            logo: event.target?.result,
+            logo: trimmed,
             logoFile: file 
           }
         }));
       };
       reader.readAsDataURL(file);
+      e.target.value = '';
     }
   };
 
@@ -596,10 +602,13 @@ export default function CustomizationPage() {
                       onChange={(e) => setSettings(prev => ({ ...prev, branding: { ...prev.branding, templateId: e.target.value } }))}
                       className={selectClass}
                     >
-                      <option value="classic">Classic (Basic)</option>
-                      <option value="editorial">Editorial</option>
-                      <option value="modern">Modern</option>
-                      <option value="news">News</option>
+                      <option value="classic">Classic: photo hero, top stories and sidebar</option>
+                      <option value="editorial">Editorial: broadsheet front page, serif type, three columns</option>
+                      <option value="modern">Modern: bold sports desk, big pictures, right rail</option>
+                      <option value="news">News: full-width photo lead, headline column, dark header</option>
+                      <option value="magazine">Magazine: warm paper colour, elegant serif, trending list</option>
+                      <option value="minimal">Minimal: lots of white space, quiet and light</option>
+                      <option value="spotlight">Spotlight: friendly rounded cards and a welcome note</option>
                     </select>
                   </div>
                   <div className="md:col-span-2">
@@ -710,8 +719,22 @@ export default function CustomizationPage() {
                     />
                   </div>
                   <p className={`text-xs mt-2 ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>
-                      Recommended: Height 40px–60px. Supports SVG, PNG (transparent), JPG.
+                      PNG with a transparent background works best; empty space around it is trimmed automatically. SVG and JPG also work.
                   </p>
+                  <LogoStudio
+                    logo={settings.branding.logo}
+                    logoLight={settings.branding.logoLight || ''}
+                    logoSize={settings.branding.logoSize || 'medium'}
+                    siteTitle={settings.branding.siteTitle || ''}
+                    primaryColor={settings.branding.primaryColor || '#185EFD'}
+                    isDark={isDark}
+                    templateId={settings.branding.templateId || 'classic'}
+                    displayMode={settings.branding.logoDisplayMode || 'both'}
+                    navItems={settings.navbar?.items || []}
+                    onLogoChange={(logo) => setSettings(prev => ({ ...prev, branding: { ...prev.branding, logo } }))}
+                    onLogoLightChange={(logoLight) => setSettings(prev => ({ ...prev, branding: { ...prev.branding, logoLight } }))}
+                    onSizeChange={(logoSize) => setSettings(prev => ({ ...prev, branding: { ...prev.branding, logoSize } }))}
+                  />
                 </div>
                 {/* ================= FALLBACK IMAGE ================= */}
 <div>

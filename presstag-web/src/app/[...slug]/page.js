@@ -19,6 +19,7 @@ import { fetchWithTenant } from '@/lib/fetchWithTenant';
 import { buildOpenGraphImage, resolveSiteAssetUrl } from '@/lib/seo';
 import ArticleStructuredData from '../../components/ArticleStructuredData';
 import SidebarDeferredClient from '../../components/SidebarDeferredClient';
+import ThemeArticle from '../../themes/ThemeArticle';
 import { formatPublishDateTime } from '../../util/timeFormat';
 import { resolveTemplateId } from '@/lib/templates';
 import { buildPageUrl, buildPageUrlByStructure, buildPostUrl, buildPostUrlByStructure, extractSlugFromUrl } from '@/lib/urlBuilder';
@@ -529,409 +530,43 @@ if (!post) {
     );
   })();
 
-  const isBoldTemplate = templateId === 'bold';
-  const wrapperBg = 'bg-gray-50';
-  const mainShell = isBoldTemplate
-    ? 'bg-white rounded-xl shadow-sm border border-gray-100 border-t-4'
-    : 'bg-white rounded-xl shadow-sm border border-gray-100';
-
-  if (templateId === 'modern') {
-    const authorSlug = String(primaryAuthor?.slug || '').trim();
-    const authorName = String(primaryAuthor?.name || post.authorName || '').trim() || 'SportzPoint Editor';
-    const authorAvatar = getImageUrl(primaryAuthor?.image || post.authorImage);
+  // Every template except Classic has its own article layout.
+  if (templateId !== 'classic') {
+    const firstCategory = Array.isArray(post?.categories) ? post.categories[0] : null;
+    const sidebarAuthor = primaryAuthor || post.author || null;
     return (
-      <div className={`min-h-screen bg-white ${inter.className}`}>
-        {articleStructuredData}
-        <div className="w-full pt-6 pb-16">
-          <div className="container mx-auto px-4">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-              <main className="lg:col-span-8">
-                <header className="mb-8">
-                <nav className="flex items-center text-xs text-gray-500 mb-5 whitespace-nowrap overflow-hidden">
-                  <Link href="/" className="hover:underline flex-shrink-0">
-                    Home
-                  </Link>
-                  {post.categories?.[0] ? (
-                    <>
-                      <span className="mx-2 text-gray-300 flex-shrink-0">/</span>
-                      <Link
-                        href={`/category/${post.categories[0].slug || post.categories[0].name || post.categories[0].title || ''}`}
-                        className="font-medium hover:underline flex-shrink-0"
-                      >
-                        {String(post.categories[0].name || post.categories[0].title || post.categories[0].slug || '').trim()}
-                      </Link>
-                    </>
-                  ) : null}
-                </nav>
-
-                <section className="-mx-4 lg:-mx-8 overflow-hidden rounded-3xl border border-gray-100 bg-gray-950">
-                  <div className="relative px-4 lg:px-8 py-10 md:py-14">
-                    {mainImage ? (
-                      <>
-                        <Image
-                          src={mainImage}
-                          alt={post.title}
-                          fill
-                          sizes="(max-width: 1024px) 100vw, 66vw"
-                          className="object-cover object-center opacity-80"
-                          priority
-                          fetchPriority="high"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/70 to-gray-950/20" />
-                      </>
-                    ) : (
-                      <div className="absolute inset-0 bg-gradient-to-br from-gray-950 via-gray-900 to-gray-800" />
-                    )}
-
-                    <div className="relative max-w-3xl">
-                      <div className="flex flex-wrap gap-2 mb-4">
-                        {Array.isArray(post.categories) && post.categories.length > 0
-                          ? post.categories.slice(0, 2).map((cat, index) => (
-                              <Link
-                                key={String(cat?._id || cat?.slug || index)}
-                                href={`/category/${cat.slug || cat.name || cat.title || ''}`}
-                                className="px-3 py-1 rounded-full text-xs font-semibold"
-                                style={{ backgroundColor: 'color-mix(in srgb, var(--primary-color) 22%, rgba(255,255,255,0.12))', color: 'white' }}
-                              >
-                                {String(cat.name || cat.title || cat.slug || '').trim()}
-                              </Link>
-                            ))
-                          : null}
-                        {isVideo ? (
-                          <span className="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-white">
-                            Video
-                          </span>
-                        ) : null}
-                      </div>
-
-                      <h1 className="modern-display text-4xl md:text-6xl tracking-tight text-white">
-                        {post.title}
-                      </h1>
-
-                      {(post.summary || post.sub_title) ? (
-                        <p className="modern-excerpt mt-5 text-base md:text-lg text-white/70">
-                          {post.summary || post.sub_title}
-                        </p>
-                      ) : null}
-                    </div>
-                  </div>
-                </section>
-
-                <div className="-mt-6 relative z-10 px-0">
-                  <div className="rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-4 md:px-5 md:py-5 flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-11 h-11 rounded-full bg-gray-200 overflow-hidden relative shrink-0 ring-4 ring-white">
-                        {authorAvatar ? (
-                          <Image src={authorAvatar} alt={authorName} fill sizes="44px" className="object-cover" />
-                        ) : null}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold text-gray-900 truncate">
-                          {authorSlug ? (
-                            <Link href={`/author/${authorSlug}`} className="hover:underline">
-                              {authorName}
-                            </Link>
-                          ) : (
-                            authorName
-                          )}
-                        </div>
-                        <div className="text-xs text-gray-500 truncate">
-                          {formattedDate} • {readTime} min read
-                          {showEditor ? (
-                            <>
-                              {' '}• Edited by{' '}
-                              {editorUser?.slug ? (
-                                <Link href={`/author/${editorUser.slug}`} className="hover:underline">
-                                  {editorDisplayName}
-                                </Link>
-                              ) : (
-                                <span>{editorDisplayName}</span>
-                              )}
-                            </>
-                          ) : null}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="shrink-0">
-                      <SocialShareButtons title={post.title} />
-                    </div>
-                  </div>
-                </div>
-              </header>
-
-              <div className="mb-8">
-                {videoId ? (
-                  <VideoPlayer videoId={videoId} posterUrl={mainImage} title={post.title} />
-                ) : mainImage ? (
-                  <div className="relative w-full overflow-hidden rounded-3xl border border-gray-100 bg-white" style={{ aspectRatio: '16/9' }}>
-                    <Image
-                      src={mainImage}
-                      alt={post.title}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 66vw"
-                      className="object-cover"
-                      priority
-                      fetchPriority="high"
-                    />
-                  </div>
-                ) : null}
-
-                {(post.featuredImageCaption || post.featuredImage?.caption || post.caption) ? (
-                  <div className="mt-3 text-sm text-gray-600">
-                    {post.featuredImageCaption || post.featuredImage?.caption || post.caption}
-                  </div>
-                ) : null}
-              </div>
-
-              <AdSpot position="article_top" />
-
-              <article className="prose prose-lg md:prose-xl max-w-none prose-headings:font-extrabold prose-headings:tracking-tight prose-headings:text-gray-950 prose-p:text-gray-800 prose-a:underline">
-                <ArticleContent content={post.content} />
-              </article>
-
-              <AdSpot position="article_bottom" />
-
-              {post.tags && post.tags.length > 0 ? (
-                <div className="mt-10 pt-8 border-t border-gray-100">
-                  <h3 className="text-sm font-semibold text-gray-900 mb-4 uppercase tracking-wider">Tags</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {post.tags.map((tag, idx) => (
-                      <Link
-                        key={idx}
-                        href={`/${tagPrefix}/${typeof tag === 'string' ? tag.toLowerCase().replace(/\s+/g, '-') : tag.slug}`}
-                        className="px-3 py-1.5 rounded-full text-sm border border-gray-200 hover:border-gray-300 transition-colors"
-                      >
-                        {typeof tag === 'string' ? tag : tag.name}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-
-              {readMorePosts.length > 0 ? (
-                <section className="mt-12 pt-10 border-t border-gray-100">
-                  <div className="flex items-end justify-between gap-4 mb-6">
-                    <h2 className="text-2xl font-bold text-gray-950">Read More</h2>
-                    <div className="h-1 w-14 rounded-full" style={{ backgroundColor: 'var(--primary-color)' }} />
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {readMorePosts.map((p, i) => (
-                      <ArticleGridCard key={String(p?.slug || p?._id || i)} post={p} urlStructure={urlStructure} variant="modern" />
-                    ))}
-                  </div>
-                </section>
-              ) : null}
-            </main>
-
-            <aside className="lg:col-span-4 lg:sticky lg:top-0 space-y-8">
-              <SidebarDeferredClient
-                currentPostId={String(post?.slug || post?._id || '') || undefined}
-                categorySlug={(() => {
-                  const first = Array.isArray(post?.categories) ? post.categories[0] : null;
-                  if (!first) return undefined;
-                  if (typeof first === 'string') return first;
-                  return first?.slug || first?.name || first?.title || undefined;
-                })()}
-                authorId={(() => {
-                  const candidate = primaryAuthor || post.author || null;
-                  if (!candidate) return undefined;
-                  if (typeof candidate === 'string') return candidate;
-                  return candidate?._id || candidate?.id || undefined;
-                })()}
-                excludePostKeys={[String(post?.slug || post?._id || '')].filter(Boolean)}
-              />
-            </aside>
-            </div>
-          </div>
-          {shouldLoadEmbeds ? <EmbedScripts /> : null}
-        </div>
-      </div>
-    );
-  }
-
-  if (templateId === 'editorial') {
-    const authorSlug = String(primaryAuthor?.slug || '').trim();
-    const authorName = String(primaryAuthor?.name || post.authorName || '').trim() || 'SportzPoint Editor';
-    return (
-      <div className={`min-h-screen bg-white ${inter.className}`}>
-        {articleStructuredData}
-        <div className="container mx-auto px-4 pt-10 pb-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <main className="lg:col-span-8 bg-white rounded-none shadow-none border border-gray-200">
-              <div className="h-1 w-full" style={{ backgroundColor: 'var(--primary-color)' }} />
-              <div className="p-6 md:p-10">
-              <header className="pb-8 border-b border-gray-200">
-                <nav className="flex items-center text-xs text-gray-500 mb-5 whitespace-nowrap overflow-hidden">
-                  <Link href="/" className="hover:underline flex-shrink-0">
-                    Home
-                  </Link>
-                  {post.categories?.[0] ? (
-                    <>
-                      <span className="mx-2 text-gray-300 flex-shrink-0">/</span>
-                      <Link
-                        href={`/category/${post.categories[0].slug || post.categories[0].name || post.categories[0].title || ''}`}
-                        className="font-medium hover:underline flex-shrink-0"
-                      >
-                        {String(post.categories[0].name || post.categories[0].title || post.categories[0].slug || '').trim()}
-                      </Link>
-                    </>
-                  ) : null}
-                </nav>
-
-                {post.categories?.[0] ? (
-                  <div className="text-[11px] font-bold uppercase tracking-[0.18em] mb-3" style={{ color: 'var(--primary-color)' }}>
-                    {String(post.categories[0].name || post.categories[0].title || post.categories[0].slug || '').trim()}
-                  </div>
-                ) : null}
-
-                <h1 className="editorial-display text-gray-950">
-                  {post.title}
-                </h1>
-
-                {(post.summary || post.sub_title) ? (
-                  <p className="mt-5 editorial-excerpt text-gray-700">
-                    {post.summary || post.sub_title}
-                  </p>
-                ) : null}
-
-                <div className="mt-7 flex items-center justify-between gap-4">
-                  <div className="text-[11px] uppercase tracking-[0.18em] text-gray-700">
-                    <span className="font-bold">
-                      {authorSlug ? (
-                        <Link href={`/author/${authorSlug}`} className="hover:underline">
-                          {authorName}
-                        </Link>
-                      ) : (
-                        authorName
-                      )}
-                    </span>
-                    <span className="text-gray-300">{' '}•{' '}</span>
-                    <span className="text-gray-600">
-                      {formattedDate} • {readTime} min read
-                      {showEditor ? (
-                        <>
-                          {' '}• Edited by{' '}
-                          {editorUser?.slug ? (
-                            <Link href={`/author/${editorUser.slug}`} className="hover:underline">
-                              {editorDisplayName}
-                            </Link>
-                          ) : (
-                            <span>{editorDisplayName}</span>
-                          )}
-                        </>
-                      ) : null}
-                    </span>
-                  </div>
-                  <div className="shrink-0">
-                    <SocialShareButtons title={post.title} />
-                  </div>
-                </div>
-              </header>
-
-              <div className="mt-8">
-                {videoId ? (
-                  <VideoPlayer videoId={videoId} posterUrl={mainImage} title={post.title} />
-                ) : mainImage ? (
-                  <figure className="w-full overflow-hidden border border-gray-200 bg-white">
-                    <div className="relative w-full" style={{ aspectRatio: '16/9' }}>
-                      <Image
-                        src={mainImage}
-                        alt={post.title}
-                        fill
-                        sizes="(max-width: 1024px) 100vw, 66vw"
-                        className="object-cover"
-                        priority
-                        fetchPriority="high"
-                      />
-                    </div>
-                    {(post.featuredImageCaption || post.featuredImage?.caption || post.caption) ? (
-                      <figcaption className="px-4 py-3 text-sm text-gray-700 border-t border-gray-200">
-                        {post.featuredImageCaption || post.featuredImage?.caption || post.caption}
-                      </figcaption>
-                    ) : null}
-                  </figure>
-                ) : null}
-              </div>
-
-              <div className="mt-8">
-                <AdSpot position="article_top" />
-              </div>
-
-              <article className="mt-8">
-                <ArticleContent content={post.content} />
-              </article>
-
-              <div className="mt-8">
-                <AdSpot position="article_bottom" />
-              </div>
-
-              {post.tags && post.tags.length > 0 ? (
-                <div className="mt-10 pt-8 border-t border-gray-100">
-                  <div className="flex items-center justify-between gap-4 mb-4">
-                    <h3 className="text-sm font-semibold text-gray-900 uppercase tracking-wider">Tags</h3>
-                    <div className="h-px flex-1 bg-gray-100" />
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {post.tags.map((tag, idx) => (
-                      <Link
-                        key={idx}
-                        href={`/${tagPrefix}/${typeof tag === 'string' ? tag.toLowerCase().replace(/\s+/g, '-') : tag.slug}`}
-                        className="px-3 py-1.5 rounded-md text-sm bg-white border border-gray-200 hover:border-gray-300 transition-colors"
-                      >
-                        {typeof tag === 'string' ? tag : tag.name}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-
-              {readMorePosts.length > 0 ? (
-                <section className="mt-12 pt-10 border-t border-gray-100">
-                  <div className="flex items-center justify-between gap-4 mb-6">
-                    <h2 className="text-[11px] font-bold uppercase tracking-[0.22em] text-gray-700">Read More</h2>
-                    <div className="h-px flex-1 bg-gray-200" />
-                  </div>
-                  <div className="flex flex-col gap-6">
-                    {readMorePosts.map((p, i) => (
-                      <HorizontalCard key={String(p?.slug || p?._id || i)} post={p} urlStructure={urlStructure} variant="editorial" />
-                    ))}
-                  </div>
-                </section>
-              ) : null}
-
-              {shouldLoadEmbeds ? <EmbedScripts /> : null}
-              </div>
-            </main>
-
-            <aside className="lg:col-span-4 lg:sticky lg:top-0 space-y-8">
-              <SidebarDeferredClient
-                currentPostId={String(post?.slug || post?._id || '') || undefined}
-                categorySlug={(() => {
-                  const first = Array.isArray(post?.categories) ? post.categories[0] : null;
-                  if (!first) return undefined;
-                  if (typeof first === 'string') return first;
-                  return first?.slug || first?.name || first?.title || undefined;
-                })()}
-                authorId={(() => {
-                  const candidate = primaryAuthor || post.author || null;
-                  if (!candidate) return undefined;
-                  if (typeof candidate === 'string') return candidate;
-                  return candidate?._id || candidate?.id || undefined;
-                })()}
-                excludePostKeys={[String(post?.slug || post?._id || '')].filter(Boolean)}
-              />
-            </aside>
-          </div>
-        </div>
-      </div>
+      <ThemeArticle
+        tpl={templateId}
+        post={post}
+        tagPrefix={tagPrefix}
+        urlStructure={urlStructure}
+        mainImage={mainImage}
+        videoId={videoId}
+        formattedDate={formattedDate}
+        readTime={readTime}
+        authorsList={authorsList}
+        primaryAuthor={primaryAuthor}
+        editorUser={editorUser}
+        editorDisplayName={editorDisplayName}
+        showEditor={showEditor}
+        readMorePosts={readMorePosts}
+        structuredData={articleStructuredData}
+        shouldLoadEmbeds={shouldLoadEmbeds}
+        sidebarProps={{
+          currentPostId: String(post?.slug || post?._id || '') || undefined,
+          categorySlug: !firstCategory ? undefined : (typeof firstCategory === 'string' ? firstCategory : (firstCategory?.slug || firstCategory?.name || firstCategory?.title || undefined)),
+          authorId: !sidebarAuthor ? undefined : (typeof sidebarAuthor === 'string' ? sidebarAuthor : (sidebarAuthor?._id || sidebarAuthor?.id || undefined)),
+          excludePostKeys: [String(post?.slug || post?._id || '')].filter(Boolean),
+        }}
+      />
     );
   }
 
   return (
-    <div className={`min-h-screen ${wrapperBg} ${inter.className}`}>
+    <div className={`min-h-screen bg-gray-50 ${inter.className}`}>
       {articleStructuredData}
       <div className="w-full pb-16 flex flex-col lg:flex-row gap-5 items-start">
-        <main className={`w-full lg:w-[72%] ${mainShell} p-4 lg:p-8`} style={isBoldTemplate ? { borderTopColor: primaryColor } : undefined}>
+        <main className="w-full lg:w-[72%] bg-white rounded-xl shadow-sm border border-gray-100 p-4 lg:p-8">
           <header className="w-full pt-4 pb-6">
 
             {/* Breadcrumb */}

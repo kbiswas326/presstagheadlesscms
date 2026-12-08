@@ -5,7 +5,8 @@ import React, { useEffect, useState } from 'react';
 import SidebarWidget from './SidebarWidget';
 import AdSpot from './AdSpot';
 
-const Sidebar = ({ variant = 'post', currentPostId, categorySlug, authorId, excludePostKeys = [] }) => {
+// `skipTypes`: widget types the page already shows in its own style.
+const Sidebar = ({ variant = 'post', currentPostId, categorySlug, authorId, excludePostKeys = [], skipTypes = [] }) => {
   const [widgets, setWidgets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [primaryColor, setPrimaryColor] = useState('#006356'); // Default color
@@ -79,7 +80,7 @@ const Sidebar = ({ variant = 'post', currentPostId, categorySlug, authorId, excl
   return (
     <div className="space-y-8 font-sans">
         <AdSpot position="sidebar_top" />
-        {widgets.map((widget, i) => (
+        {widgets.filter((w) => !skipTypes.includes(w?.type)).map((widget, i) => (
             <SidebarWidget 
                 key={i} 
                 widget={widget} 

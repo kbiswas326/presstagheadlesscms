@@ -184,5 +184,9 @@ export default async function Page() {
     fallbackImage,
     primaryColor,
     urlStructure,
+    site: {
+      title: config?.branding?.siteTitle || '',
+      tagline: String(config?.branding?.siteTagline || '').trim(),
+    },
   });
 }

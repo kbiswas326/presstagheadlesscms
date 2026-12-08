@@ -62,6 +62,8 @@ export default async function SearchResultsPage({ params, searchParams }) {
   return (
     <TemplateListing
       templateId={templateId}
+      kicker="Search"
+      title={query}
       heading={
         <>
           Search:{' '}

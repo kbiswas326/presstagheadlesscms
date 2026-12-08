@@ -85,10 +85,16 @@ function shouldSkipLowercase(pathname) {
 
 export async function middleware(request) {
   const tenantId = process.env.NEXT_PUBLIC_TENANT_ID || 'sportzpoint';
-  const allowTemplateOverride = process.env.NODE_ENV !== 'production';
+  // ?tpl=<template> previews a template. Off on the live site; a local preview
+  // build can turn it on with NEXT_PUBLIC_ALLOW_TEMPLATE_PREVIEW=1.
+  const allowTemplateOverride = process.env.NODE_ENV !== 'production'
+    || process.env.NEXT_PUBLIC_ALLOW_TEMPLATE_PREVIEW === '1';
   const templateOverrideParam = allowTemplateOverride ? request.nextUrl.searchParams.get('tpl') : null;
   const templateOverrideCookie = allowTemplateOverride ? request.cookies.get('presstag_tpl')?.value : null;
   const templateOverride = templateOverrideParam || templateOverrideCookie;
+  // ?logo=logo|text|both previews the header brand the same way (preview builds only).
+  const logoParam = allowTemplateOverride ? request.nextUrl.searchParams.get('logo') : null;
+  const logoOverride = ['logo', 'text', 'both'].includes(String(logoParam || request.cookies.get('presstag_logo')?.value || '')) ? String(logoParam || request.cookies.get('presstag_logo')?.value) : null;
 
   const pathname = request.nextUrl.pathname;
   if (!shouldSkipLowercase(pathname) && /[A-Z]/.test(pathname)) {
@@ -116,6 +122,7 @@ export async function middleware(request) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-tenant-id', tenantId);
   if (templateOverride) requestHeaders.set('x-template-id', String(templateOverride));
+  if (allowTemplateOverride && logoOverride) requestHeaders.set('x-logo-mode', logoOverride);
 
   const response = NextResponse.next({
     request: { headers: requestHeaders },
@@ -125,6 +132,9 @@ export async function middleware(request) {
       path: '/',
       sameSite: 'lax',
     });
+  }
+  if (allowTemplateOverride && logoParam) {
+    response.cookies.set('presstag_logo', String(logoParam), { path: '/', sameSite: 'lax' });
   }
   return response;
 }

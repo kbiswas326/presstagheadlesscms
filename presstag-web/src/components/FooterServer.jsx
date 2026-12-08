@@ -3,6 +3,7 @@ import Link from './ArticleLink';
 import { fetchWithTenant } from '@/lib/fetchWithTenant';
 import { buildPostUrl } from '@/lib/urlBuilder';
 import { resolveTemplateId } from '@/lib/templates';
+import ThemeFooter from '../themes/ThemeFooter';
 
 const Icon = ({ title, children }) => (
   <svg
@@ -83,14 +84,14 @@ async function getLatestStories(limit = 10) {
   }
 }
 
-export default async function FooterServer({ config }) {
+export default async function FooterServer({ config, templateId: templateIdProp }) {
   const branding = config?.branding || {};
   const footerConfig = config?.footer || {};
   const sidebarConfig = config?.sidebar || {};
   const urlStructure = config?.seo?.postUrlStructure || '/{category}/{slug}';
   const primaryColor = branding?.primaryColor || '#006356';
   const siteTitle = branding?.siteTitle || 'PressTag';
-  const templateId = resolveTemplateId(branding?.templateId);
+  const templateId = resolveTemplateId(templateIdProp || branding?.templateId);
   const isBold = templateId === 'bold';
 
   const sidebarWidgets = sidebarConfig.postWidgets || sidebarConfig.homepageWidgets || sidebarConfig.widgets || [];
@@ -125,6 +126,29 @@ export default async function FooterServer({ config }) {
   const phone = footerConfig.contactPhone || '+1 (555) 123-4567';
 
   const latestStory = await getLatestStories(10);
+
+  // Every template except Classic has its own footer.
+  if (templateId !== 'classic') {
+    const navItems = Array.isArray(config?.navbar) ? config.navbar : (Array.isArray(config?.navbar?.items) ? config.navbar.items : []);
+    return (
+      <ThemeFooter
+        tpl={templateId}
+        siteTitle={siteTitle}
+        logo={branding?.logo || null}
+        logoLight={branding?.logoLight || null}
+        logoDisplayMode={branding?.logoDisplayMode || 'both'}
+        logoSize={branding?.logoSize || 'medium'}
+        companyDesc={showCompanyInfo ? companyDesc : ''}
+        contact={showContactInfo ? { address, email, phone } : null}
+        navItems={navItems.filter((n) => n && typeof n === 'object')}
+        quickLinks={showQuickLinks ? quickLinks : []}
+        socialLinks={socialLinks}
+        latest={latestStory}
+        urlStructure={urlStructure}
+        SocialIcon={SocialIcon}
+      />
+    );
+  }
 
   return (
     <footer style={{ backgroundColor: primaryColor }} className="text-white mt-auto pt-8 pb-4">

@@ -12,6 +12,10 @@ const APPROVED_IMAGE_HOSTS = new Set([
   'www.sportzpoint.com',
 ]);
 
+// Local preview builds have no /cdn-cgi/image of their own; they can borrow the live
+// zone's resizer (e.g. https://sportzpoint.com). Empty on the live site.
+const RESIZE_ORIGIN = String(process.env.NEXT_PUBLIC_IMAGE_RESIZE_ORIGIN || '').replace(/\/+$/, '');
+
 export default function cloudflareImageLoader({ src, width, quality }) {
   const source = normalizeSrc(String(src || ''));
   if (!source) return '';
@@ -31,7 +35,7 @@ export default function cloudflareImageLoader({ src, width, quality }) {
     if (/\.avif(?:[?#]|$)/i.test(source)) return source;
 
     if (source.startsWith('/')) {
-      return `/cdn-cgi/image/width=${width},quality=${q},format=auto${source}`;
+      return `${RESIZE_ORIGIN}/cdn-cgi/image/width=${width},quality=${q},format=auto${source}`;
     }
     try {
       const url = new URL(source);
@@ -49,7 +53,7 @@ export default function cloudflareImageLoader({ src, width, quality }) {
       }
 
       if (sameOrigin || APPROVED_IMAGE_HOSTS.has(url.hostname.toLowerCase())) {
-        return `/cdn-cgi/image/width=${width},quality=${q},format=auto/${source}`;
+        return `${RESIZE_ORIGIN}/cdn-cgi/image/width=${width},quality=${q},format=auto/${source}`;
       }
     } catch {
       // fall through to passthrough

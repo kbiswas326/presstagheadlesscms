@@ -3,6 +3,7 @@ import Script from "next/script";
 import "./globals.css";
 import "../styles/scrollbar-hide.css";
 import { inter } from '../lib/fonts';
+import { THEME_FONT_VARIABLES } from '../themes/fonts';
 import { cookies, headers } from 'next/headers';
 import LayoutClient from "../components/LayoutClient";
 import GoogleAnalytics from "../components/GoogleAnalytics";
@@ -170,6 +171,11 @@ export default async function RootLayout({ children }) {
   const h = await headers();
   const templateOverride = h.get('x-template-id');
   const templateId = resolveTemplateId(templateOverride || config?.branding?.templateId);
+  // Preview builds only (see middleware): try the header as logo, text or both.
+  const logoModeOverride = h.get('x-logo-mode');
+  const pageConfig = logoModeOverride && config
+    ? { ...config, branding: { ...(config.branding || {}), logoDisplayMode: logoModeOverride } }
+    : config;
   const countryHeader = h.get('cf-ipcountry') || h.get('x-vercel-ip-country') || '';
   const visitorCountry = /^[A-Za-z]{2}$/.test(countryHeader) &&
     !['XX', 'T1'].includes(countryHeader.toUpperCase())
@@ -184,7 +190,7 @@ export default async function RootLayout({ children }) {
   });
 
   return (
-    <html lang="en" data-template={templateId} className={inter.variable} style={{ '--primary-color': primaryColor }}>
+    <html lang="en" data-template={templateId} className={`${inter.variable} ${THEME_FONT_VARIABLES[templateId] || ''}`} style={{ '--primary-color': primaryColor }}>
       <head>
         {faviconUrl ? (
           <>
@@ -201,7 +207,7 @@ export default async function RootLayout({ children }) {
         {renderHtmlInjection(htmlInjections?.bodyStart)}
         <ScrollToTop />
         <AdProvider ads={audienceAds}>
-            <LayoutClient config={config}>
+            <LayoutClient config={pageConfig} templateId={templateId}>
               {children}
             </LayoutClient>
         </AdProvider>

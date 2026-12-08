@@ -129,6 +129,8 @@ export default async function CategoryPage({ params, searchParams }) {
   return (
     <TemplateListing
       templateId={templateId}
+      kicker="Category"
+      title={title}
       heading={
         <>
           Category:{' '}

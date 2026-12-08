@@ -4,11 +4,12 @@ import AdSpot from "./AdSpot";
 import CookieConsentBanner from "./CookieConsentBanner";
 import { resolveTemplateId } from "../lib/templates";
 
-export default function LayoutClient({ children, config }) {
+export default function LayoutClient({ children, config, templateId: templateIdProp }) {
   // Config.navbar can be an array (new) or object (old)
   let navbar = [];
   let branding = config?.branding || {};
-  const templateId = resolveTemplateId(branding?.templateId);
+  // The layout passes the template in use (it honours a ?tpl= preview).
+  const templateId = resolveTemplateId(templateIdProp || branding?.templateId);
 
   if (Array.isArray(config?.navbar)) {
       navbar = config.navbar;
@@ -44,7 +45,7 @@ export default function LayoutClient({ children, config }) {
         </div>
       </main>
       <AdSpot position="footer_top" />
-      <Footer config={config} />
+      <Footer config={config} templateId={templateId} />
       <AdSpot position="footer_bottom" />
       <CookieConsentBanner />
     </>
