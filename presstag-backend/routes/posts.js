@@ -311,10 +311,12 @@ router.get('/__debug/raw/:id', async (req, res) => {
 router.get('/slug/:slug', async (req, res) => {
   try {
     const db = getDB(req.tenantId);
-    const post = await db.collection('posts').findOne({
-      slug: req.params.slug,
-      status: 'published',
-    });
+    // A few slugs exist twice (old imports). Serve the most recently edited one,
+    // the copy the admin edits, not whichever the database happens to return first.
+    const post = await db.collection('posts').findOne(
+      { slug: req.params.slug, status: 'published' },
+      { sort: { updatedAt: -1, _id: -1 } }
+    );
     if (!post) return res.status(404).json({ message: 'Post not found' });
     const populated = await populatePost(post, db);
     res.json(populated || post);
