@@ -15,7 +15,32 @@ const Search = ({ className = '' }) => (
   <svg viewBox="0 0 24 24" className={`h-5 w-5 ${className}`} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
 );
 
-export default function HeaderPreview({ templateId = 'classic', logo, logoLight, logoSize = 'medium', displayMode = 'both', siteTitle = 'Site', primaryColor = '#006356', navItems = [] }) {
+// The logo, or while the admin drags a crop slider, the uncropped logo shown
+// through a window that matches the crop (no image is re-made per step).
+function LogoImg({ src, height, maxWidth, view }) {
+  if (!view) return <img src={src} alt="" style={{ height, maxWidth }} className="w-auto object-contain" />;
+  const { top, right, bottom, left } = view.crop;
+  const keepX = 1 - (left + right) / 100;
+  const keepY = 1 - (top + bottom) / 100;
+  const cw = view.w * keepX;
+  const ch = view.h * keepY;
+  let h = height;
+  let w = (h * cw) / ch;
+  if (w > maxWidth) { w = maxWidth; h = (w * ch) / cw; }
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        display: 'inline-block', width: w, height: h,
+        backgroundImage: `url("${view.src}")`, backgroundRepeat: 'no-repeat',
+        backgroundSize: `${100 / keepX}% ${100 / keepY}%`,
+        backgroundPosition: `${left + right ? (left / (left + right)) * 100 : 0}% ${top + bottom ? (top / (top + bottom)) * 100 : 0}%`,
+      }}
+    />
+  );
+}
+
+export default function HeaderPreview({ templateId = 'classic', logo, logoView = null, logoLight, logoSize = 'medium', displayMode = 'both', siteTitle = 'Site', primaryColor = '#006356', navItems = [] }) {
   const tpl = LOGO_H[templateId] ? templateId : 'classic';
   const scale = SCALES[logoSize] || 1;
   const h = Math.round(LOGO_H[tpl] * scale);
@@ -43,7 +68,7 @@ export default function HeaderPreview({ templateId = 'classic', logo, logoLight,
       <span className="flex items-center gap-3 min-w-0">
         {showLogo ? (
           <span className="inline-flex items-center rounded" style={plate ? { backgroundColor: P, padding: '6px 10px' } : undefined}>
-            <img src={src} alt="" style={{ height: plate ? Math.round(h * 0.85) : h, maxWidth: scale > 1 ? 300 : 240 }} className="w-auto object-contain" />
+            <LogoImg src={src} height={plate ? Math.round(h * 0.85) : h} maxWidth={scale > 1 ? 300 : 240} view={logoView && src === logo ? logoView : null} />
           </span>
         ) : null}
         {showTitle ? <span className={`whitespace-nowrap leading-none ${titleClass}`} style={titleStyle}>{siteTitle}</span> : null}

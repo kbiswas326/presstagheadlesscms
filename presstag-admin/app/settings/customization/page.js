@@ -1046,6 +1046,17 @@ export default function CustomizationPage() {
                     </button>
                   </div>
               </div>
+
+              <div className={`mb-6 rounded-lg border px-4 py-3 text-sm ${isDark ? 'border-blue-900 bg-blue-900/20 text-blue-200' : 'border-blue-100 bg-blue-50 text-blue-900'}`}>
+                <p>
+                  {getSidebarWidgets().length === 0
+                    ? 'No widgets are chosen for this sidebar, so the site shows the default sidebar: Trending Posts, Newsletter and Follow Us.'
+                    : 'The widgets below replace the default sidebar (Trending Posts, Newsletter and Follow Us). Remove them all to go back to the default.'}
+                </p>
+                <p className={`mt-1 text-xs ${isDark ? 'text-blue-300' : 'text-blue-800'}`}>
+                  The Follow Us icons across the site use the links in a Social Links widget. In the site templates other than Classic, Newsletter and Follow Us already appear on every page, so they are not repeated in the sidebar.
+                </p>
+              </div>
               
               <div className="space-y-6">
                  {getSidebarWidgets().map((widget, index) => (

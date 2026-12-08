@@ -11,18 +11,30 @@ export const AD_POSITIONS = {
   header_inside: { label: 'Inside Header', where: 'Inside the menu bar, on the right. Shown on wide desktop screens only.', pages: 'All pages', size: '468×60 or smaller' },
   header_bottom: { label: 'After Header', where: 'A full-width strip just under the menu bar.', pages: 'All pages', size: '728×90 on desktop, 320×50 on phones' },
   article_top: { label: 'Before Article Content', where: 'Under the headline and main picture, before the first paragraph.', pages: 'Articles', size: '728×90 or 300×250' },
-  article_middle: { label: 'Middle of Article Content', where: 'Halfway down the article text.', pages: 'Articles', size: '300×250 or 336×280' },
-  article_paragraph: { label: 'After Paragraph', where: 'After the paragraph number you choose below.', pages: 'Articles', size: '300×250 or 336×280' },
+  article_middle: { label: 'Middle of Article Content', where: 'After the sixth paragraph, or at the end of a shorter article.', pages: 'Articles and static pages', size: '300×250 or 336×280' },
+  article_paragraph: { label: 'After Paragraph', where: 'After the paragraph number you choose below.', pages: 'Articles and static pages', size: '300×250 or 336×280' },
   article_image: { label: 'After Image', where: 'After the picture number you choose below, inside the article.', pages: 'Articles', size: '300×250 or 336×280' },
   article_bottom: { label: 'After Article Content', where: 'After the last paragraph, before tags and the author box.', pages: 'Articles', size: '728×90 or 300×250' },
-  sidebar_top: { label: 'Sidebar Top', where: 'At the top of the right-hand sidebar. On phones the sidebar comes after the main content.', pages: 'Pages with a sidebar: articles, sections and some homepages', size: '300×250 or 300×600' },
-  sidebar_bottom: { label: 'Sidebar Bottom', where: 'At the bottom of the right-hand sidebar.', pages: 'Pages with a sidebar: articles, sections and some homepages', size: '300×250 or 300×600' },
+  sidebar_top: { label: 'Sidebar Top', where: 'At the top of the right-hand sidebar. On phones the sidebar comes after the main content.', pages: 'Pages with a sidebar: articles, sections, and the homepage in Classic, Editorial and Modern', size: '300×250 or 300×600' },
+  sidebar_bottom: { label: 'Sidebar Bottom', where: 'At the bottom of the right-hand sidebar.', pages: 'Pages with a sidebar: articles, sections, and the homepage in Classic, Editorial and Modern', size: '300×250 or 300×600' },
   footer_top: { label: 'Before Footer', where: 'A full-width strip just above the footer.', pages: 'All pages', size: '728×90 on desktop, 320×50 on phones' },
   footer_bottom: { label: 'After Footer', where: 'A full-width strip at the very bottom of the page.', pages: 'All pages', size: '728×90 on desktop, 320×50 on phones' },
   custom_hook: { label: 'Custom Hook', where: 'Only where a developer has added this hook to the site code. Not on any page by default.', pages: 'Set by a developer', size: 'Any' },
 };
 
 const SLOT_H = { header_top: 60, header_inside: 32, header_bottom: 60, footer_top: 60, footer_bottom: 60, article_top: 80, article_middle: 140, article_paragraph: 140, article_image: 140, article_bottom: 80, sidebar_top: 140, sidebar_bottom: 140 };
+
+// The page types the drawing can show, and the positions each one has.
+// Header and footer spots are on every page.
+const EVERY_PAGE = ['header_top', 'header_inside', 'header_bottom', 'footer_top', 'footer_bottom'];
+const SIDEBAR = ['sidebar_top', 'sidebar_bottom'];
+export const PAGE_TYPES = {
+  home: { label: 'Homepage', name: 'homepage', positions: [...EVERY_PAGE, ...SIDEBAR] },
+  article: { label: 'Article page', name: 'article pages', positions: [...EVERY_PAGE, ...SIDEBAR, 'article_top', 'article_middle', 'article_paragraph', 'article_image', 'article_bottom'] },
+  listing: { label: 'Section page', name: 'section pages', positions: [...EVERY_PAGE, ...SIDEBAR] },
+  page: { label: 'Static page', name: 'static pages (such as About or Contact)', positions: [...EVERY_PAGE, 'article_middle', 'article_paragraph'] },
+};
+const PAGE_ORDER = ['home', 'article', 'listing', 'page'];
 
 // Grey bars standing in for text lines.
 const Lines = ({ n = 3, w = ['100%', '96%', '70%'] }) => (
@@ -48,6 +60,13 @@ export default function AdPlacementPreview({ position, code = '', insertion = 1,
     const top = spot.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 40;
     box.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
   }, [position, device, pageType, code]);
+  // When the chosen position is not on the page shown, switch to a page that has it.
+  useEffect(() => {
+    if (!position || PAGE_TYPES[pageType].positions.includes(position)) return;
+    const next = PAGE_ORDER.find((p) => PAGE_TYPES[p].positions.includes(position));
+    if (next) setPageType(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [position]);
 
   const Slot = ({ id, inline = false }) => {
     const active = id === position;
@@ -106,6 +125,35 @@ export default function AdPlacementPreview({ position, code = '', insertion = 1,
     </div>
   );
 
+  const home = (
+    <div className="space-y-3">
+      <div className={phone ? 'space-y-2' : 'grid grid-cols-[3fr_2fr] gap-3'}>
+        <div><div className="rounded bg-gray-200" style={{ aspectRatio: '16/9' }} /><div className="mt-2"><Lines n={2} w={['90%', '65%']} /></div></div>
+        <div className="space-y-2">{[1, 2, 3].map((i) => <div key={i} className="flex gap-2"><div className="w-14 flex-none rounded bg-gray-200" style={{ aspectRatio: '4/3' }} /><div className="flex-1 pt-1"><Lines n={2} w={['95%', '60%']} /></div></div>)}</div>
+      </div>
+      {[1, 2].map((row) => (
+        <div key={row}>
+          <div className="h-3 w-24 rounded bg-gray-300 mb-2" />
+          <div className={`grid gap-2 ${phone ? 'grid-cols-2' : 'grid-cols-3'}`}>{[1, 2, 3].map((i) => <div key={i}><div className="rounded bg-gray-200" style={{ aspectRatio: '4/3' }} /><div className="mt-1.5"><Lines n={2} w={['90%', '55%']} /></div></div>)}</div>
+        </div>
+      ))}
+    </div>
+  );
+
+  // Static pages: a title and the text, no sidebar. Only the in-text spots run here.
+  const staticPage = (
+    <div className="mx-auto" style={{ maxWidth: phone ? '100%' : 460 }}>
+      <div className="h-5 w-3/5 rounded bg-gray-300 mb-4" />
+      {[1, 2, 3, 4, 5].map((n) => (
+        <React.Fragment key={n}>
+          <div className="my-2"><Lines /></div>
+          {n === paraN ? <Slot id="article_paragraph" /> : null}
+          {n === 3 ? <Slot id="article_middle" /> : null}
+        </React.Fragment>
+      ))}
+    </div>
+  );
+
   const sidebar = (
     <div>
       <Slot id="sidebar_top" />
@@ -114,7 +162,9 @@ export default function AdPlacementPreview({ position, code = '', insertion = 1,
     </div>
   );
 
-  const main = pageType === 'article' ? article : listing;
+  const main = { home, article, listing, page: staticPage }[pageType] || article;
+  const hasSidebar = pageType !== 'page';
+  const missing = position && position !== 'custom_hook' && !PAGE_TYPES[pageType].positions.includes(position);
   const muted = isDark ? 'text-gray-400' : 'text-gray-500';
   const btn = (on) => `px-3 py-1 text-xs rounded-full border ${on ? 'bg-blue-600 text-white border-blue-600' : isDark ? 'border-gray-600 text-gray-300' : 'border-gray-300 text-gray-700'}`;
 
@@ -124,15 +174,22 @@ export default function AdPlacementPreview({ position, code = '', insertion = 1,
         <button type="button" className={btn(!phone)} onClick={() => setDevice('desktop')}>Desktop</button>
         <button type="button" className={btn(phone)} onClick={() => setDevice('mobile')}>Phone</button>
         <span className={`mx-1 h-4 w-px ${isDark ? 'bg-gray-600' : 'bg-gray-300'}`} />
-        <button type="button" className={btn(pageType === 'article')} onClick={() => setPageType('article')}>Article page</button>
-        <button type="button" className={btn(pageType === 'listing')} onClick={() => setPageType('listing')}>Section page</button>
+        {PAGE_ORDER.map((p) => (
+          <button key={p} type="button" className={btn(pageType === p)} onClick={() => setPageType(p)}>{PAGE_TYPES[p].label}</button>
+        ))}
       </div>
+      {missing ? (
+        <p className={`mb-2 text-xs ${isDark ? 'text-amber-300' : 'text-amber-700'}`}>{AD_POSITIONS[position]?.label} does not appear on {PAGE_TYPES[pageType].name}, so this ad will not show there.</p>
+      ) : null}
+      {pageType === 'home' && SIDEBAR.includes(position) ? (
+        <p className={`mb-2 text-xs ${muted}`}>The homepage has a sidebar in the Classic, Editorial and Modern templates. In the others this spot shows on articles and section pages only.</p>
+      ) : null}
       <div ref={scrollRef} className="rounded-xl bg-gray-100 p-3 overflow-auto max-h-[60vh]">
         <div className="mx-auto bg-white rounded-lg shadow-sm p-3" style={{ width: phone ? 340 : '100%', minWidth: phone ? 340 : 560 }}>
           {header}
-          <div className={`mt-3 ${phone ? '' : 'grid grid-cols-[1fr_180px] gap-4'}`}>
+          <div className={`mt-3 ${phone || !hasSidebar ? '' : 'grid grid-cols-[1fr_180px] gap-4'}`}>
             <div>{main}</div>
-            <div className={phone ? 'mt-4' : ''}>{sidebar}</div>
+            {hasSidebar ? <div className={phone ? 'mt-4' : ''}>{sidebar}</div> : null}
           </div>
           <Slot id="footer_top" />
           <div className="rounded bg-gray-800 h-16" />

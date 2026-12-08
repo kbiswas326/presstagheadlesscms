@@ -19,12 +19,20 @@ export const LOGO_SIZES = [
 
 const MAX_HEIGHT = 240; // px; keeps the saved logo small without losing sharpness
 
-const loadImage = (src) => new Promise((resolve, reject) => {
-  const img = new Image();
-  img.onload = () => resolve(img);
-  img.onerror = reject;
-  img.src = src;
-});
+// Decoded pictures are kept, so cropping the same logo again is quick.
+const imageCache = new Map();
+const loadImage = (src) => {
+  if (imageCache.has(src)) return imageCache.get(src);
+  const p = new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = (e) => { imageCache.delete(src); reject(e); };
+    img.src = src;
+  });
+  if (imageCache.size > 8) imageCache.delete(imageCache.keys().next().value);
+  imageCache.set(src, p);
+  return p;
+};
 
 const isSvg = (src) => /^data:image\/svg/i.test(String(src || '')) || /\.svg(\?|$)/i.test(String(src || ''));
 
@@ -123,12 +131,19 @@ export default function LogoStudio({ logo, logoLight = '', logoSize = 'medium', 
   const [crop, setCrop] = useState({ top: 0, right: 0, bottom: 0, left: 0 });
   const [busy, setBusy] = useState(false);
   const lastOut = useRef(null);
+  const timer = useRef(null);
+  const dragToken = useRef(0);
+  // While a slider moves, the preview shows the crop straight away (`view`);
+  // the cropped PNG is made once the slider rests.
+  const [view, setView] = useState(null);
   const svg = isSvg(logo);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   // A new logo from outside (upload, remove, load) resets the crop tools.
   useEffect(() => {
     if (logo && logo === lastOut.current) return;
     setSource(null);
+    setView(null);
     setCrop({ top: 0, right: 0, bottom: 0, left: 0 });
   }, [logo]);
 
@@ -152,7 +167,14 @@ export default function LogoStudio({ logo, logoLight = '', logoSize = 'medium', 
     // Never cut away more than 90% across or down.
     if (next.left + next.right > 90 || next.top + next.bottom > 90) return;
     setCrop(next);
-    apply(next, base);
+    loadImage(base).then((img) => setView({ src: base, crop: next, w: img.naturalWidth, h: img.naturalHeight })).catch(() => {});
+    clearTimeout(timer.current);
+    const token = (dragToken.current += 1);
+    timer.current = setTimeout(async () => {
+      await apply(next, base);
+      // Only clear the live view if no newer slider move happened meanwhile.
+      if (token === dragToken.current) setView(null);
+    }, 300);
   };
 
   const trim = async () => {
@@ -183,7 +205,7 @@ export default function LogoStudio({ logo, logoLight = '', logoSize = 'medium', 
       <div className="text-sm font-medium">Header preview</div>
       <p className={`text-xs mt-1 ${muted}`}>The whole header of the chosen site template, with the logo, size, colour and menu set on this page. Save to put it on the site.</p>
       <div className="mt-2">
-        <HeaderPreview templateId={templateId} logo={logo} logoLight={logoLight} logoSize={logoSize} displayMode={displayMode} siteTitle={siteTitle} primaryColor={primaryColor} navItems={navItems} />
+        <HeaderPreview templateId={templateId} logo={logo} logoView={view} logoLight={logoLight} logoSize={logoSize} displayMode={displayMode} siteTitle={siteTitle} primaryColor={primaryColor} navItems={navItems} />
       </div>
       {logo && !logoLight ? <p className={`text-xs mt-2 ${muted}`}>On light headers the logo sits on a small brand-colour block. Upload a logo for light backgrounds below to show it without the block.</p> : null}
     </div>
@@ -227,7 +249,7 @@ export default function LogoStudio({ logo, logoLight = '', logoSize = 'medium', 
               {SIDES.map(([side, label]) => (
                 <label key={side} className="flex items-center gap-3 text-xs">
                   <span className="w-12">{label}</span>
-                  <input type="range" min="0" max="45" step="0.5" value={crop[side]} onChange={(e) => setSide(side, e.target.value)} className="flex-1" disabled={busy} aria-label={`Crop ${label.toLowerCase()}`} />
+                  <input type="range" min="0" max="45" step="0.5" value={crop[side]} onChange={(e) => setSide(side, e.target.value)} className="flex-1" aria-label={`Crop ${label.toLowerCase()}`} />
                   <span className="w-10 text-right tabular-nums">{crop[side]}%</span>
                 </label>
               ))}
