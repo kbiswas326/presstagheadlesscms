@@ -8,8 +8,9 @@ import Script from 'next/script';
 import { FaMapPin, FaSync } from 'react-icons/fa';
 import AdSpot from './AdSpot';
 import { fetchWithTenant } from '@/lib/fetchWithTenant';
+import repairFigures from '@/lib/repairFigures';
 
-const fixHtml = (html) => String(html || '').replace(/http:\/\/localhost:5000/g, 'http://localhost:5001');
+const fixHtml = (html) => repairFigures(String(html || '').replace(/http:\/\/localhost:5000/g, 'http://localhost:5001'));
 
 const formatInTimeZone = (date, timeZone) => {
   try {

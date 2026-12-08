@@ -9,6 +9,7 @@ const Editor = dynamic(
 );
 
 import ImageGalleryPopup from './ImageGalleryPopup';
+import setupCaptionEnter from '../lib/captionEnter';
 
 const RichTextEditor = ({ content, htmlContentGrab }) => {
   const editorRef = useRef(null);
@@ -90,6 +91,8 @@ const RichTextEditor = ({ content, htmlContentGrab }) => {
           ],
           toolbar: 'styles fontsize | bold italic | image media table link | alignleft aligncenter alignright | bullist numlist',
           browser_spellcheck: true,
+
+          setup: setupCaptionEnter,
           gecko_spellcheck: true,
           contextmenu: false,
           file_picker_callback: function(callback, value, meta) {

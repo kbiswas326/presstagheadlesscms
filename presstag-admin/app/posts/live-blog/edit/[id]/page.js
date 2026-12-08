@@ -27,6 +27,7 @@ import { useTheme } from '../../../../context/ThemeContext';
 import { countInternalExternalLinks } from '../../../../../utils/linkAnalysis';
 import { includesNormalized, keywordDensity, slugifyForMatch } from '../../../../../utils/seoMatch';
 import ExcludeFromHomepageToggle from '../../../../../components/ExcludeFromHomepageToggle';
+import setupCaptionEnter from '../../../../../lib/captionEnter';
 
 
 // Load TinyMCE dynamically
@@ -1179,6 +1180,8 @@ const sortedUpdates = [...updates].sort(
                           image_caption: true,
                           image_title: true,
                           browser_spellcheck: true,
+
+                          setup: setupCaptionEnter,
                           file_picker_callback: function (callback, value, meta) {
                           if (meta.filetype === 'image') {
                             if (window.tinymce && window.tinymce.activeEditor) {
@@ -1485,6 +1488,8 @@ const sortedUpdates = [...updates].sort(
                           image_caption: true,
                           image_title: true,
                           browser_spellcheck: true,
+
+                          setup: setupCaptionEnter,
                           file_picker_callback: function (callback, value, meta) {
                           if (meta.filetype === 'image') {
                             if (window.tinymce && window.tinymce.activeEditor) {

@@ -7,6 +7,7 @@ import { getLayoutConfig, posts as postsApi } from '../../../../../lib/api';
 import { useTheme } from '../../../../context/ThemeContext';
 import MediaImagesSelector from '../../../../media/MediaImagesSelector';
 import ExcludeFromHomepageToggle from '../../../../../components/ExcludeFromHomepageToggle';
+import setupCaptionEnter from '../../../../../lib/captionEnter';
 
 const Editor = dynamic(() => import('@tinymce/tinymce-react').then((mod) => mod.Editor), { ssr: false });
 
@@ -268,6 +269,8 @@ export default function CustomPageEditor() {
                       { title: 'Sponsored', text: 'Sponsored', value: 'sponsored' },
                     ],
                     browser_spellcheck: true,
+
+                    setup: setupCaptionEnter,
                     file_picker_callback: function (callback, value, meta) {
                       if (meta.filetype === 'image') {
                         if (window.tinymce && window.tinymce.activeEditor) {

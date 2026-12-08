@@ -16,6 +16,7 @@ import ExcludeFromHomepageToggle from '../../../../../components/ExcludeFromHome
 import ReadAlsoPicker, { nextParagraphFor } from '../../../../../components/ReadAlsoPicker';
 import LinkSuggestions from '../../../../../components/LinkSuggestions';
 import { toReadAlsoItem } from '../../../../../lib/linkTools';
+import setupCaptionEnter from '../../../../../lib/captionEnter';
 
 // Load TinyMCE dynamically
 const Editor = dynamic(() => import('@tinymce/tinymce-react').then(mod => mod.Editor), {
@@ -1243,6 +1244,8 @@ export default function VideoEditorPage() {
                         image_caption: true,
                         image_title: true,
                         browser_spellcheck: true,
+
+                        setup: setupCaptionEnter,
                         file_picker_callback: function (callback, value, meta) {
                           if (meta.filetype === 'image') {
                             if (window.tinymce && window.tinymce.activeEditor) {

@@ -287,3 +287,8 @@ a {
   border-bottom-left-radius: 0.75rem;
   border-bottom-right-radius: 0.75rem;
 }
+
+/* An empty caption must not lay a blank bar over the picture. */
+.prose figcaption:empty {
+  display: none;
+}

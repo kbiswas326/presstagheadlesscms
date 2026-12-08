@@ -11,6 +11,7 @@ import SocialShareButtons from './SocialShareButtons';
 import ArticleGridCard from './ArticleGridCard';
 import { fetchWithTenant } from '@/lib/fetchWithTenant';
 import { fixPublivePath } from '@/lib/imageHelper';
+import repairFigures from '@/lib/repairFigures';
 import StickyRail from '../themes/StickyRail';
 
 
@@ -527,7 +528,7 @@ const LiveBlogViewer = ({ post, tagPrefix = 'tag', templateId = 'classic' }) => 
                                     <div 
                                         className={`prose prose-lg max-w-none ${isEditorial ? '' : inter.className} prose-headings:font-sans prose-headings:text-gray-900 prose-img:rounded-xl prose-a:text-[var(--primary-color)] mb-12`}
                                         style={{ '--tw-prose-links': 'var(--primary-color)' }}
-                                        dangerouslySetInnerHTML={{ __html: content.replace(/http:\/\/localhost:5000/g, 'http://localhost:5001') }}
+                                        dangerouslySetInnerHTML={{ __html: repairFigures(content.replace(/http:\/\/localhost:5000/g, 'http://localhost:5001')) }}
                                     />
                                 )}
 
@@ -601,7 +602,7 @@ const LiveBlogViewer = ({ post, tagPrefix = 'tag', templateId = 'classic' }) => 
                                                                     <div
                                                                         className={`prose max-w-none text-gray-800 leading-relaxed ${isEditorial ? '' : inter.className} prose-headings:text-gray-950`}
                                                                         style={{ '--tw-prose-links': 'var(--primary-color)' }}
-                                                                        dangerouslySetInnerHTML={{ __html: update.content?.replace(/http:\/\/localhost:5000/g, 'http://localhost:5001') || '' }}
+                                                                        dangerouslySetInnerHTML={{ __html: repairFigures(update.content?.replace(/http:\/\/localhost:5000/g, 'http://localhost:5001') || '') }}
                                                                     />
                                                                 </div>
                                                             </div>
@@ -654,7 +655,7 @@ const LiveBlogViewer = ({ post, tagPrefix = 'tag', templateId = 'classic' }) => 
                                                             <div
                                                                 className={`prose max-w-none text-gray-700 leading-relaxed ${isEditorial ? '' : inter.className} prose-headings:text-gray-900`}
                                                                 style={{ '--tw-prose-links': 'var(--primary-color)' }}
-                                                                dangerouslySetInnerHTML={{ __html: update.content?.replace(/http:\/\/localhost:5000/g, 'http://localhost:5001') || '' }}
+                                                                dangerouslySetInnerHTML={{ __html: repairFigures(update.content?.replace(/http:\/\/localhost:5000/g, 'http://localhost:5001') || '') }}
                                                             />
                                                         </div>
                                                     </React.Fragment>

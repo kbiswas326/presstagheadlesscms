@@ -16,6 +16,7 @@ import ExcludeFromHomepageToggle from '../../../../../components/ExcludeFromHome
 import ReadAlsoPicker, { nextParagraphFor } from '../../../../../components/ReadAlsoPicker';
 import LinkSuggestions from '../../../../../components/LinkSuggestions';
 import { toReadAlsoItem } from '../../../../../lib/linkTools';
+import setupCaptionEnter from '../../../../../lib/captionEnter';
 
 // Load TinyMCE dynamically
 const Editor = dynamic(() => import('@tinymce/tinymce-react').then(mod => mod.Editor), {
@@ -1111,21 +1112,7 @@ export default function ArticleEditorPage() {
         setShowMediaSelector(true);
       }
     },
-    setup: (editor) => {
-      editor.on('NodeChange', () => {
-        const node = editor.selection.getNode();
-        const figcaption = editor.dom.getParent(node, 'figcaption');
-        if (figcaption) {
-          const figure = editor.dom.getParent(figcaption, 'figure');
-          if (figure) {
-            const next = figure.nextSibling;
-            if (next && next.nodeName === 'P' && (next.innerHTML === '&nbsp;' || next.innerHTML === '<br data-mce-bogus="1">')) {
-              editor.dom.remove(next);
-            }
-          }
-        }
-      });
-    },
+    setup: (editor) => setupCaptionEnter(editor),
   };
 
   return (

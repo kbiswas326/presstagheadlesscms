@@ -3,6 +3,7 @@
 import React, { useEffect } from 'react';
 import AdSpot from './AdSpot';
 import ReadAlso from './ReadAlso';
+import repairFigures from '../lib/repairFigures';
 import { useAds } from '../context/AdContext';
 
 // Block tags that must be closed before an ad can go between two pieces of the
@@ -123,9 +124,11 @@ export default function ArticleContent({ content, readAlso = [] }) {
   const ads = useAds();
 
   // Fix image URLs: replace port 5000 with 5001 (for backward compatibility)
-  const fixedContent = optimizeInlineImages(
+  // repairFigures fixes picture boxes the editor saved broken (text typed
+  // inside an empty caption box), which hid the paragraph's last line.
+  const fixedContent = optimizeInlineImages(repairFigures(
     safeContent.replace(/http:\/\/localhost:5000/g, 'http://localhost:5001')
-  );
+  ));
 
   useEffect(() => {
     if (!safeContent) return;
