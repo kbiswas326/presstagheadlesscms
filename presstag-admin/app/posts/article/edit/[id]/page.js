@@ -730,6 +730,8 @@ export default function ArticleEditorPage() {
 
         if (shouldCreateDraftCopy && response?._id) {
           setPostStatus('draft');
+          // Don't reload the post from the server: that would undo anything typed during the save.
+          ignoreNextFetch.current = true;
           setPostId(response._id);
           window.history.replaceState(null, '', `/posts/article/edit/${response._id}`);
         }
@@ -1283,8 +1285,8 @@ export default function ArticleEditorPage() {
               </div>
             )}
 
-            {activeTab === 'content' && (
-              <div className="space-y-6">
+            {/* The editor stays loaded on every tab, so its toolbar and text survive a tab switch. */}
+            <div className={activeTab === 'content' ? 'space-y-6' : 'hidden'}>
                 {showComposerFields && (
                   <>
                     <div>
@@ -1383,7 +1385,6 @@ export default function ArticleEditorPage() {
                   </div>
                 </div>
               </div>
-            )}
 
             {activeTab === 'properties' && (
               <div className="space-y-6">

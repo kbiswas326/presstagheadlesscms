@@ -56,6 +56,7 @@ export default function VideoEditorPage() {
   const [isAutoSaving, setIsAutoSaving] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const isInitialLoad = useRef(true);
+  const ignoreNextFetch = useRef(false);
   const editorCallbackRef = useRef(null);
   const [showMediaSelector, setShowMediaSelector] = useState(false);
 
@@ -183,6 +184,10 @@ export default function VideoEditorPage() {
   // Fetch existing post data if editing
   useEffect(() => {
     const fetchPost = async () => {
+      if (ignoreNextFetch.current) {
+        ignoreNextFetch.current = false;
+        return;
+      }
       if (postId && postId !== 'new') {
         try {
           const response = await posts.getById(postId);
@@ -713,6 +718,8 @@ export default function VideoEditorPage() {
 
         if (shouldCreateDraftCopy && response?._id) {
           setPostStatus('draft');
+          // Don't reload the post from the server: that would undo anything typed during the save.
+          ignoreNextFetch.current = true;
           setPostId(response._id);
           window.history.replaceState(null, '', `/posts/video/edit/${response._id}`);
         }
@@ -726,6 +733,7 @@ export default function VideoEditorPage() {
           setTimeout(() => router.push('/posts/drafts'), 2000);
         } else {
           if (!postId && response._id) {
+             ignoreNextFetch.current = true;
              setPostId(response._id);
              window.history.replaceState(null, '', `/posts/video/edit/${response._id}`);
           }
@@ -1147,8 +1155,8 @@ export default function VideoEditorPage() {
               <button onClick={() => setActiveTab('properties')} className={`pb-2 ${activeTab === 'properties' ? 'border-b-2 border-emerald-500 font-semibold ' + (isDark ? 'text-white' : 'text-gray-900') : 'text-gray-400'}`}>Properties</button>
             </div>
 
-            {activeTab === 'content' && (
-              <div className="space-y-6">
+            {/* The editor stays loaded on every tab, so its toolbar and text survive a tab switch. */}
+            <div className={activeTab === 'content' ? 'space-y-6' : 'hidden'}>
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Title</label>
                   <input
@@ -1252,7 +1260,6 @@ export default function VideoEditorPage() {
                   </div>
                 </div>
               </div>
-            )}
 
             {activeTab === 'properties' && (
               <div className="space-y-6">

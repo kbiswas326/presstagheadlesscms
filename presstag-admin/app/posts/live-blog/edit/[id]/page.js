@@ -1028,7 +1028,8 @@ const sortedUpdates = [...updates].sort(
               </button>
             </div>
 
-            {activeTab === 'content' && (
+            {/* The editor stays loaded on every tab, so its toolbar and text survive a tab switch. */}
+            <div className={activeTab === 'content' ? '' : 'hidden'}>
               <div className={`space-y-6 transition-all duration-300 ease-in-out ${isContentExpanded ? 'opacity-100 max-h-[5000px] overflow-visible' : 'opacity-0 max-h-0 overflow-hidden'}`}>
                 <div>
                   <label className={`block text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Title</label>
@@ -1196,7 +1197,7 @@ const sortedUpdates = [...updates].sort(
                   </div>
                 </div>
               </div>
-            )}
+            </div>
 
             {activeTab === 'properties' && (
               <div className="space-y-6">
