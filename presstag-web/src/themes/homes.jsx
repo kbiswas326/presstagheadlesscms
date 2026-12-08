@@ -271,7 +271,7 @@ export function HomeModern({ featuredPost, sidePosts, sectionsData, excludePostK
             </ul>
           </section>
         ) : null}
-        <section className={`${popular.length ? 'mt-8' : ''} bg-[var(--primary-color)] p-6 text-white`}>
+        <section id="newsletter" className={`scroll-mt-28 ${popular.length ? 'mt-8' : ''} bg-[var(--primary-color)] p-6 text-white`}>
           <h2 className="text-[30px] font-black italic uppercase leading-[0.95] tracking-[-0.02em]">{LABELS.newsletter}</h2>
           <Newsletter title={false} dark className="mt-3" buttonClass="bg-black text-white hover:bg-black/80" />
         </section>

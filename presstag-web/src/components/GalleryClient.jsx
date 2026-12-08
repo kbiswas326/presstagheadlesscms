@@ -6,6 +6,7 @@ import { FaTimes, FaChevronLeft, FaChevronRight, FaSearchPlus, FaTh } from 'reac
 import Sidebar from './Sidebar';
 import AdSpot from './AdSpot';
 import { getImageUrl } from '@/lib/imageHelper';
+import { galleryOf } from '@/lib/galleryImages';
 import SocialShareButtons from './SocialShareButtons';
 import { formatPublishDateTime } from '../util/timeFormat';
 import ArticleGridCard from './ArticleGridCard';
@@ -30,7 +31,7 @@ const GalleryClient = ({ post, templateId = 'classic' }) => {
         () => false
     );
 
-    const images = post.images || [];
+    const { images, content: galleryText } = galleryOf(post);
     const readMoreCategorySlug = String(post?.categories?.[0]?.slug || post?.categories?.[0]?.name || post?.categories?.[0]?.title || '').trim();
     const readMoreExcludeKey = String(post?.slug || post?._id || '').trim();
 
@@ -123,7 +124,6 @@ const GalleryClient = ({ post, templateId = 'classic' }) => {
                                 <Link
                                     href="/"
                                     className="transition-colors hover:text-[var(--primary-color)] flex-shrink-0"
-                                    style={isModern || isEditorial ? undefined : { '--primary-color': '#e11d48' }}
                                 >
                                     Home
                                 </Link>
@@ -144,8 +144,8 @@ const GalleryClient = ({ post, templateId = 'classic' }) => {
                                     <Link
                                         key={index}
                                         href={`/category/${cat.slug || cat.name || cat.title || ''}`}
-                                        className={`px-3 py-1 bg-gray-50 text-xs font-bold uppercase tracking-wider rounded-sm hover:bg-gray-100 transition-colors cursor-pointer${isModern || isEditorial ? '' : ' text-rose-600'}`}
-                                        style={isModern || isEditorial ? { color: 'var(--primary-color)' } : undefined}
+                                        className="px-3 py-1 bg-gray-50 text-xs font-bold uppercase tracking-wider rounded-sm hover:bg-gray-100 transition-colors cursor-pointer"
+                                        style={{ color: 'var(--primary-color)' }}
                                     >
                                         {String(cat.name || cat.title || cat.slug || '').replace(/Ã—/g, "").replace(/×/g, "").trim()}
                                     </Link>
@@ -298,7 +298,7 @@ const GalleryClient = ({ post, templateId = 'classic' }) => {
                                         <div className="relative w-full" style={{ aspectRatio: '16/9' }}>
                                             <Image
                                                 src={getImageUrl(currentImage)}
-                                                alt={currentImage?.caption || `Gallery image ${currentImageIndex + 1}`}
+                                                alt={currentImage?.alt || currentImage?.caption || `Gallery image ${currentImageIndex + 1}`}
                                                 fill
                                                 sizes="(max-width: 1024px) 100vw, 72vw"
                                                 className="object-cover"
@@ -347,7 +347,7 @@ const GalleryClient = ({ post, templateId = 'classic' }) => {
                             <AdSpot position="article_bottom" />
 
                             {post.content && (
-                                <div className={`mt-16 prose prose-lg max-w-none`} dangerouslySetInnerHTML={{ __html: post.content }} />
+                                <div className={`mt-16 prose prose-lg max-w-none`} dangerouslySetInnerHTML={{ __html: galleryText }} />
                             )}
 
                             {readMorePosts.length > 0 ? (

@@ -2,6 +2,7 @@
 
 import React, { useEffect } from 'react';
 import AdSpot from './AdSpot';
+import ReadAlso from './ReadAlso';
 import { useAds } from '../context/AdContext';
 
 // Block tags that must be closed before an ad can go between two pieces of the
@@ -117,7 +118,7 @@ const optimizeInlineImages = (html) => {
   });
 };
 
-export default function ArticleContent({ content }) {
+export default function ArticleContent({ content, readAlso = [] }) {
   const safeContent = content || '';
   const ads = useAds();
 
@@ -195,6 +196,18 @@ export default function ArticleContent({ content }) {
   insertionNumbers(ads, 'article_image').forEach((n) => {
     addCut(afterImage(fixedContent, n), { position: 'article_image', index: n, order: 0 });
   });
+  // Read Also boxes go after the paragraph the editor chose (at the end of a
+  // shorter article), ahead of any ad at the same point. Links for the same
+  // paragraph sit together in one box.
+  const readAlsoGroups = new Map();
+  (Array.isArray(readAlso) ? readAlso : []).forEach((item) => {
+    const n = Math.min(item.afterParagraph, paraCount);
+    if (!readAlsoGroups.has(n)) readAlsoGroups.set(n, []);
+    readAlsoGroups.get(n).push(item);
+  });
+  readAlsoGroups.forEach((items, n) => {
+    addCut(n > 0 ? nthEnd(fixedContent, /<\/p>/, n) : fixedContent.length, { position: 'read_also', index: n, order: -1, items });
+  });
   addCut(paraCount >= 6 ? nthEnd(fixedContent, /<\/p>/, 6) : fixedContent.length, { position: 'article_middle', order: 2 });
 
   const points = [...cuts.keys()].sort((a, b) => a - b);
@@ -211,7 +224,9 @@ export default function ArticleContent({ content }) {
       {pieces.map((piece, i) => (
         <React.Fragment key={i}>
           {piece.html ? <div className={proseClasses} style={proseStyle} dangerouslySetInnerHTML={{ __html: piece.html }} /> : null}
-          {piece.spots.map((spot) => <AdSpot key={`${spot.position}-${spot.index || 0}`} position={spot.position} index={spot.index} />)}
+          {piece.spots.map((spot) => (spot.position === 'read_also'
+            ? <ReadAlso key={`read-also-${spot.index}`} items={spot.items} />
+            : <AdSpot key={`${spot.position}-${spot.index || 0}`} position={spot.position} index={spot.index} />))}
         </React.Fragment>
       ))}
     </div>

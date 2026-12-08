@@ -14,6 +14,9 @@ import SocialShareButtons from '../components/SocialShareButtons';
 import SidebarDeferredClient from '../components/SidebarDeferredClient';
 import FollowNewsletter, { FOLLOW_WIDGETS } from './FollowNewsletter';
 import StickyRail from './StickyRail';
+import LiveUpdates from '../components/LiveUpdates';
+import GalleryViewer from '../components/GalleryViewer';
+import { galleryOf } from '@/lib/galleryImages';
 import { getImageUrl } from '../lib/imageHelper';
 import { Pic, LABELS, postHref, postKey, categoryLabel, shortDate, authorName } from './kit';
 
@@ -131,6 +134,7 @@ export default function ThemeArticle(props) {
     tpl, post, tagPrefix, urlStructure, mainImage, videoId, formattedDate, readTime,
     authorsList, primaryAuthor, editorUser, editorDisplayName, showEditor,
     readMorePosts, structuredData, shouldLoadEmbeds, sidebarProps,
+    kind = 'article', // 'article' (and video), 'live' or 'gallery'
   } = props;
   const s = STYLE[tpl] || STYLE.minimal;
   const cats = (Array.isArray(post?.categories) ? post.categories : []).filter((c) => c && typeof c === 'object' && catName(c)).slice(0, 3);
@@ -231,8 +235,6 @@ export default function ThemeArticle(props) {
         </div>
       ) : null}
 
-      <FollowNewsletter tpl={tpl} className="mt-10" />
-
       {readMorePosts.length > 0 ? (
         <section className={`mt-12 pt-8 border-t ${s.rule}`}>
           <h2 className={`mb-6 ${s.h2}`}>{LABELS.readMore}</h2>
@@ -251,11 +253,16 @@ export default function ThemeArticle(props) {
     </>
   );
 
-  const body = (
+  // Live blogs keep Classic's updates area; galleries show their pictures.
+  const body = kind === 'live' ? (
+    <LiveUpdates post={post} proseClass={PROSE} />
+  ) : kind === 'gallery' ? (
+    <GalleryViewer {...galleryOf(post)} proseClass={PROSE} />
+  ) : (
     <>
       <AdSpot position="article_top" />
       <article className={PROSE}>
-        <ArticleContent content={post.content} />
+        <ArticleContent content={post.content} readAlso={props.readAlso} />
       </article>
       <AdSpot position="article_bottom" />
     </>
@@ -263,7 +270,10 @@ export default function ThemeArticle(props) {
 
   const aside = (
     <aside className={`lg:col-span-4 theme-rail ${s.aside}`}>
-      <StickyRail><SidebarDeferredClient {...sidebarProps} skipTypes={FOLLOW_WIDGETS} /></StickyRail>
+      <StickyRail>
+        <FollowNewsletter tpl={tpl} stack className="mb-8" />
+        <SidebarDeferredClient {...sidebarProps} skipTypes={FOLLOW_WIDGETS} />
+      </StickyRail>
     </aside>
   );
 

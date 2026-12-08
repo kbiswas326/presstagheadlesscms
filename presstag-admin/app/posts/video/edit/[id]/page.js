@@ -13,6 +13,9 @@ import { canPublishPost, normalizeRole } from '../../../../../utils/permissions'
 import { countInternalExternalLinks } from '../../../../../utils/linkAnalysis';
 import { includesNormalized, keywordDensity, slugifyForMatch } from '../../../../../utils/seoMatch';
 import ExcludeFromHomepageToggle from '../../../../../components/ExcludeFromHomepageToggle';
+import ReadAlsoPicker, { nextParagraphFor } from '../../../../../components/ReadAlsoPicker';
+import LinkSuggestions from '../../../../../components/LinkSuggestions';
+import { toReadAlsoItem } from '../../../../../lib/linkTools';
 
 // Load TinyMCE dynamically
 const Editor = dynamic(() => import('@tinymce/tinymce-react').then(mod => mod.Editor), {
@@ -76,6 +79,7 @@ export default function VideoEditorPage() {
   const [publishDate, setPublishDate] = useState('');
   const [publishTime, setPublishTime] = useState('');
   const [excludeFromHomepage, setExcludeFromHomepage] = useState(false);
+  const [readAlso, setReadAlso] = useState([]);
 
   // Preview modal
   const [showPreview, setShowPreview] = useState(false);
@@ -185,6 +189,7 @@ export default function VideoEditorPage() {
           if (response && !response.error) {
             setTitle(response.title || '');
             setExcludeFromHomepage(response.excludeFromHomepage === true);
+            setReadAlso(Array.isArray(response.readAlso) ? response.readAlso : []);
             setSummary(response.summary || response.excerpt || '');
             setContent(response.content || '');
             setSlug(response.slug || '');
@@ -335,7 +340,7 @@ export default function VideoEditorPage() {
       }
     }
     setHasUnsavedChanges(true);
-  }, [title, summary, content, slug, youtubeUrl, publishDate, publishTime, excludeFromHomepage, author, categories, tags, metaTitle, metaDescription, keyword, schema]);
+  }, [title, summary, content, slug, youtubeUrl, publishDate, publishTime, excludeFromHomepage, readAlso, author, categories, tags, metaTitle, metaDescription, keyword, schema]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -681,6 +686,7 @@ export default function VideoEditorPage() {
         publishDate,
         publishTime,
         excludeFromHomepage,
+        readAlso,
         ...(shouldCreateDraftCopy ? { oldId: postId } : {}),
         seo: {
           metaTitle: metaTitle || title,
@@ -764,6 +770,7 @@ export default function VideoEditorPage() {
         publishDate,
         publishTime,
         excludeFromHomepage,
+        readAlso,
         seo: {
           metaTitle: metaTitle || title,
           metaDescription,
@@ -827,6 +834,7 @@ export default function VideoEditorPage() {
             videoId: videoId
         },
         excludeFromHomepage,
+        readAlso,
         publishDate: currentDate,
         publishTime: currentTime,
         publishedAt: now.toISOString(),
@@ -903,6 +911,7 @@ export default function VideoEditorPage() {
         publishDate,
         publishTime,
         excludeFromHomepage,
+        readAlso,
         // IMPORTANT: Preserve original publishedAt if it exists (don't change publish date on update)
         ...(preservedPublishedAt && { publishedAt: preservedPublishedAt }),
         seo: {
@@ -1248,6 +1257,7 @@ export default function VideoEditorPage() {
             {activeTab === 'properties' && (
               <div className="space-y-6">
                 <ExcludeFromHomepageToggle checked={excludeFromHomepage} onChange={setExcludeFromHomepage} isDark={isDark} />
+                <ReadAlsoPicker value={readAlso} onChange={setReadAlso} isDark={isDark} postId={postId} tags={tags} content={content} />
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Publish Date</label>
                   <input type="date" className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-100 text-gray-900"}`} value={publishDate} onChange={(e) => setPublishDate(e.target.value)} />
@@ -1476,6 +1486,19 @@ export default function VideoEditorPage() {
                 ))}
               </div>
             </div>
+
+            <LinkSuggestions
+              title={title}
+              content={content}
+              setContent={setContent}
+              tags={tags}
+              availableTags={availableTags}
+              onAddTag={(id) => setTags((prev) => (prev.includes(id) ? prev : [...prev, id]))}
+              onAddReadAlso={(p) => setReadAlso((prev) => (prev.some((i) => String(i?.post?._id) === String(p._id)) ? prev : [...prev, toReadAlsoItem(p, nextParagraphFor(prev))]))}
+              readAlsoIds={readAlso.map((i) => i?.post?._id)}
+              postId={postId}
+              isDark={isDark}
+            />
           </div>
         </div>
       </div>

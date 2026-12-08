@@ -147,7 +147,7 @@ export default async function FollowNewsletter({ tpl, stack = false, newsletter 
           </div>
         ) : null}
         {newsletter ? (
-          <div className={links.length ? '' : 'md:col-span-2'}>
+          <div id="newsletter" className={`scroll-mt-28 ${links.length ? '' : 'md:col-span-2'}`}>
             <h2 className={look.h}>{LABELS.newsletter}</h2>
             <Newsletter title={false} />
           </div>

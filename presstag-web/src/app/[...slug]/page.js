@@ -8,6 +8,7 @@ import { inter } from '../../lib/fonts';
 import VideoPlayer from '../../components/VideoPlayer';
 import LiveBlogViewer from '../../components/LiveBlogViewer';
 import GalleryClient from '../../components/GalleryClient';
+import { readAlsoOf } from '@/lib/readAlso';
 import EmbedScripts from '../../components/EmbedScripts';
 import AdSpot from '../../components/AdSpot';
 import ArticleContent from '../../components/ArticleContent';
@@ -385,6 +386,7 @@ if (!post) {
   const primaryColor = layoutConfig?.branding?.primaryColor || '#006356';
   const tagPrefix = String(layoutConfig?.seo?.tagPrefix || 'tag').trim() === 'tags' ? 'tags' : 'tag';
   const urlStructure = layoutConfig?.seo?.postUrlStructure || '/{category}/{slug}';
+  const readAlso = readAlsoOf(post, { urlStructure, preservePostUrls });
   const canonicalPath = isCustomPageType(post?.type)
     ? (preservePostUrls ? buildPageUrl(post, pageUrlStructure) : buildPageUrlByStructure(post, pageUrlStructure))
     : (preservePostUrls ? buildPostUrl(post, urlStructure) : buildPostUrlByStructure(post, urlStructure));
@@ -486,8 +488,10 @@ if (!post) {
     : null;
 
   if (isWebStory) redirect(`/web-stories/${post.slug || post._id}`);
-  if (isGallery) return <GalleryClient post={post} templateId={templateId} tagPrefix={tagPrefix} />;
-  if (isLiveBlog) return <LiveBlogViewer post={post} tagPrefix={tagPrefix} templateId={templateId} />;
+  // Classic keeps its own gallery and live blog pages; the other templates use
+  // their article design around the pictures or the live updates.
+  if (isGallery && templateId === 'classic') return <GalleryClient post={post} templateId={templateId} tagPrefix={tagPrefix} />;
+  if (isLiveBlog && templateId === 'classic') return <LiveBlogViewer post={post} tagPrefix={tagPrefix} templateId={templateId} />;
 
   const formattedDate = formatPublishDateTime(
     post.publishDate,
@@ -500,7 +504,7 @@ if (!post) {
   const wordCount = textContent.split(/\s+/).length;
   const readTime = Math.ceil(wordCount / wordsPerMinute);
 
-  const mainImage = resolvePostImage(post) || getImageUrl(post.featuredImage) || getImageUrl(post.banner_image) || getImageUrl(post.coverImage);
+  const mainImage = resolvePostImage(post) || getImageUrl(post.featuredImage) || getImageUrl(post.banner_image) || getImageUrl(post.coverImage) || getImageUrl(Array.isArray(post.images) ? post.images[0] : null);
 
   const authorsList = Array.isArray(post.authors) && post.authors.length > 0
     ? post.authors.filter(isUserObject)
@@ -542,7 +546,9 @@ if (!post) {
     return (
       <ThemeArticle
         tpl={templateId}
+        kind={isLiveBlog ? 'live' : isGallery ? 'gallery' : 'article'}
         post={post}
+        readAlso={readAlso}
         tagPrefix={tagPrefix}
         urlStructure={urlStructure}
         mainImage={mainImage}
@@ -718,7 +724,7 @@ if (!post) {
             prose-img:rounded-xl prose-img:shadow-md
             prose-blockquote:border-l-4 prose-blockquote:py-2 prose-blockquote:px-4 prose-blockquote:rounded-r-lg prose-blockquote:italic
             prose-blockquote:bg-gray-50">
-            <ArticleContent content={post.content} />
+            <ArticleContent content={post.content} readAlso={readAlso} />
           </article>
 
           <AdSpot position="article_bottom" />

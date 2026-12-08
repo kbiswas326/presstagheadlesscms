@@ -4,7 +4,7 @@ import { fetchWithTenant } from '@/lib/fetchWithTenant';
 import { buildPostUrl } from '@/lib/urlBuilder';
 import { resolveTemplateId } from '@/lib/templates';
 import ThemeFooter from '../themes/ThemeFooter';
-import { SocialIcon as AnySocialIcon } from '../themes/FollowNewsletter';
+import { SocialIcon as AnySocialIcon, socialLinksOf } from '../themes/FollowNewsletter';
 
 const Icon = ({ title, children }) => (
   <svg
@@ -95,9 +95,8 @@ export default async function FooterServer({ config, templateId: templateIdProp 
   const templateId = resolveTemplateId(templateIdProp || branding?.templateId);
   const isBold = templateId === 'bold';
 
-  const sidebarWidgets = sidebarConfig.postWidgets || sidebarConfig.homepageWidgets || sidebarConfig.widgets || [];
-  const socialWidget = sidebarWidgets?.find((w) => w.type === 'social_links' || w.type === 'social');
-  const socialLinks = socialWidget?.socialLinks || [];
+  // Links from the Social Links widget, wherever in the sidebar settings it is.
+  const socialLinks = socialLinksOf(config);
 
   const defaultQuickLinks = [
     { text: "About Us", href: "/about-us" },
@@ -143,7 +142,8 @@ export default async function FooterServer({ config, templateId: templateIdProp 
         contact={showContactInfo ? { address, email, phone } : null}
         navItems={navItems.filter((n) => n && typeof n === 'object')}
         quickLinks={showQuickLinks ? quickLinks : []}
-        socialLinks={socialLinks}
+        socialLinks={showSocialSection ? socialLinks : []}
+        showNewsletter={showNewsletter}
         latest={latestStory}
         urlStructure={urlStructure}
         SocialIcon={SocialIcon}

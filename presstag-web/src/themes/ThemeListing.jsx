@@ -45,9 +45,14 @@ const Crumbs = ({ title, className = '' }) => (
   </nav>
 );
 
-const Rail = ({ className = '' }) => (
+// Follow Us + Newsletter sit at the top of the sidebar; without a sidebar
+// they get their own box under the stories.
+const Rail = ({ tpl, className = '' }) => (
   <aside className={`lg:col-span-4 theme-rail ${className}`}>
-    <StickyRail><Sidebar variant="post" skipTypes={FOLLOW_WIDGETS} /></StickyRail>
+    <StickyRail>
+      <FollowNewsletter tpl={tpl} stack className="mb-8" />
+      <Sidebar variant="post" skipTypes={FOLLOW_WIDGETS} />
+    </StickyRail>
   </aside>
 );
 
@@ -94,9 +99,9 @@ export default function ThemeListing({ tpl, title, kicker, posts, page, totalPag
                 {pager}
               </>
             ) : <Empty />}
-            <FollowNewsletter tpl={tpl} className="mt-12" />
+            {sidebar ? null : <FollowNewsletter tpl={tpl} className="mt-12" />}
           </div>
-          {sidebar ? <Rail className="lg:border-l lg:border-[#d9d9d6] lg:pl-8" /> : null}
+          {sidebar ? <Rail tpl={tpl} className="lg:border-l lg:border-[#d9d9d6] lg:pl-8" /> : null}
         </div>
       </div>
     );
@@ -154,9 +159,9 @@ export default function ThemeListing({ tpl, title, kicker, posts, page, totalPag
                 {pager}
               </>
             ) : <Empty />}
-            <FollowNewsletter tpl={tpl} className="mt-12" />
+            {sidebar ? null : <FollowNewsletter tpl={tpl} className="mt-12" />}
           </div>
-          {sidebar ? <Rail className="lg:border-l lg:border-[#e3e3e3] lg:pl-8" /> : null}
+          {sidebar ? <Rail tpl={tpl} className="lg:border-l lg:border-[#e3e3e3] lg:pl-8" /> : null}
         </div>
       </div>
     );
@@ -199,9 +204,9 @@ export default function ThemeListing({ tpl, title, kicker, posts, page, totalPag
                 {pager}
               </>
             ) : <Empty />}
-            <FollowNewsletter tpl={tpl} className="mt-12" />
+            {sidebar ? null : <FollowNewsletter tpl={tpl} className="mt-12" />}
           </div>
-          {sidebar ? <Rail className="lg:border-l lg:border-[#e5e5e5] lg:pl-8" /> : null}
+          {sidebar ? <Rail tpl={tpl} className="lg:border-l lg:border-[#e5e5e5] lg:pl-8" /> : null}
         </div>
       </div>
     );
@@ -232,9 +237,9 @@ export default function ThemeListing({ tpl, title, kicker, posts, page, totalPag
                 {pager}
               </>
             ) : <Empty />}
-            <FollowNewsletter tpl={tpl} className="mt-12" />
+            {sidebar ? null : <FollowNewsletter tpl={tpl} className="mt-12" />}
           </div>
-          {sidebar ? <Rail /> : null}
+          {sidebar ? <Rail tpl={tpl} /> : null}
         </div>
       </div>
     );
@@ -265,9 +270,9 @@ export default function ThemeListing({ tpl, title, kicker, posts, page, totalPag
                 {pager}
               </>
             ) : <Empty />}
-            <FollowNewsletter tpl={tpl} className="mt-12" />
+            {sidebar ? null : <FollowNewsletter tpl={tpl} className="mt-12" />}
           </div>
-          {sidebar ? <Rail /> : null}
+          {sidebar ? <Rail tpl={tpl} /> : null}
         </div>
       </div>
     );
@@ -301,9 +306,9 @@ export default function ThemeListing({ tpl, title, kicker, posts, page, totalPag
               {pager}
             </>
           ) : <Empty />}
-          <FollowNewsletter tpl={tpl} className="mt-12" />
+          {sidebar ? null : <FollowNewsletter tpl={tpl} className="mt-12" />}
         </div>
-        {sidebar ? <Rail /> : null}
+        {sidebar ? <Rail tpl={tpl} /> : null}
       </div>
     </div>
   );

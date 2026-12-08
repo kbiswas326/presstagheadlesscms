@@ -41,6 +41,9 @@ export default function cloudflareImageLoader({ src, width, quality }) {
       const url = new URL(source);
       if (url.protocol !== 'http:' && url.protocol !== 'https:') return source;
       if (url.username || url.password) return source;
+      // Cloudflare's resizer refuses files on an r2.dev address (it answers 403):
+      // serve them as they are so the picture still shows.
+      if (url.hostname.toLowerCase().endsWith('.r2.dev')) return source;
 
       const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL;
       let sameOrigin = false;

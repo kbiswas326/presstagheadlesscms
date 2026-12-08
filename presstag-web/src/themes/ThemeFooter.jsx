@@ -1,8 +1,9 @@
 // Footers for the templates other than Classic. FooterServer gathers the data.
-// Every footer carries the same things, under Classic's names: the site's logo
-// or name, About Us, Quick Links, Latest Stories, Contact Us, Newsletter and
-// Follow Us. About, Quick Links and Contact follow the footer settings; the
-// newsletter box and social icons are always there.
+// Every template has the same footer as Classic: the site name or logo, then
+// About Us, Quick Links, Contact Us and Newsletter / Follow Us columns, then
+// Latest Stories, then the copyright line. The columns follow the footer
+// settings in Admin > Customization exactly as Classic does; only colours,
+// fonts and small details change per template.
 import Image from 'next/image';
 import Link from '../components/ArticleLink';
 import { buildPostUrl } from '../lib/urlBuilder';
@@ -71,134 +72,94 @@ function Brand({ siteTitle, logo, logoLight, logoDisplayMode, logoSize, dark, ti
   );
 }
 
-export default function ThemeFooter({ tpl, siteTitle, logo, logoLight, logoDisplayMode, logoSize, companyDesc, contact, quickLinks, socialLinks, latest, urlStructure, SocialIcon }) {
+const ContactIcon = ({ kind }) => (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="mt-0.5 flex-none opacity-70">
+    {kind === 'address' ? <><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></> : null}
+    {kind === 'email' ? <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></> : null}
+    {kind === 'phone' ? <path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" /> : null}
+  </svg>
+);
+
+export default function ThemeFooter({ tpl, siteTitle, logo, logoLight, logoDisplayMode, logoSize, companyDesc, contact, quickLinks, socialLinks, showNewsletter = false, latest, urlStructure, SocialIcon }) {
   const look = LOOK[tpl] || LOOK.minimal;
   const quick = Array.isArray(quickLinks) ? quickLinks : [];
-  const latestFive = (Array.isArray(latest) ? latest : []).slice(0, 5);
+  const latestTen = (Array.isArray(latest) ? latest : []).slice(0, 10);
   const socials = Array.isArray(socialLinks) ? socialLinks : [];
-  const centred = tpl === 'magazine';
 
   const heading = (text) => <h2 className={`${look.h} mb-4`}>{text}</h2>;
 
-  const about = (
-    <div className={centred ? 'text-center' : ''}>
-      <Brand siteTitle={siteTitle} logo={logo} logoLight={logoLight} logoDisplayMode={logoDisplayMode} logoSize={logoSize} dark={look.dark} titleClass={look.title} />
-      {companyDesc ? (
-        <>
-          <h2 className="sr-only">{LABELS.aboutUs}</h2>
-          <p className={`mt-4 text-[14px] leading-[1.65] whitespace-pre-line ${look.muted} ${centred ? 'mx-auto max-w-xl' : ''}`}>{companyDesc}</p>
-        </>
-      ) : null}
-      {socials.length ? (
-        <div className="mt-5">
-          <h2 className="sr-only">{LABELS.followUs}</h2>
-          <Socials socialLinks={socials} SocialIcon={SocialIcon} itemClass={look.icon} className={centred ? 'justify-center' : ''} />
-        </div>
-      ) : null}
-    </div>
-  );
-
-  const quickCol = quick.length ? (
-    <div>
-      {heading(LABELS.quickLinks)}
-      <ul className="space-y-2.5">{quick.map((l, i) => <li key={i}><Link href={l.href} className={look.link}>{l.text}</Link></li>)}</ul>
-    </div>
-  ) : null;
-
-  const latestCol = latestFive.length ? (
-    <div>
-      {heading(LABELS.latestStories)}
-      <ul className="space-y-3">{latestFive.map((p, i) => <li key={i}><Link href={buildPostUrl(p, urlStructure)} className={`${look.link} leading-[1.4] line-clamp-2`}>{p.title}</Link></li>)}</ul>
-    </div>
-  ) : null;
-
-  const contactCol = contact ? (
-    <div>
-      {heading(LABELS.contactUs)}
-      <ul className={`space-y-2.5 text-[14px] ${look.muted}`}>
-        {contact.address ? <li>{contact.address}</li> : null}
-        {contact.email ? <li><a href={`mailto:${contact.email}`} className={look.link}>{contact.email}</a></li> : null}
-        {contact.phone ? <li><a href={`tel:${contact.phone}`} className={look.link}>{contact.phone}</a></li> : null}
-      </ul>
-    </div>
-  ) : null;
-
-  const newsletterCol = (
-    <div id="newsletter" className="scroll-mt-24">
-      {heading(LABELS.newsletter)}
-      <Newsletter title={false} dark={look.dark} />
-    </div>
-  );
-
-  const bottom = (
-    <div className={`border-t ${look.rule}`}>
-      <div className={`container mx-auto px-4 lg:px-8 py-5 text-[13px] ${look.muted} ${centred ? 'text-center' : ''}`}>
-        &copy; {year()} {siteTitle}. All rights reserved.
-      </div>
-    </div>
-  );
-
-  // Modern: a big italic newsletter call on the left, link columns on the right.
-  if (tpl === 'modern') {
-    const accent = 'text-[color-mix(in_srgb,var(--primary-color)_45%,white)]';
-    return (
-      <footer className={`mt-auto ${look.shell}`}>
-        <div className="container mx-auto px-4 lg:px-8 py-14 grid grid-cols-1 lg:grid-cols-12 gap-12">
-          <div id="newsletter" className="lg:col-span-5 scroll-mt-24">
-            <h2 className={`text-[40px] lg:text-[54px] font-black italic uppercase leading-[0.92] tracking-[-0.02em] ${accent}`}>{LABELS.newsletter}</h2>
-            <Newsletter title={false} dark className="mt-5 max-w-md" buttonClass="bg-white text-black hover:bg-white/90" />
-          </div>
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-10">
-            {quickCol || <div />}
-            {latestCol || <div />}
-            <div>
-              {contactCol}
-              {socials.length ? (
-                <div className={contactCol ? 'mt-8' : ''}>
-                  {heading(LABELS.followUs)}
-                  <Socials socialLinks={socials} SocialIcon={SocialIcon} itemClass={look.icon} />
-                </div>
-              ) : null}
-            </div>
-            <div className="sm:col-span-3 border-t border-white/15 pt-8 flex flex-col sm:flex-row sm:items-start gap-6">
-              <div className="flex-none"><Brand siteTitle={siteTitle} logo={logo} logoLight={logoLight} logoDisplayMode={logoDisplayMode} logoSize={logoSize} dark titleClass={look.title} /></div>
-              {companyDesc ? (
-                <div>
-                  <h2 className="sr-only">{LABELS.aboutUs}</h2>
-                  <p className={`text-[13px] leading-[1.6] whitespace-pre-line ${look.muted}`}>{companyDesc}</p>
-                </div>
-              ) : null}
-            </div>
-          </div>
-        </div>
-        {bottom}
-      </footer>
+  // Same columns, in the same order, as Classic. Each one follows the footer settings.
+  const columns = [];
+  if (companyDesc) {
+    columns.push(
+      <div key="about">
+        {heading(LABELS.aboutUs)}
+        <p className={`text-[14px] leading-[1.65] whitespace-pre-line ${look.muted}`}>{companyDesc}</p>
+      </div>,
     );
   }
-
-  if (centred) {
-    return (
-      <footer className={`mt-auto ${look.shell}`}>
-        <div className="container mx-auto px-4 lg:px-8 py-12">
-          {about}
-          <div className={`mt-10 border-t ${look.rule} pt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10`}>
-            {quickCol}{latestCol}{contactCol}{newsletterCol}
+  if (quick.length) {
+    columns.push(
+      <div key="quick">
+        {heading(LABELS.quickLinks)}
+        <ul className="space-y-2.5">{quick.map((l, i) => <li key={i}><Link href={l.href} className={look.link}>{l.text}</Link></li>)}</ul>
+      </div>,
+    );
+  }
+  if (contact) {
+    columns.push(
+      <div key="contact">
+        {heading(LABELS.contactUs)}
+        <ul className={`space-y-3 text-[14px] ${look.muted}`}>
+          {contact.address ? <li className="flex gap-2.5"><ContactIcon kind="address" /><span>{contact.address}</span></li> : null}
+          {contact.email ? <li className="flex gap-2.5"><ContactIcon kind="email" /><a href={`mailto:${contact.email}`} className={look.link}>{contact.email}</a></li> : null}
+          {contact.phone ? <li className="flex gap-2.5"><ContactIcon kind="phone" /><a href={`tel:${contact.phone}`} className={look.link}>{contact.phone}</a></li> : null}
+        </ul>
+      </div>,
+    );
+  }
+  if (showNewsletter || socials.length) {
+    columns.push(
+      <div key="follow">
+        {showNewsletter ? (
+          <div className={socials.length ? 'mb-8' : ''}>
+            {heading(LABELS.newsletter)}
+            <Newsletter title={false} dark={look.dark} />
           </div>
-        </div>
-        {bottom}
-      </footer>
+        ) : null}
+        {socials.length ? (
+          <div>
+            {heading(LABELS.followUs)}
+            <Socials socialLinks={socials} SocialIcon={SocialIcon} itemClass={look.icon} />
+          </div>
+        ) : null}
+      </div>,
     );
   }
 
   return (
     <footer className={`mt-auto ${look.shell}`}>
-      <div className="container mx-auto px-4 lg:px-8 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
-        <div className="sm:col-span-2 lg:col-span-4">{about}</div>
-        <div className="lg:col-span-2">{quickCol}{contactCol ? <div className={quickCol ? 'mt-8' : ''}>{contactCol}</div> : null}</div>
-        <div className="lg:col-span-3">{latestCol}</div>
-        <div className="sm:col-span-2 lg:col-span-3">{newsletterCol}</div>
+      <div className="container mx-auto px-4 lg:px-8 pt-10 pb-5">
+        <div className={`mb-8 border-b ${look.rule} pb-6`}>
+          <Brand siteTitle={siteTitle} logo={logo} logoLight={logoLight} logoDisplayMode={logoDisplayMode} logoSize={logoSize} dark={look.dark} titleClass={look.title} />
+        </div>
+
+        {columns.length ? <div className="mb-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">{columns}</div> : null}
+
+        {latestTen.length ? (
+          <div className={`mb-8 border-t ${look.rule} pt-8`}>
+            {heading(LABELS.latestStories)}
+            <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-3">
+              {latestTen.map((p, i) => <li key={i} className="min-w-0"><Link href={buildPostUrl(p, urlStructure)} className={`${look.link} line-clamp-1`}>{p.title}</Link></li>)}
+            </ul>
+          </div>
+        ) : null}
+
+        <div className={`border-t ${look.rule} pt-5 flex flex-col md:flex-row justify-between items-center gap-3 text-[13px] ${look.muted}`}>
+          <div>&copy; {year()} {siteTitle}. All rights reserved.</div>
+          <div>Made with <span aria-label="love" role="img">💖</span> by PressTag</div>
+        </div>
       </div>
-      {bottom}
     </footer>
   );
 }

@@ -1,5 +1,6 @@
 ///backend/models/Post.js ///
 const { ObjectId } = require('mongodb');
+const { normalizeReadAlso } = require('../utils/readAlso');
 
 class Post {
   /* ============================
@@ -136,6 +137,7 @@ class Post {
       },
       status: postData.status || 'draft',
       excludeFromHomepage: postData.excludeFromHomepage === true,
+      readAlso: normalizeReadAlso(postData.readAlso),
       publishedAt: publishedAt,
       publishDate: postData.publishDate || null,
       publishTime: postData.publishTime || null,
@@ -275,6 +277,10 @@ class Post {
       if (primaryCategoryId) updateData.primary_category = [primaryCategoryId];
       else if (updateData.primary_category !== undefined) updateData.primary_category = [];
       delete updateData.primaryCategory;
+    }
+
+    if (updateData.readAlso !== undefined) {
+      updateData.readAlso = normalizeReadAlso(updateData.readAlso);
     }
 
     if (updateData.oldId !== undefined) {

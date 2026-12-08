@@ -172,11 +172,6 @@ export default async function AuthorPage({ params, searchParams }) {
                         )}
                     </div>
                     <h1 className={`text-3xl font-bold mb-2 ${isBold ? 'text-white' : 'text-gray-900'}`}>{author.name}</h1>
-                    {author.role && (
-                        <span className={`inline-block text-xs px-2 py-1 rounded-full uppercase font-semibold tracking-wide mb-4 ${isBold ? 'bg-white/10 text-white' : 'bg-[color-mix(in_srgb,var(--primary-color)_12%,white)] text-[var(--primary-color)]'}`}>
-                            {author.role}
-                        </span>
-                    )}
                     {author.bio && (
                         <p className={`${isBold ? 'text-white/70' : 'text-gray-600'} max-w-2xl mx-auto mb-6 text-lg leading-relaxed`}>
                             {author.bio}
