@@ -42,45 +42,21 @@ export default function LiveBlogs() {
     });
   };
 
+  // Lists only need titles, authors, dates and live status, so they ask for the
+  // light version of each post (no article text or live updates). The first page
+  // shows as soon as it arrives; the rest load in parallel behind it.
   const fetchLiveBlogs = async () => {
     setLoading(true);
     try {
-      const usersData = await getUsers();
-
-      const users = usersData.users || usersData || [];
       const authorMap = {};
-      users.forEach(u => {
-        authorMap[u._id || u.id] = u.name;
-      });
-
-      const limit = 200;
-      const first = await posts.getByStatus('published', { page: 1, limit, type: 'live-blog' });
-      const allLiveBlogPosts = Array.isArray(first) ? first : (first?.posts || []);
-      const pagination = !Array.isArray(first) ? first?.pagination : null;
-      const totalPages = Math.max(1, Number(pagination?.totalPages || 1));
-
-      const pagesToFetch = [];
-      for (let p = 2; p <= totalPages; p += 1) pagesToFetch.push(p);
-
-      const concurrency = 6;
-      for (let i = 0; i < pagesToFetch.length; i += concurrency) {
-        const batch = pagesToFetch.slice(i, i + concurrency);
-        const results = await Promise.all(
-          batch.map((page) => posts.getByStatus('published', { page, limit, type: 'live-blog' }))
-        );
-        for (const result of results) {
-          const pagePosts = Array.isArray(result) ? result : (result?.posts || []);
-          allLiveBlogPosts.push(...pagePosts);
-        }
-      }
-      
-      // Filter for live-blog type and map to component structure
-      const blogs = allLiveBlogPosts
-        .filter(p => {
-          const t = String(p?.type || '').toLowerCase().trim();
-          return t === 'live-blog' || t === 'live blog';
+      const usersPromise = getUsers()
+        .then((usersData) => {
+          const users = usersData.users || usersData || [];
+          users.forEach(u => { authorMap[u._id || u.id] = u.name; });
         })
-        .map(p => {
+        .catch(() => {});
+
+      const toBlog = (p) => {
             let authorName = "Editor Team";
             if (p.author) {
                 if (typeof p.author === 'object' && p.author.name) {
@@ -101,9 +77,36 @@ export default function LiveBlogs() {
               lastModified: new Date(p.updatedAt || p.publishedAt).getTime(),
               originalPost: p
             };
-        });
-      
-      setLiveBlogs(blogs);
+};
+      const isLiveBlog = (p) => {
+        const t = String(p?.type || '').toLowerCase().trim();
+        return t === 'live-blog' || t === 'live blog';
+      };
+      const listOf = (res) => (Array.isArray(res) ? res : (res?.posts || []));
+
+      const limit = 100;
+      const [first] = await Promise.all([
+        posts.getByStatus('published', { page: 1, limit, type: 'live-blog', lite: true }),
+        usersPromise,
+      ]);
+      const allLiveBlogPosts = listOf(first);
+      setLiveBlogs(allLiveBlogPosts.filter(isLiveBlog).map(toBlog));
+      setLoading(false);
+
+      const pagination = !Array.isArray(first) ? first?.pagination : null;
+      const totalPages = Math.max(1, Number(pagination?.totalPages || 1));
+      const pagesToFetch = [];
+      for (let p = 2; p <= totalPages; p += 1) pagesToFetch.push(p);
+
+      const concurrency = 6;
+      for (let i = 0; i < pagesToFetch.length; i += concurrency) {
+        const batch = pagesToFetch.slice(i, i + concurrency);
+        const results = await Promise.all(
+          batch.map((page) => posts.getByStatus('published', { page, limit, type: 'live-blog', lite: true }).catch(() => null))
+        );
+        results.forEach((result) => allLiveBlogPosts.push(...listOf(result)));
+      }
+      if (pagesToFetch.length) setLiveBlogs(allLiveBlogPosts.filter(isLiveBlog).map(toBlog));
     } catch (err) {
       console.error("Failed to fetch live blogs", err);
     } finally {
