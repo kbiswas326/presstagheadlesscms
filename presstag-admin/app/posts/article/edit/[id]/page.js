@@ -1080,8 +1080,12 @@ export default function ArticleEditorPage() {
     min_height: isImmersiveCanvas ? 1120 : isExpandedCanvas ? 880 : 720,
     resize: isImmersiveCanvas ? false : 'vertical',
     menubar: !isImmersiveCanvas,
-    toolbar_sticky: true,
-    toolbar_sticky_offset: isImmersiveCanvas ? 72 : 16,
+    // No sticky toolbar: the admin page scrolls inside <main>, not the window,
+    // and TinyMCE's sticky toolbar only follows the window. It docked at the
+    // top of the page and stayed there, floating over the title (placed wrong
+    // too, as the panel's backdrop blur moves fixed elements). The editor has
+    // a fixed height and scrolls inside, so its toolbar is always in view.
+    toolbar_sticky: false,
     skin: isDark ? "oxide-dark" : "oxide",
     content_css: isDark ? "dark" : "default",
     plugins: 'link image media table lists code wordcount fullscreen',
