@@ -114,6 +114,7 @@ const loadSite = async (tenantId) => {
     siteOrigin: origin,
     siteName: String(config?.branding?.siteTitle || '').trim() || (origin ? new URL(origin).hostname : 'our site'),
     primaryColor: String(config?.branding?.primaryColor || '#111111'),
+    logo: String(config?.branding?.logo || '').trim(),
   };
 };
 

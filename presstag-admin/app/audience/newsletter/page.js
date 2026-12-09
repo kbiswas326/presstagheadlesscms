@@ -351,6 +351,7 @@ function ReaderMessagesCard({ isAdmin, settings, onChange }) {
     popupEnabled: settings.popupEnabled,
     popupTitle: settings.popupTitle || '',
     popupText: settings.popupText || '',
+    emailLogoUrl: settings.emailLogoUrl || '',
   }));
   const [saving, setSaving] = useState(false);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
@@ -370,7 +371,7 @@ function ReaderMessagesCard({ isAdmin, settings, onChange }) {
 
   return (
     <form onSubmit={save} className={`${ui.card} mb-8`}>
-      <h2 className="text-xl font-bold">Sign-up pop-up and thank-you email</h2>
+      <h2 className="text-xl font-bold">Sign-up pop-up and emails</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
         <div>
           <label className="flex items-center gap-2 font-semibold">
@@ -396,6 +397,26 @@ function ReaderMessagesCard({ isAdmin, settings, onChange }) {
           <label className={`${ui.label} mt-3`} htmlFor="wl-msg">Message</label>
           <textarea id="wl-msg" rows={3} className={ui.input} disabled={!isAdmin} value={form.welcomeMessage} onChange={set('welcomeMessage')} placeholder={settings.defaultWelcomeMessage} maxLength={1000} />
         </div>
+      </div>
+      <div className="mt-6">
+        <p className="font-semibold">Email header</p>
+        <p className={`mt-1 mb-3 text-xs ${ui.muted}`}>
+          Every email (thank-you and newsletters) starts with your site&apos;s logo on its brand colour, both taken from Customization &gt; Branding.
+          To use a different logo in emails only, paste the https:// address of a PNG or JPG below. A light logo works best on the colour band.
+        </p>
+        <div className="rounded-lg overflow-hidden border max-w-[600px]" style={{ borderColor: 'rgba(0,0,0,0.1)' }}>
+          <div style={{ background: settings.primaryColor || '#111', padding: '18px 20px', color: '#fff', fontWeight: 700, fontSize: 20 }}>
+            {settings.emailLogoPreview
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={settings.emailLogoPreview} alt={settings.siteName || 'Logo'} style={{ height: 36, width: 'auto', maxWidth: 260, display: 'block' }} />
+              : (settings.siteName || 'Your site')}
+          </div>
+        </div>
+        <p className={`mt-1 text-xs ${ui.muted}`}>
+          {settings.emailLogoPreview ? (settings.emailLogoFromBranding ? 'Using the logo from Branding.' : 'Using the email logo below.') : 'No logo found in Branding, so the site name is shown.'}
+        </p>
+        <label className={`${ui.label} mt-3`} htmlFor="em-logo">Email logo address <span className={ui.muted}>(optional)</span></label>
+        <input id="em-logo" className={ui.input} disabled={!isAdmin} value={form.emailLogoUrl} onChange={set('emailLogoUrl')} placeholder="Leave empty to use the logo from Branding" />
       </div>
       {isAdmin ? (
         <button type="submit" className={`${ui.primary} mt-5`} disabled={saving}>{saving ? <Loader size={16} className="animate-spin" /> : <Save size={16} />} Save</button>

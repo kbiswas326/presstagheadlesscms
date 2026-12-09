@@ -108,11 +108,12 @@ const connect = async ({ apiKey, saved, siteName, webhookUrl }) => {
   let webhookSecret = '';
   if (webhookUrl) {
     const hooks = await listAll(() => resend.webhooks.list());
-    const hook = hooks.find((h) => h.endpoint === webhookUrl);
+    // Same address, or this site's earlier webhook at an old address (moved).
+    const hook = hooks.find((h) => h.endpoint === webhookUrl) || (sameAccount && hooks.find((h) => h.id === saved.resendWebhookId));
     if (hook) {
       const full = await call(() => resend.webhooks.get(hook.id));
       const events = Array.isArray(full?.events) ? full.events : [];
-      if (WEBHOOK_EVENTS.some((e) => !events.includes(e)) || full?.status === 'disabled') {
+      if (full?.endpoint !== webhookUrl || WEBHOOK_EVENTS.some((e) => !events.includes(e)) || full?.status === 'disabled') {
         await call(() => resend.webhooks.update(hook.id, { endpoint: webhookUrl, events: WEBHOOK_EVENTS, status: 'enabled' }));
       }
       webhookId = hook.id;

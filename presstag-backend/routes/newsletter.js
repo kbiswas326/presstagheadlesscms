@@ -14,6 +14,7 @@ const { rateLimit } = require('../utils/rateLimit');
 const { getIntegration, saveIntegration, maskSecret, mergeFields } = require('../utils/integrations');
 const { loadArticle, loadSite } = require('../utils/articleShare');
 const resendSync = require('../utils/resendSync');
+const { trimPng } = require('../utils/pngTrim');
 
 const router = express.Router();
 
@@ -56,6 +57,7 @@ const EMAIL_FIELDS = [
   'apiKey', 'fromEmail', 'fromName', 'replyTo',
   'welcomeEnabled', 'welcomeSubject', 'welcomeMessage',
   'popupEnabled', 'popupTitle', 'popupText',
+  'emailLogoUrl',
 ];
 const DEFAULT_WELCOME_MESSAGE = "You're on the list. We'll send our best stories straight to your inbox, so you never miss what matters.";
 const DEFAULT_POPUP_TITLE = 'Get our top stories by email';
@@ -110,6 +112,7 @@ const emailSettings = async (db) => {
     fromName: saved.fromName || '',
     replyTo: saved.replyTo || '',
     apiKeySource: saved.apiKey ? 'admin' : apiKey ? 'server' : '',
+    emailLogoUrl: saved.emailLogoUrl || '',
     // On unless an admin turned them off.
     welcomeEnabled: saved.welcomeEnabled !== false,
     welcomeSubject: saved.welcomeSubject || '',
@@ -129,6 +132,72 @@ const fromHeader = (s, siteName) => {
 
 /* ---------- the email ---------- */
 
+// This backend's public address, for the logo in emails and for Resend's
+// webhook. PUBLIC_API_URL wins; otherwise the address the request came in on
+// (RAILWAY_PUBLIC_DOMAIN can name an old domain that no longer answers).
+const publicApiBase = (req) => {
+  const env = String(process.env.PUBLIC_API_URL || '').trim().replace(/\/+$/, '');
+  if (env) return env;
+  // Host only: x-forwarded-host can carry the admin's own address, because
+  // the admin proxy passes the browser's headers along.
+  const host = String(req?.get?.('host') || '').trim();
+  if (host) {
+    const local = /^(localhost|127\.0\.0\.1)(:|$)/.test(host);
+    return `${local ? req.protocol : 'https'}://${host}`;
+  }
+  return process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : '';
+};
+
+// The logo from Customization > Branding, as a file email clients can show.
+// Branding keeps it as a data: URL, which Gmail and Outlook block, so this
+// backend serves it (with its empty border trimmed).
+const logoCache = new Map();
+const siteLogoFile = (tenantId, raw) => {
+  const m = String(raw || '').match(/^data:(image\/(?:png|jpeg|jpg));base64,([A-Za-z0-9+/=\s]+)$/);
+  if (!m) return null;
+  const key = crypto.createHash('sha1').update(m[2]).digest('hex').slice(0, 12);
+  const hit = logoCache.get(tenantId);
+  if (hit && hit.key === key) return hit;
+  const type = m[1] === 'image/jpg' ? 'image/jpeg' : m[1];
+  let buffer = Buffer.from(m[2], 'base64');
+  if (type === 'image/png') buffer = trimPng(buffer);
+  const png = type === 'image/png' && buffer.length > 24;
+  const value = { key, buffer, type, width: png ? buffer.readUInt32BE(16) : 0, height: png ? buffer.readUInt32BE(20) : 0 };
+  logoCache.set(tenantId, value);
+  return value;
+};
+
+const LOGO_HEIGHT = 36;
+const LOGO_MAX_WIDTH = 260;
+// { url, width, height } for the email header, or null (then the name shows).
+const emailLogo = ({ settings, site, tenantId, apiBase }) => {
+  if (/^https:\/\//i.test(settings?.emailLogoUrl || '')) return { url: settings.emailLogoUrl, width: 0, height: LOGO_HEIGHT };
+  const file = siteLogoFile(tenantId, site?.logo);
+  if (file && apiBase) {
+    let height = LOGO_HEIGHT;
+    let width = file.width && file.height ? Math.round((file.width / file.height) * height) : 0;
+    if (width > LOGO_MAX_WIDTH) {
+      height = Math.round((LOGO_MAX_WIDTH / width) * height);
+      width = LOGO_MAX_WIDTH;
+    }
+    return { url: `${apiBase}/api/newsletter/email-logo?tenantId=${encodeURIComponent(tenantId)}&v=${file.key}`, width, height };
+  }
+  const url = String(site?.logo || '');
+  if (/^https:\/\/\S+\.(png|jpe?g|gif)(\?\S*)?$/i.test(url)) return { url, width: 0, height: LOGO_HEIGHT };
+  return null;
+};
+
+// The band at the top in the site's colour: its logo, or its name.
+const headerRow = (site, color) => {
+  const name = escapeHtml(site.siteName);
+  const home = escapeHtml(site.siteOrigin || '#');
+  const logo = site.emailLogo;
+  const inner = logo
+    ? `<a href="${home}" style="text-decoration:none"><img src="${escapeHtml(logo.url)}" alt="${name}"${logo.width ? ` width="${logo.width}"` : ''} height="${logo.height}" style="display:block;height:${logo.height}px;width:${logo.width ? `${logo.width}px` : 'auto'};max-width:${LOGO_MAX_WIDTH}px;border:0;outline:none;color:#ffffff;font-size:20px;font-weight:bold"></a>`
+    : `<a href="${home}" style="color:#ffffff;text-decoration:none">${name}</a>`;
+  return `<tr><td style="background:${color};padding:18px 20px;font-size:20px;font-weight:bold;color:#ffffff">${inner}</td></tr>`;
+};
+
 const unsubscribeUrl = (article, token, tenantId) => {
   const base = article.siteOrigin || '';
   return `${base}/newsletter/unsubscribe?token=${encodeURIComponent(token)}${tenantId ? `&site=${encodeURIComponent(tenantId)}` : ''}`;
@@ -146,7 +215,7 @@ const buildEmailHtml = ({ article, intro, unsubscribeLink }) => {
 <body style="margin:0;padding:0;background:#f4f4f4;font-family:Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f4"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:8px;overflow:hidden">
-<tr><td style="background:${color};padding:16px 20px;font-size:18px;font-weight:bold;color:#ffffff">${escapeHtml(article.siteName)}</td></tr>
+${headerRow(article, color)}
 <tr><td style="padding:24px 20px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 ${introBlock}
 ${img}
@@ -190,7 +259,7 @@ const buildWelcomeHtml = ({ site, message, unsubscribeLink }) => {
 <body style="margin:0;padding:0;background:#f4f4f4;font-family:Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f4"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:8px;overflow:hidden">
-<tr><td style="background:${color};padding:16px 20px;font-size:18px;font-weight:bold;color:#ffffff">${escapeHtml(site.siteName)}</td></tr>
+${headerRow(site, color)}
 <tr><td style="padding:28px 20px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 <tr><td style="padding:0 0 14px;font-size:22px;line-height:1.3;font-weight:bold;color:#111">Thanks for subscribing!</td></tr>
 <tr><td style="padding:0 0 22px;font-size:15px;line-height:1.6;color:#444">${escapeHtml(message).replace(/\n/g, '<br>')}</td></tr>
@@ -201,10 +270,11 @@ ${visit}
 };
 
 // Sends the thank-you email to someone who just signed up. Never throws.
-const sendWelcome = async ({ db, tenantId, settings, sub }) => {
+const sendWelcome = async ({ db, tenantId, settings, sub, apiBase }) => {
   try {
     if (!settings.welcomeEnabled || !settings.apiKey || !settings.fromEmail || !sub?.token) return;
     const site = await loadSite(tenantId);
+    site.emailLogo = emailLogo({ settings, site, tenantId, apiBase });
     if (!site.siteOrigin) return; // no working unsubscribe link without the site's address
     const link = unsubscribeUrl(site, sub.token, tenantId);
     const message = settings.welcomeMessage || DEFAULT_WELCOME_MESSAGE;
@@ -280,7 +350,7 @@ router.post('/subscribe', rateLimit({ windowMs: 60 * 1000, max: 8 }), async (req
     const sub = result?.value !== undefined ? result.value : result;
     const settings = await emailSettings(db).catch(() => null);
     if (settings && sub) {
-      sendWelcome({ db, tenantId: req.tenantId, settings, sub });
+      sendWelcome({ db, tenantId: req.tenantId, settings, sub, apiBase: publicApiBase(req) });
       syncInBackground(db, req.tenantId, settings, email);
     }
   } catch (error) {
@@ -436,6 +506,7 @@ const publicSettings = (s) => ({
   welcomeSubject: s.welcomeSubject,
   welcomeMessage: s.welcomeMessage,
   defaultWelcomeMessage: DEFAULT_WELCOME_MESSAGE,
+  emailLogoUrl: s.emailLogoUrl,
   popupEnabled: s.popupEnabled,
   popupTitle: s.popupTitle,
   popupText: s.popupText,
@@ -470,13 +541,45 @@ const syncStatus = async (db, tenantId, s) => {
   };
 };
 
-const settingsResponse = async (db, tenantId, s) => ({ ...publicSettings(s), resendSync: await syncStatus(db, tenantId, s) });
+const settingsResponse = async (db, tenantId, s, req) => {
+  const site = await loadSite(tenantId).catch(() => ({}));
+  const logo = emailLogo({ settings: s, site, tenantId, apiBase: publicApiBase(req) });
+  return {
+    ...publicSettings(s),
+    emailLogoPreview: logo?.url || '',
+    emailLogoFromBranding: Boolean(logo) && !s.emailLogoUrl,
+    siteName: site.siteName || '',
+    primaryColor: site.primaryColor || '',
+    resendSync: await syncStatus(db, tenantId, s),
+  };
+};
+
+// The webhook Resend calls must point at this backend's current address.
+// If it moved (a new Railway domain), quietly point it at the new one.
+const webhookUrlFor = (req) => `${publicApiBase(req)}/api/newsletter/resend-webhook?tenantId=${encodeURIComponent(req.tenantId)}`;
+const repairing = new Set();
+const repairWebhook = (db, req, s) => {
+  const want = webhookUrlFor(req);
+  if (!s.sync || !s.saved?.resendWebhookUrl || s.saved.resendWebhookUrl === want || repairing.has(req.tenantId)) return;
+  if (/localhost|127\.0\.0\.1/.test(want) && !/localhost|127\.0\.0\.1/.test(s.saved.resendWebhookUrl)) return;
+  repairing.add(req.tenantId);
+  (async () => {
+    const site = await loadSite(req.tenantId);
+    const values = await resendSync.connect({ apiKey: s.apiKey, saved: s.saved, siteName: site.siteName, webhookUrl: want });
+    await saveIntegration(db, 'email', values);
+    console.log('[Newsletter] Resend webhook moved to', want);
+  })()
+    .catch((err) => console.warn('[Newsletter] webhook repair:', err.message))
+    .finally(() => repairing.delete(req.tenantId));
+};
 
 router.get('/settings', authMiddleware, canSend, async (req, res) => {
   try {
     const db = dbOf(req, res);
     if (!db) return;
-    res.json(await settingsResponse(db, req.tenantId, await emailSettings(db)));
+    const s = await emailSettings(db);
+    repairWebhook(db, req, s);
+    res.json(await settingsResponse(db, req.tenantId, s, req));
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -490,11 +593,12 @@ router.put('/settings', authMiddleware, adminOnly, async (req, res) => {
     const next = mergeFields(current, req.body || {}, EMAIL_FIELDS, ['apiKey']);
     if (next.fromEmail && !EMAIL_RE.test(next.fromEmail)) return res.status(400).json({ error: '"From" must be an email address' });
     if (next.replyTo && !EMAIL_RE.test(next.replyTo)) return res.status(400).json({ error: '"Reply-to" must be an email address' });
+    if (next.emailLogoUrl && !/^https:\/\/\S+$/i.test(next.emailLogoUrl)) return res.status(400).json({ error: 'The email logo must be an https:// address of a PNG or JPG image.' });
     for (const f of ['welcomeSubject', 'popupTitle']) if (next[f]) next[f] = next[f].slice(0, 150);
     for (const f of ['welcomeMessage', 'popupText']) if (next[f]) next[f] = next[f].slice(0, 1000);
     await saveIntegration(db, 'email', next);
     domainCache.clear();
-    res.json(await settingsResponse(db, req.tenantId, await emailSettings(db)));
+    res.json(await settingsResponse(db, req.tenantId, await emailSettings(db), req));
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -518,15 +622,22 @@ router.get('/config', async (req, res) => {
   }
 });
 
-/* ---------- Resend sync ---------- */
+/* ---------- public: the logo used in emails ---------- */
 
-// The address Resend calls back. Set PUBLIC_API_URL to override.
-const publicApiBase = (req) => {
-  const env = String(process.env.PUBLIC_API_URL || '').trim().replace(/\/+$/, '');
-  if (env) return env;
-  if (process.env.RAILWAY_PUBLIC_DOMAIN) return `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`;
-  return `${req.protocol}://${req.get('host')}`;
-};
+router.get('/email-logo', async (req, res) => {
+  try {
+    const site = await loadSite(req.tenantId);
+    const file = siteLogoFile(req.tenantId, site.logo);
+    if (!file) return res.status(404).end();
+    res.set('Content-Type', file.type);
+    res.set('Cache-Control', 'public, max-age=86400');
+    res.send(file.buffer);
+  } catch {
+    res.status(404).end();
+  }
+});
+
+/* ---------- Resend sync: connect, retry, webhook ---------- */
 
 const explainResendError = (err) => {
   if (/restricted_api_key/i.test(err.name) || err.statusCode === 401 || err.statusCode === 403) {
@@ -544,7 +655,7 @@ router.post('/resend/connect', authMiddleware, adminOnly, async (req, res) => {
     const s = await emailSettings(db);
     if (!s.apiKey) return res.status(400).json({ error: 'Add a Resend API key first.' });
     const site = await loadSite(req.tenantId);
-    const webhookUrl = `${publicApiBase(req)}/api/newsletter/resend-webhook?tenantId=${encodeURIComponent(req.tenantId)}`;
+    const webhookUrl = webhookUrlFor(req);
     const values = await resendSync.connect({ apiKey: s.apiKey, saved: s.saved, siteName: site.siteName, webhookUrl });
     // A new segment knows nobody yet: send everyone who's subscribed.
     if (values.resendSegmentId !== s.saved.resendSegmentId) {
@@ -553,7 +664,7 @@ router.post('/resend/connect', authMiddleware, adminOnly, async (req, res) => {
     await saveIntegration(db, 'email', values);
     const fresh = await emailSettings(db);
     if (fresh.sync) resendSync.pushPending(db, req.tenantId, fresh.sync).catch(() => {});
-    res.json(await settingsResponse(db, req.tenantId, fresh));
+    res.json(await settingsResponse(db, req.tenantId, fresh, req));
   } catch (err) {
     const message = explainResendError(err);
     await saveIntegration(db, 'email', { resendLastError: message }).catch(() => {});
@@ -570,7 +681,7 @@ router.post('/resend/sync', authMiddleware, canSend, async (req, res) => {
     if (!s.sync) return res.status(400).json({ error: 'Connect to Resend first.' });
     await db.collection(SUBSCRIBERS).updateMany({ resendError: { $exists: true } }, { $unset: { resendError: '' } });
     resendSync.pushPending(db, req.tenantId, s.sync).catch(() => {});
-    res.status(202).json(await settingsResponse(db, req.tenantId, s));
+    res.status(202).json(await settingsResponse(db, req.tenantId, s, req));
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -693,6 +804,7 @@ router.post('/send', authMiddleware, canSend, async (req, res) => {
     if (!article) return res.status(404).json({ error: 'Post not found' });
     if (!article.published) return res.status(400).json({ error: 'Only published posts can be sent.' });
     if (!article.siteOrigin) return res.status(400).json({ error: 'Set the site URL in Customization > Branding first, so links in the email work.' });
+    article.emailLogo = emailLogo({ settings, site: await loadSite(req.tenantId), tenantId: req.tenantId, apiBase: publicApiBase(req) });
 
     const subject = String(req.body?.subject || article.title).trim().slice(0, 200) || article.title;
     const intro = String(req.body?.intro || '').trim().slice(0, 2000);
