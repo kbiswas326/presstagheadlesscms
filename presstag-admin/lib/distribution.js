@@ -62,6 +62,8 @@ export const newsletterApi = {
   },
   settings: () => call('GET', '/newsletter/settings'),
   saveSettings: (values) => call('PUT', '/newsletter/settings', values),
+  connectResend: () => call('POST', '/newsletter/resend/connect', {}),
+  syncResend: () => call('POST', '/newsletter/resend/sync', {}),
   send: (body) => call('POST', '/newsletter/send', body),
   campaigns: (postId) => call('GET', `/newsletter/campaigns${qs({ postId })}`),
 };

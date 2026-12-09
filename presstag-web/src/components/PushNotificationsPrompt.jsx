@@ -1,17 +1,20 @@
 'use client';
 // Asks readers whether they want browser notifications for new stories.
 // Shown once the cookie banner is out of the way and the reader has been on
-// the page a few seconds. "Not now" hides it for a week. Readers who said yes
-// are kept in step with the site's current key on later visits.
+// the page a few seconds, and never on top of another prompt. "Not now" hides
+// it for a week; meanwhile a small bell in the corner lets the reader turn
+// alerts on whenever they like. Readers who said yes are kept in step with
+// the site's current key on later visits.
 
 import React, { useEffect, useState } from 'react';
 import { fetchWithTenant } from '@/lib/fetchWithTenant';
+import { claimPrompt, releasePrompt, waitBeforePrompt, promptHolder } from '@/lib/promptGate';
 
 const OPTIN_KEY = 'presstag_push_opt_in_v1';
 const LAST_SHOWN_KEY = 'presstag_push_last_shown_v1';
 const LAST_SYNC_KEY = 'presstag_push_last_sync_v1';
-const COOKIE_OPEN_KEY = 'presstag_cookie_banner_open_v1';
-const COOKIE_LOCAL_KEY = 'presstag_cookie_consent_v1';
+const BELL_HIDDEN_KEY = 'presstag_push_bell_hidden_v1';
+const NAME = 'push';
 const DAY = 24 * 60 * 60 * 1000;
 const SNOOZE = 7 * DAY;
 const SHOW_DELAY_MS = 8000;
@@ -79,6 +82,8 @@ export default function PushNotificationsPrompt() {
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [bell, setBell] = useState(false);
+  const [otherPrompt, setOtherPrompt] = useState(false);
 
   useEffect(() => {
     if (!supported()) return undefined;
@@ -112,13 +117,15 @@ export default function PushNotificationsPrompt() {
       if (Notification.permission === 'denied' || cfg.promptEnabled === false) return;
       if (read(OPTIN_KEY) === 'denied') return;
       const lastShown = Number(read(LAST_SHOWN_KEY) || '0');
+      // Seen the prompt before: the bell stays as a quiet reminder.
+      if (lastShown && read(BELL_HIDDEN_KEY) !== '1') setBell(true);
       if (lastShown && Date.now() - lastShown < SNOOZE) return;
 
-      const cookieBannerOpen = () => read(COOKIE_OPEN_KEY) === '1' && read(COOKIE_LOCAL_KEY) !== 'accepted';
       const show = () => {
         if (cancelled) return;
-        if (cookieBannerOpen()) {
-          window.addEventListener('presstag:cookieBannerClosed', () => { timer = setTimeout(show, 1500); }, { once: true });
+        const wait = waitBeforePrompt();
+        if (wait > 0 || !claimPrompt(NAME)) {
+          timer = setTimeout(show, Math.max(wait, 5000));
           return;
         }
         setVisible(true);
@@ -126,18 +133,43 @@ export default function PushNotificationsPrompt() {
       timer = setTimeout(show, SHOW_DELAY_MS);
     })();
 
-    const hide = () => setVisible(false);
+    const hide = () => {
+      setVisible(false);
+      releasePrompt(NAME);
+    };
+    const onPromptChange = (e) => setOtherPrompt(Boolean(e?.detail?.open) && e.detail.open !== NAME);
     window.addEventListener('presstag:cookieBannerOpen', hide);
+    window.addEventListener('presstag:promptChange', onPromptChange);
+    setOtherPrompt(Boolean(promptHolder()) && promptHolder() !== NAME);
     return () => {
       cancelled = true;
       clearTimeout(timer);
       window.removeEventListener('presstag:cookieBannerOpen', hide);
+      window.removeEventListener('presstag:promptChange', onPromptChange);
     };
   }, []);
 
+  // Other parts of the page (the newsletter pop-up) can ask for alerts.
+  useEffect(() => {
+    const onRequest = () => { enable(); };
+    window.addEventListener('presstag:requestPush', onRequest);
+    return () => window.removeEventListener('presstag:requestPush', onRequest);
+  });
+
+  const closePrompt = () => {
+    setVisible(false);
+    releasePrompt(NAME);
+  };
+
   const notNow = () => {
     write(LAST_SHOWN_KEY, String(Date.now()));
-    setVisible(false);
+    closePrompt();
+    if (read(BELL_HIDDEN_KEY) !== '1') setBell(true);
+  };
+
+  const hideBell = () => {
+    write(BELL_HIDDEN_KEY, '1');
+    setBell(false);
   };
 
   const enable = async () => {
@@ -147,14 +179,17 @@ export default function PushNotificationsPrompt() {
     try {
       const permission = await Notification.requestPermission();
       if (permission !== 'granted') {
-        write(OPTIN_KEY, 'denied');
-        setVisible(false);
+        if (permission === 'denied') write(OPTIN_KEY, 'denied');
+        else write(LAST_SHOWN_KEY, String(Date.now()));
+        closePrompt();
+        setBell(false);
         return;
       }
       await subscribe(config.publicKey);
       write(OPTIN_KEY, 'accepted');
       write(LAST_SYNC_KEY, String(Date.now()));
-      setVisible(false);
+      closePrompt();
+      setBell(false);
     } catch {
       setError('Could not turn on notifications. Please try again later.');
     } finally {
@@ -162,7 +197,35 @@ export default function PushNotificationsPrompt() {
     }
   };
 
-  if (!visible) return null;
+  if (!visible) {
+    if (!bell || otherPrompt || !config?.publicKey) return null;
+    return (
+      <div className="fixed left-3 bottom-3 sm:left-5 sm:bottom-5 z-[9996] group flex items-center gap-1">
+        <button
+          type="button"
+          onClick={enable}
+          disabled={busy}
+          aria-label="Turn on notifications for new stories"
+          title="Turn on notifications for new stories"
+          className="h-11 w-11 rounded-full shadow-lg text-white flex items-center justify-center disabled:opacity-60 hover:scale-105 transition-transform"
+          style={{ backgroundColor: 'var(--primary-color, #111)' }}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          onClick={hideBell}
+          aria-label="Hide the notifications button"
+          className="h-6 w-6 rounded-full bg-white border border-gray-200 text-gray-500 text-xs leading-none shadow opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+        >
+          ×
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-[9998] px-4 pb-4 sm:pb-6 pointer-events-none" role="dialog" aria-live="polite" aria-label="Notifications">

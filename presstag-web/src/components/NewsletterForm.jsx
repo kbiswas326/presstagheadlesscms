@@ -4,6 +4,7 @@
 
 import { useState } from 'react';
 import { fetchWithTenant } from '../lib/fetchWithTenant';
+import { markNewsletterSubscribed } from '../lib/promptGate';
 
 export default function NewsletterForm({
   className = 'mt-3 flex flex-col sm:flex-row gap-2',
@@ -16,6 +17,8 @@ export default function NewsletterForm({
   label = 'Newsletter',
   messageClass = 'text-[13px]',
   source = '',
+  autoFocus = false,
+  onSuccess,
 }) {
   const [email, setEmail] = useState('');
   const [state, setState] = useState('idle'); // idle | busy | done | error
@@ -42,6 +45,8 @@ export default function NewsletterForm({
       setState('done');
       setMessage(data?.already ? 'You are already subscribed. Thank you!' : 'Thanks for subscribing!');
       setEmail('');
+      markNewsletterSubscribed();
+      if (onSuccess) onSuccess(data);
     } catch (err) {
       setState('error');
       setMessage(err?.message || 'Could not subscribe right now. Please try again.');
@@ -63,6 +68,7 @@ export default function NewsletterForm({
           className={inputClass}
           style={inputStyle}
           disabled={state === 'busy'}
+          autoFocus={autoFocus}
         />
         {/* Left empty by people; bots that fill it in are ignored. */}
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" defaultValue="" />

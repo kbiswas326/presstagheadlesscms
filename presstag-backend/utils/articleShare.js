@@ -106,4 +106,15 @@ const loadArticle = async (db, tenantId, postId) => {
   };
 };
 
-module.exports = { loadArticle, clip, stripHtml, siteOrigin };
+// The site's address, name and colour, for emails that aren't about one post.
+const loadSite = async (tenantId) => {
+  const config = (await LayoutConfig.get(tenantId).catch(() => null)) || {};
+  const origin = siteOrigin(config);
+  return {
+    siteOrigin: origin,
+    siteName: String(config?.branding?.siteTitle || '').trim() || (origin ? new URL(origin).hostname : 'our site'),
+    primaryColor: String(config?.branding?.primaryColor || '#111111'),
+  };
+};
+
+module.exports = { loadArticle, loadSite, clip, stripHtml, siteOrigin };

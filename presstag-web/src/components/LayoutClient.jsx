@@ -3,6 +3,7 @@ import Footer from "./FooterServer";
 import AdSpot from "./AdSpot";
 import CookieConsentBanner from "./CookieConsentBanner";
 import PushNotificationsPrompt from "./PushNotificationsPrompt";
+import NewsletterPopup from "./NewsletterPopup";
 import { resolveTemplateId } from "../lib/templates";
 
 export default function LayoutClient({ children, config, templateId: templateIdProp }) {
@@ -49,6 +50,7 @@ export default function LayoutClient({ children, config, templateId: templateIdP
       <Footer config={config} templateId={templateId} />
       <AdSpot position="footer_bottom" />
       <CookieConsentBanner />
+      <NewsletterPopup />
       <PushNotificationsPrompt />
     </>
   );

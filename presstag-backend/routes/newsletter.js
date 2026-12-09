@@ -12,7 +12,8 @@ const authMiddleware = require('../middleware/auth');
 const { requireRole } = require('../middleware/requireRole');
 const { rateLimit } = require('../utils/rateLimit');
 const { getIntegration, saveIntegration, maskSecret, mergeFields } = require('../utils/integrations');
-const { loadArticle } = require('../utils/articleShare');
+const { loadArticle, loadSite } = require('../utils/articleShare');
+const resendSync = require('../utils/resendSync');
 
 const router = express.Router();
 
@@ -51,7 +52,14 @@ const ensureIndexes = async (db, tenantId) => {
 
 /* ---------- email settings ---------- */
 
-const EMAIL_FIELDS = ['apiKey', 'fromEmail', 'fromName', 'replyTo'];
+const EMAIL_FIELDS = [
+  'apiKey', 'fromEmail', 'fromName', 'replyTo',
+  'welcomeEnabled', 'welcomeSubject', 'welcomeMessage',
+  'popupEnabled', 'popupTitle', 'popupText',
+];
+const DEFAULT_WELCOME_MESSAGE = "You're on the list. We'll send our best stories straight to your inbox, so you never miss what matters.";
+const DEFAULT_POPUP_TITLE = 'Get our top stories by email';
+const DEFAULT_POPUP_TEXT = 'Join our free newsletter. No spam, unsubscribe any time.';
 // Each site sends from its own address (fromEmail, e.g. newsletter@sportzpoint.com)
 // once that domain is verified in Resend. Until then, or with no address set,
 // it sends from the platform's verified domain with the site's name as sender.
@@ -102,6 +110,15 @@ const emailSettings = async (db) => {
     fromName: saved.fromName || '',
     replyTo: saved.replyTo || '',
     apiKeySource: saved.apiKey ? 'admin' : apiKey ? 'server' : '',
+    // On unless an admin turned them off.
+    welcomeEnabled: saved.welcomeEnabled !== false,
+    welcomeSubject: saved.welcomeSubject || '',
+    welcomeMessage: saved.welcomeMessage || '',
+    popupEnabled: saved.popupEnabled !== false,
+    popupTitle: saved.popupTitle || '',
+    popupText: saved.popupText || '',
+    sync: resendSync.syncConfig(saved, apiKey),
+    saved,
   };
 };
 
@@ -162,6 +179,72 @@ const messageFor = ({ settings, article, subject, intro, to, token, tenantId }) 
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/* ---------- thank-you email ---------- */
+
+const buildWelcomeHtml = ({ site, message, unsubscribeLink }) => {
+  const color = /^#[0-9a-f]{3,8}$/i.test(site.primaryColor) ? site.primaryColor : '#111111';
+  const visit = site.siteOrigin
+    ? `<tr><td style="padding:0 0 24px"><a href="${escapeHtml(site.siteOrigin)}" style="display:inline-block;background:${color};color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:6px">Read the latest stories</a></td></tr>`
+    : '';
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(site.siteName)}</title></head>
+<body style="margin:0;padding:0;background:#f4f4f4;font-family:Arial,Helvetica,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f4"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:8px;overflow:hidden">
+<tr><td style="background:${color};padding:16px 20px;font-size:18px;font-weight:bold;color:#ffffff">${escapeHtml(site.siteName)}</td></tr>
+<tr><td style="padding:28px 20px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr><td style="padding:0 0 14px;font-size:22px;line-height:1.3;font-weight:bold;color:#111">Thanks for subscribing!</td></tr>
+<tr><td style="padding:0 0 22px;font-size:15px;line-height:1.6;color:#444">${escapeHtml(message).replace(/\n/g, '<br>')}</td></tr>
+${visit}
+</table></td></tr>
+<tr><td style="padding:16px 20px;border-top:1px solid #eee;font-size:12px;line-height:1.5;color:#888">You are receiving this because this address was signed up for the ${escapeHtml(site.siteName)} newsletter. If that wasn't you, <a href="${escapeHtml(unsubscribeLink)}" style="color:#888">unsubscribe here</a>.</td></tr>
+</table></td></tr></table></body></html>`;
+};
+
+// Sends the thank-you email to someone who just signed up. Never throws.
+const sendWelcome = async ({ db, tenantId, settings, sub }) => {
+  try {
+    if (!settings.welcomeEnabled || !settings.apiKey || !settings.fromEmail || !sub?.token) return;
+    const site = await loadSite(tenantId);
+    if (!site.siteOrigin) return; // no working unsubscribe link without the site's address
+    const link = unsubscribeUrl(site, sub.token, tenantId);
+    const message = settings.welcomeMessage || DEFAULT_WELCOME_MESSAGE;
+    const msg = {
+      from: fromHeader(settings, site.siteName),
+      to: [sub.email],
+      subject: settings.welcomeSubject || `Welcome to the ${site.siteName} newsletter`,
+      html: buildWelcomeHtml({ site, message, unsubscribeLink: link }),
+      text: ['Thanks for subscribing!', message, site.siteOrigin, '', `Unsubscribe: ${link}`].join('\n\n'),
+      headers: { 'List-Unsubscribe': `<${link}>` },
+    };
+    if (settings.replyTo) msg.replyTo = settings.replyTo;
+    const { error } = await new Resend(settings.apiKey).emails.send(msg);
+    if (error) throw new Error(error.message || error.name);
+    await db.collection(SUBSCRIBERS).updateOne({ _id: sub._id }, { $set: { welcomeSentAt: new Date() }, $unset: { welcomeError: '' } });
+  } catch (err) {
+    console.warn('[Newsletter] thank-you email:', err.message);
+    await db.collection(SUBSCRIBERS).updateOne({ _id: sub._id }, { $set: { welcomeError: String(err.message).slice(0, 300) } }).catch(() => {});
+  }
+};
+
+/* ---------- Resend sync ---------- */
+
+// Tells Resend about one subscriber (by email) in the background, then picks
+// up anything left over from earlier failures. Never throws.
+const syncInBackground = (db, tenantId, settings, email) => {
+  if (!settings?.sync) return;
+  (async () => {
+    const sub = await db.collection(SUBSCRIBERS).findOne({ email }, { projection: { email: 1, status: 1 } });
+    if (sub) await resendSync.pushOne(db, settings.sync, sub);
+    await resendSync.pushPending(db, tenantId, settings.sync, { limit: 50 });
+  })().catch((err) => console.warn('[Newsletter] Resend sync:', err.message));
+};
+
+// For a subscriber about to be deleted: take them out of the segment first.
+const syncRemoval = async (db, settings, sub) => {
+  if (!settings?.sync || !sub) return;
+  await resendSync.pushOne(db, settings.sync, { email: sub.email, status: 'unsubscribed' });
+};
+
 /* ---------- public ---------- */
 
 router.post('/subscribe', rateLimit({ windowMs: 60 * 1000, max: 8 }), async (req, res) => {
@@ -182,17 +265,26 @@ router.post('/subscribe', rateLimit({ windowMs: 60 * 1000, max: 8 }), async (req
       return res.json({ ok: true, already: true });
     }
     const source = String(req.body?.source || '').slice(0, 120);
-    await db.collection(SUBSCRIBERS).updateOne(
+    const result = await db.collection(SUBSCRIBERS).findOneAndUpdate(
       { email },
       {
         $set: { status: 'subscribed', updatedAt: now, source: source || existing?.source || '' },
         $unset: { unsubscribedAt: '' },
         $setOnInsert: { email, token: crypto.randomBytes(24).toString('hex'), createdAt: now },
       },
-      { upsert: true }
+      { upsert: true, returnDocument: 'after' }
     );
     res.json({ ok: true });
+
+    // After the answer: thank-you email and Resend.
+    const sub = result?.value !== undefined ? result.value : result;
+    const settings = await emailSettings(db).catch(() => null);
+    if (settings && sub) {
+      sendWelcome({ db, tenantId: req.tenantId, settings, sub });
+      syncInBackground(db, req.tenantId, settings, email);
+    }
   } catch (error) {
+    if (res.headersSent) return console.warn('[Newsletter] after subscribe:', error.message);
     if (error?.code === 11000) return res.json({ ok: true });
     console.error('[Newsletter] subscribe:', error.message);
     res.status(500).json({ error: 'Could not subscribe right now. Please try again.' });
@@ -212,6 +304,7 @@ router.post('/unsubscribe', rateLimit({ windowMs: 60 * 1000, max: 20 }), async (
         { _id: sub._id },
         { $set: { status: 'unsubscribed', unsubscribedAt: new Date(), updatedAt: new Date() } }
       );
+      emailSettings(db).then((settings) => syncInBackground(db, req.tenantId, settings, sub.email)).catch(() => {});
     }
     res.json({ ok: true, email: sub.email.replace(/^(.).*(@.*)$/, '$1•••$2') });
   } catch (error) {
@@ -287,6 +380,7 @@ router.post('/subscribers', authMiddleware, canSend, async (req, res) => {
       { upsert: true }
     );
     res.json({ ok: true });
+    emailSettings(db).then((settings) => syncInBackground(db, req.tenantId, settings, email)).catch(() => {});
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -301,8 +395,10 @@ router.patch('/subscribers/:id', authMiddleware, canSend, async (req, res) => {
     if (!db) return;
     const set = { status, updatedAt: new Date() };
     const update = status === 'unsubscribed' ? { $set: { ...set, unsubscribedAt: new Date() } } : { $set: set, $unset: { unsubscribedAt: '' } };
-    await db.collection(SUBSCRIBERS).updateOne({ _id: new ObjectId(req.params.id) }, update);
+    const sub = await db.collection(SUBSCRIBERS).findOneAndUpdate({ _id: new ObjectId(req.params.id) }, update, { returnDocument: 'after' });
     res.json({ ok: true });
+    const email = (sub?.value !== undefined ? sub.value : sub)?.email;
+    if (email) emailSettings(db).then((settings) => syncInBackground(db, req.tenantId, settings, email)).catch(() => {});
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -313,8 +409,11 @@ router.delete('/subscribers/:id', authMiddleware, canSend, async (req, res) => {
     if (!ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Bad id' });
     const db = dbOf(req, res);
     if (!db) return;
-    await db.collection(SUBSCRIBERS).deleteOne({ _id: new ObjectId(req.params.id) });
+    const _id = new ObjectId(req.params.id);
+    const sub = await db.collection(SUBSCRIBERS).findOne({ _id });
+    await db.collection(SUBSCRIBERS).deleteOne({ _id });
     res.json({ ok: true });
+    if (sub) emailSettings(db).then((settings) => syncRemoval(db, settings, sub)).catch(() => {});
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -333,13 +432,51 @@ const publicSettings = (s) => ({
   fromName: s.fromName,
   replyTo: s.replyTo,
   ready: Boolean(s.apiKey && s.fromEmail),
+  welcomeEnabled: s.welcomeEnabled,
+  welcomeSubject: s.welcomeSubject,
+  welcomeMessage: s.welcomeMessage,
+  defaultWelcomeMessage: DEFAULT_WELCOME_MESSAGE,
+  popupEnabled: s.popupEnabled,
+  popupTitle: s.popupTitle,
+  popupText: s.popupText,
+  defaultPopupTitle: DEFAULT_POPUP_TITLE,
+  defaultPopupText: DEFAULT_POPUP_TEXT,
 });
+
+// What the admin sees about the Resend sync.
+const syncStatus = async (db, tenantId, s) => {
+  const saved = s.saved || {};
+  const [pending, failing] = await Promise.all([
+    db.collection(SUBSCRIBERS).countDocuments(resendSync.pendingFilter()),
+    db.collection(SUBSCRIBERS).countDocuments({ ...resendSync.pendingFilter(), resendError: { $exists: true } }),
+  ]);
+  const lastFailure = failing
+    ? await db.collection(SUBSCRIBERS).findOne(
+        { ...resendSync.pendingFilter(), resendError: { $exists: true } },
+        { sort: { resendTriedAt: -1 }, projection: { resendError: 1 } }
+      )
+    : null;
+  return {
+    connected: Boolean(s.sync),
+    segmentId: s.sync?.segmentId || '',
+    segmentName: s.sync ? saved.resendSegmentName || '' : '',
+    webhook: Boolean(s.sync?.webhookSecret),
+    connectedAt: s.sync ? saved.resendConnectedAt || null : null,
+    lastError: saved.resendLastError || '',
+    pending,
+    failing,
+    lastFailure: lastFailure?.resendError || '',
+    running: resendSync.isSyncing(tenantId),
+  };
+};
+
+const settingsResponse = async (db, tenantId, s) => ({ ...publicSettings(s), resendSync: await syncStatus(db, tenantId, s) });
 
 router.get('/settings', authMiddleware, canSend, async (req, res) => {
   try {
     const db = dbOf(req, res);
     if (!db) return;
-    res.json(publicSettings(await emailSettings(db)));
+    res.json(await settingsResponse(db, req.tenantId, await emailSettings(db)));
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -353,11 +490,150 @@ router.put('/settings', authMiddleware, adminOnly, async (req, res) => {
     const next = mergeFields(current, req.body || {}, EMAIL_FIELDS, ['apiKey']);
     if (next.fromEmail && !EMAIL_RE.test(next.fromEmail)) return res.status(400).json({ error: '"From" must be an email address' });
     if (next.replyTo && !EMAIL_RE.test(next.replyTo)) return res.status(400).json({ error: '"Reply-to" must be an email address' });
+    for (const f of ['welcomeSubject', 'popupTitle']) if (next[f]) next[f] = next[f].slice(0, 150);
+    for (const f of ['welcomeMessage', 'popupText']) if (next[f]) next[f] = next[f].slice(0, 1000);
     await saveIntegration(db, 'email', next);
     domainCache.clear();
-    res.json(publicSettings(await emailSettings(db)));
+    res.json(await settingsResponse(db, req.tenantId, await emailSettings(db)));
   } catch (error) {
     res.status(500).json({ error: error.message });
+  }
+});
+
+/* ---------- public: pop-up settings ---------- */
+
+router.get('/config', async (req, res) => {
+  try {
+    const db = dbOf(req, res);
+    if (!db) return;
+    const s = await emailSettings(db);
+    res.set('Cache-Control', 'public, max-age=300');
+    res.json({
+      popupEnabled: s.popupEnabled,
+      popupTitle: s.popupTitle || DEFAULT_POPUP_TITLE,
+      popupText: s.popupText || DEFAULT_POPUP_TEXT,
+    });
+  } catch (error) {
+    res.status(500).json({ error: 'Unavailable' });
+  }
+});
+
+/* ---------- Resend sync ---------- */
+
+// The address Resend calls back. Set PUBLIC_API_URL to override.
+const publicApiBase = (req) => {
+  const env = String(process.env.PUBLIC_API_URL || '').trim().replace(/\/+$/, '');
+  if (env) return env;
+  if (process.env.RAILWAY_PUBLIC_DOMAIN) return `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`;
+  return `${req.protocol}://${req.get('host')}`;
+};
+
+const explainResendError = (err) => {
+  if (/restricted_api_key/i.test(err.name) || err.statusCode === 401 || err.statusCode === 403) {
+    return 'This Resend API key can only send emails. In Resend, create a key with "Full access" and save it here (or in RESEND_API_KEY on the server), then connect again.';
+  }
+  return `Resend said: ${err.message}`;
+};
+
+// Creates the site's segment and webhook in Resend, then copies every
+// subscriber across in the background.
+router.post('/resend/connect', authMiddleware, adminOnly, async (req, res) => {
+  const db = dbOf(req, res);
+  if (!db) return;
+  try {
+    const s = await emailSettings(db);
+    if (!s.apiKey) return res.status(400).json({ error: 'Add a Resend API key first.' });
+    const site = await loadSite(req.tenantId);
+    const webhookUrl = `${publicApiBase(req)}/api/newsletter/resend-webhook?tenantId=${encodeURIComponent(req.tenantId)}`;
+    const values = await resendSync.connect({ apiKey: s.apiKey, saved: s.saved, siteName: site.siteName, webhookUrl });
+    // A new segment knows nobody yet: send everyone who's subscribed.
+    if (values.resendSegmentId !== s.saved.resendSegmentId) {
+      await db.collection(SUBSCRIBERS).updateMany({}, { $unset: { resendState: '', resendError: '' } });
+    }
+    await saveIntegration(db, 'email', values);
+    const fresh = await emailSettings(db);
+    if (fresh.sync) resendSync.pushPending(db, req.tenantId, fresh.sync).catch(() => {});
+    res.json(await settingsResponse(db, req.tenantId, fresh));
+  } catch (err) {
+    const message = explainResendError(err);
+    await saveIntegration(db, 'email', { resendLastError: message }).catch(() => {});
+    res.status(502).json({ error: message });
+  }
+});
+
+// Retries everything Resend hasn't heard yet.
+router.post('/resend/sync', authMiddleware, canSend, async (req, res) => {
+  try {
+    const db = dbOf(req, res);
+    if (!db) return;
+    const s = await emailSettings(db);
+    if (!s.sync) return res.status(400).json({ error: 'Connect to Resend first.' });
+    await db.collection(SUBSCRIBERS).updateMany({ resendError: { $exists: true } }, { $unset: { resendError: '' } });
+    resendSync.pushPending(db, req.tenantId, s.sync).catch(() => {});
+    res.status(202).json(await settingsResponse(db, req.tenantId, s));
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Resend tells us about contacts changed on its side, mostly readers who
+// clicked "unsubscribe" in a Broadcast. Signed by Resend; anything else is
+// refused.
+router.post('/resend-webhook', async (req, res) => {
+  try {
+    const db = dbOf(req, res);
+    if (!db) return;
+    const s = await emailSettings(db);
+    if (!s.sync?.webhookSecret) return res.status(404).json({ error: 'Not connected' });
+    const event = resendSync.verifyWebhook({ apiKey: s.apiKey, secret: s.sync.webhookSecret, rawBody: req.rawBody, headers: req.headers });
+    if (!event) return res.status(401).json({ error: 'Bad signature' });
+
+    const data = event.data || {};
+    const email = normalizeEmail(data.email);
+    const inOurList = Array.isArray(data.segment_ids) && data.segment_ids.includes(s.sync.segmentId);
+    if (!EMAIL_RE.test(email)) return res.json({ ok: true, ignored: 'no email' });
+    const col = db.collection(SUBSCRIBERS);
+    const local = await col.findOne({ email });
+    const now = new Date();
+
+    if (event.type === 'contact.deleted' || (event.type === 'contact.updated' && data.unsubscribed && (inOurList || local))) {
+      // Unsubscribed (or deleted) in Resend: stop emailing them from here too.
+      if (local && local.status === 'subscribed' && (inOurList || event.type === 'contact.deleted' || local.resendState === 'subscribed')) {
+        await col.updateOne(
+          { _id: local._id },
+          { $set: { status: 'unsubscribed', unsubscribedAt: now, updatedAt: now, resendState: 'unsubscribed', unsubscribedVia: 'resend' } }
+        );
+        return res.json({ ok: true, action: 'unsubscribed' });
+      }
+      return res.json({ ok: true, action: 'none' });
+    }
+
+    if ((event.type === 'contact.created' || event.type === 'contact.updated') && inOurList && !data.unsubscribed) {
+      // Added to this site's list in Resend (by hand or by import): add here too.
+      if (!local) {
+        await col.updateOne(
+          { email },
+          {
+            $setOnInsert: { email, token: crypto.randomBytes(24).toString('hex'), createdAt: now, source: 'resend' },
+            $set: { status: 'subscribed', updatedAt: now, resendState: 'subscribed' },
+          },
+          { upsert: true }
+        );
+        return res.json({ ok: true, action: 'added' });
+      }
+      if (local.status !== 'subscribed' && local.resendState !== 'subscribed') {
+        await col.updateOne(
+          { _id: local._id },
+          { $set: { status: 'subscribed', updatedAt: now, resendState: 'subscribed' }, $unset: { unsubscribedAt: '' } }
+        );
+        return res.json({ ok: true, action: 'resubscribed' });
+      }
+    }
+    res.json({ ok: true, action: 'none' });
+  } catch (error) {
+    if (error?.code === 11000) return res.json({ ok: true });
+    console.error('[Newsletter] Resend webhook:', error.message);
+    res.status(500).json({ error: 'Webhook failed' });
   }
 });
 

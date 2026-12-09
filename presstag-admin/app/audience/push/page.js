@@ -59,11 +59,11 @@ export default function PushPage() {
         <form onSubmit={save} className={`${ui.card} mb-8`}>
           <h2 className="text-xl font-bold">Ask readers on the website</h2>
           <p className={`mt-1 mb-5 text-sm ${ui.muted}`}>
-            A small box at the bottom of the page asks first-time readers whether they want notifications, a few seconds after the page loads. &quot;Not now&quot; hides it for a week.
+            A small box at the bottom of the page asks first-time readers whether they want notifications, a few seconds after the page loads. &quot;Not now&quot; hides it for a week; after that a small bell button stays in the bottom corner so readers can turn notifications on whenever they like. It never shows at the same time as the newsletter pop-up. New subscribers to the newsletter are also offered alerts.
           </p>
           <label className="flex items-center gap-2 text-sm mb-4">
             <input type="checkbox" checked={promptEnabled} disabled={!isAdmin} onChange={(e) => setPromptEnabled(e.target.checked)} />
-            Show the box
+            Show the box and the bell
           </label>
           <label className={ui.label} htmlFor="push-text">Text in the box</label>
           <input id="push-text" className={ui.input} maxLength={200} disabled={!isAdmin} value={promptText} onChange={(e) => setPromptText(e.target.value)} placeholder="Get a notification when we publish big stories." />

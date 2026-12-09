@@ -29,7 +29,15 @@ app.use(cors({
   credentials: false,
 }));
 
-app.use(express.json({ limit: '50mb' }));
+app.use(express.json({
+  limit: '50mb',
+  // Resend's webhook is checked against the exact bytes it sent.
+  verify: (req, res, buf) => {
+    if (req.originalUrl && req.originalUrl.startsWith('/api/newsletter/resend-webhook')) {
+      req.rawBody = buf.toString('utf8');
+    }
+  },
+}));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 connectDB();

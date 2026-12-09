@@ -1,9 +1,10 @@
 'use client';
 // Audience > Newsletter: everyone who signed up on the website, CSV export,
-// what was sent, and the email sending settings.
+// what was sent, the Resend sync, the thank-you email and pop-up, and the
+// email sending settings.
 
 import { useCallback, useEffect, useState } from 'react';
-import { Download, Plus, Search, Trash2, Save, Loader } from 'lucide-react';
+import { Download, Plus, Search, Trash2, Save, Loader, RefreshCw, Link2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useUser } from '../../context/UserContext';
 import { normalizeRole } from '../../../utils/permissions';
@@ -11,6 +12,17 @@ import { newsletterApi, formatWhen } from '../../../lib/distribution';
 import { useAudienceStyles, PageHeader, Stat } from '../../../components/AudienceUI';
 
 const LIMIT = 50;
+
+const sourceLabel = (src) => {
+  const v = String(src || '');
+  if (!v) return '—';
+  if (v === 'admin') return 'Added in admin';
+  if (v === 'resend') return 'Added in Resend';
+  const popup = v.startsWith('popup:');
+  const path = popup ? v.slice(6) : v;
+  const where = path === '/' ? 'Home page' : path;
+  return popup ? `Pop-up on ${where}` : where;
+};
 
 export default function NewsletterPage() {
   const ui = useAudienceStyles();
@@ -138,7 +150,7 @@ export default function NewsletterPage() {
                     <td className="py-2 pr-4">
                       <span className={`px-2 py-0.5 rounded text-xs font-semibold ${s.status === 'subscribed' ? 'bg-green-100 text-green-800' : 'bg-gray-200 text-gray-700'}`}>{s.status}</span>
                     </td>
-                    <td className={`py-2 pr-4 ${ui.muted} break-all`}>{s.source === '/' ? 'Home page' : s.source || '—'}</td>
+                    <td className={`py-2 pr-4 ${ui.muted} break-all`}>{sourceLabel(s.source)}</td>
                     <td className={`py-2 pr-4 ${ui.muted} whitespace-nowrap`}>{formatWhen(s.createdAt)}</td>
                     <td className="py-2 text-right whitespace-nowrap">
                       <button type="button" className={`${ui.link} text-xs mr-3`} onClick={() => toggle(s)}>{s.status === 'subscribed' ? 'Unsubscribe' : 'Resubscribe'}</button>
@@ -189,6 +201,17 @@ function EmailSettings({ isAdmin }) {
   }, []);
 
   if (!form) return null;
+  return (
+    <>
+      <ResendSyncCard isAdmin={isAdmin} settings={form} onChange={setForm} />
+      <ReaderMessagesCard isAdmin={isAdmin} settings={form} onChange={setForm} />
+      <SendingCard isAdmin={isAdmin} form={form} setForm={setForm} saving={saving} setSaving={setSaving} />
+    </>
+  );
+}
+
+function SendingCard({ isAdmin, form, setForm, saving, setSaving }) {
+  const ui = useAudienceStyles();
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
   const save = async (e) => {
@@ -241,6 +264,142 @@ function EmailSettings({ isAdmin }) {
       {isAdmin ? (
         <button type="submit" className={`${ui.primary} mt-5`} disabled={saving}>{saving ? <Loader size={16} className="animate-spin" /> : <Save size={16} />} Save</button>
       ) : <p className={`mt-4 text-sm ${ui.muted}`}>Only admins can change these settings.</p>}
+    </form>
+  );
+}
+
+function ResendSyncCard({ isAdmin, settings, onChange }) {
+  const ui = useAudienceStyles();
+  const [busy, setBusy] = useState('');
+  const sync = settings.resendSync || {};
+
+  // While copying runs, refresh now and then so the numbers move.
+  useEffect(() => {
+    if (!sync.running) return undefined;
+    const t = setTimeout(() => { newsletterApi.settings().then(onChange).catch(() => {}); }, 4000);
+    return () => clearTimeout(t);
+  }, [sync.running, sync.pending, onChange]);
+
+  const run = async (kind) => {
+    setBusy(kind);
+    try {
+      const next = kind === 'connect' ? await newsletterApi.connectResend() : await newsletterApi.syncResend();
+      onChange(next);
+      toast.success(kind === 'connect' ? 'Connected to Resend. Copying subscribers now.' : 'Sync started');
+    } catch (err) {
+      toast.error(err.message, { duration: 8000 });
+      newsletterApi.settings().then(onChange).catch(() => {});
+    } finally {
+      setBusy('');
+    }
+  };
+
+  return (
+    <div className={`${ui.card} mb-8`}>
+      <h2 className="text-xl font-bold">Sync with Resend</h2>
+      <p className={`mt-1 mb-4 text-sm ${ui.muted}`}>
+        Every subscriber is copied into a Resend segment for this site the moment they sign up, so you can write your daily emails in Resend &gt; Broadcasts and send them to that segment.
+        Readers who unsubscribe, here or from a Broadcast, are taken off on both sides.
+      </p>
+      {sync.connected ? (
+        <div className="text-sm space-y-1">
+          <p>
+            <span className="text-green-600 font-semibold">Connected.</span>{' '}
+            In Resend, send Broadcasts to the segment <strong>{sync.segmentName || 'this site’s newsletter segment'}</strong>
+            <span className={ui.muted}> (id {sync.segmentId})</span>.
+          </p>
+          <p className={ui.muted}>
+            {sync.webhook ? 'Unsubscribes in Resend come back here automatically.' : 'Unsubscribes in Resend are not coming back yet: connect again to set that up.'}
+            {sync.connectedAt ? ` Connected ${formatWhen(sync.connectedAt)}.` : ''}
+          </p>
+          <p className={sync.failing ? 'text-amber-600' : ui.muted}>
+            {sync.pending
+              ? `${sync.pending} subscriber${sync.pending === 1 ? '' : 's'} waiting to be copied${sync.running ? ' (copying now…)' : ''}.${sync.failing ? ` ${sync.failing} failed last time.` : ''}`
+              : 'Everyone is copied across.'}
+          </p>
+          {sync.failing && sync.lastFailure ? <p className="text-xs text-red-600">{sync.lastFailure}</p> : null}
+        </div>
+      ) : (
+        <p className="text-sm">
+          Not connected yet.
+          {sync.lastError ? <span className="block mt-1 text-red-600">{sync.lastError}</span> : null}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2 mt-4">
+        {isAdmin ? (
+          <button type="button" className={sync.connected ? ui.secondary : ui.primary} disabled={!!busy || !settings.ready} onClick={() => run('connect')}>
+            {busy === 'connect' ? <Loader size={16} className="animate-spin" /> : <Link2 size={16} />} {sync.connected ? 'Connect again' : 'Connect to Resend'}
+          </button>
+        ) : null}
+        {sync.connected && sync.pending ? (
+          <button type="button" className={ui.secondary} disabled={!!busy || sync.running} onClick={() => run('sync')}>
+            {busy === 'sync' ? <Loader size={16} className="animate-spin" /> : <RefreshCw size={16} />} Sync now
+          </button>
+        ) : null}
+      </div>
+      {!settings.ready ? <p className={`mt-2 text-xs ${ui.muted}`}>Add a Resend API key below first.</p> : null}
+    </div>
+  );
+}
+
+function ReaderMessagesCard({ isAdmin, settings, onChange }) {
+  const ui = useAudienceStyles();
+  const [form, setForm] = useState(() => ({
+    welcomeEnabled: settings.welcomeEnabled,
+    welcomeSubject: settings.welcomeSubject || '',
+    welcomeMessage: settings.welcomeMessage || '',
+    popupEnabled: settings.popupEnabled,
+    popupTitle: settings.popupTitle || '',
+    popupText: settings.popupText || '',
+  }));
+  const [saving, setSaving] = useState(false);
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+
+  const save = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      onChange(await newsletterApi.saveSettings(form));
+      toast.success('Saved');
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={save} className={`${ui.card} mb-8`}>
+      <h2 className="text-xl font-bold">Sign-up pop-up and thank-you email</h2>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+        <div>
+          <label className="flex items-center gap-2 font-semibold">
+            <input type="checkbox" checked={!!form.popupEnabled} disabled={!isAdmin} onChange={set('popupEnabled')} />
+            Invite readers with a pop-up
+          </label>
+          <p className={`mt-1 mb-3 text-xs ${ui.muted}`}>
+            A small box in the corner, shown once a reader is halfway down a page or 25 seconds in. Never to subscribers; after &quot;No thanks&quot; it stays away for a week, then a month. Changes reach the site within 5 minutes.
+          </p>
+          <label className={ui.label} htmlFor="pp-title">Heading</label>
+          <input id="pp-title" className={ui.input} disabled={!isAdmin} value={form.popupTitle} onChange={set('popupTitle')} placeholder={settings.defaultPopupTitle} maxLength={150} />
+          <label className={`${ui.label} mt-3`} htmlFor="pp-text">Text</label>
+          <textarea id="pp-text" rows={2} className={ui.input} disabled={!isAdmin} value={form.popupText} onChange={set('popupText')} placeholder={settings.defaultPopupText} maxLength={1000} />
+        </div>
+        <div>
+          <label className="flex items-center gap-2 font-semibold">
+            <input type="checkbox" checked={!!form.welcomeEnabled} disabled={!isAdmin} onChange={set('welcomeEnabled')} />
+            Send a thank-you email to new subscribers
+          </label>
+          <p className={`mt-1 mb-3 text-xs ${ui.muted}`}>Goes out right after someone signs up on the site, from the address below.</p>
+          <label className={ui.label} htmlFor="wl-subject">Subject</label>
+          <input id="wl-subject" className={ui.input} disabled={!isAdmin} value={form.welcomeSubject} onChange={set('welcomeSubject')} placeholder={`Welcome to the ${settings.fromName || 'site'} newsletter`} maxLength={150} />
+          <label className={`${ui.label} mt-3`} htmlFor="wl-msg">Message</label>
+          <textarea id="wl-msg" rows={3} className={ui.input} disabled={!isAdmin} value={form.welcomeMessage} onChange={set('welcomeMessage')} placeholder={settings.defaultWelcomeMessage} maxLength={1000} />
+        </div>
+      </div>
+      {isAdmin ? (
+        <button type="submit" className={`${ui.primary} mt-5`} disabled={saving}>{saving ? <Loader size={16} className="animate-spin" /> : <Save size={16} />} Save</button>
+      ) : null}
     </form>
   );
 }
