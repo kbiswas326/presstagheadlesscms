@@ -17,6 +17,7 @@ import ReadAlsoPicker, { nextParagraphFor } from '../../../../../components/Read
 import LinkSuggestions from '../../../../../components/LinkSuggestions';
 import { toReadAlsoItem } from '../../../../../lib/linkTools';
 import setupCaptionEnter from '../../../../../lib/captionEnter';
+import DistributeModal from '../../../../../components/DistributeModal';
 
 // Load TinyMCE dynamically
 const Editor = dynamic(() => import('@tinymce/tinymce-react').then(mod => mod.Editor), {
@@ -55,6 +56,7 @@ export default function ArticleEditorPage() {
 
   // Post status and Auto-save
   const [postStatus, setPostStatus] = useState('draft');
+  const [showDistribute, setShowDistribute] = useState(false);
   const [lastSaved, setLastSaved] = useState(null);
   const [isAutoSaving, setIsAutoSaving] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -1195,6 +1197,16 @@ export default function ArticleEditorPage() {
 
           {canPublish ? (
             <>
+              {!isImmersiveCanvas && postId && postId !== 'new' && postStatus === 'published' && (
+                <button
+                  type="button"
+                  onClick={() => setShowDistribute(true)}
+                  className={`px-4 py-2 rounded-full border text-sm ${isDark ? 'border-gray-600 text-gray-200 hover:bg-gray-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}
+                  title="Send a push notification, email the newsletter or share on social media"
+                >
+                  Push, email &amp; social
+                </button>
+              )}
               {!isImmersiveCanvas && postId && postId !== 'new' && (
                 <button
                   onClick={handleUpdate}
@@ -1782,9 +1794,7 @@ export default function ArticleEditorPage() {
           onClose={() => { setShowMediaSelector(false); editorCallbackRef.current = null; }}
         />
       )}
+      {showDistribute ? <DistributeModal post={{ _id: postId, title }} onClose={() => setShowDistribute(false)} /> : null}
     </div>
   );
 }
-
-
-

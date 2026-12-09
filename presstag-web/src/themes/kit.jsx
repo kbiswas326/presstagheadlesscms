@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from '../components/ArticleLink';
 import { buildPostUrl } from '../lib/urlBuilder';
 import { getImageUrl, resolvePostImage } from '../lib/imageHelper';
+import NewsletterForm from '../components/NewsletterForm';
 
 export const postKey = (post, i) => `${String(post?.slug || post?._id || 'post')}-${i}`;
 
@@ -159,16 +160,14 @@ export const Newsletter = ({ dark = false, className = '', title = true, buttonC
   <div className={className}>
     {title ? <h2 className={`text-[15px] font-bold ${dark ? 'text-white' : 'text-[#111]'}`}>{LABELS.newsletter}</h2> : null}
     <p className={`mt-1.5 text-[13px] leading-[1.5] ${dark ? 'text-white/75' : 'text-[#555]'}`}>{LABELS.newsletterText}</p>
-    <form className="mt-3 flex flex-col sm:flex-row gap-2" action="#" aria-label={LABELS.newsletter}>
-      <input
-        type="email"
-        required
-        placeholder={LABELS.emailPlaceholder}
-        aria-label={LABELS.emailPlaceholder}
-        className={`min-w-0 flex-1 rounded px-3 py-2.5 text-[14px] focus:outline-none ${dark ? 'bg-white/10 border border-white/25 text-white placeholder-white/60 focus:border-white' : 'bg-white border border-[#d4d4d4] text-[#111] placeholder-[#888] focus:border-[#555]'}`}
-      />
-      <button type="button" className={`rounded px-4 py-2.5 text-[14px] font-bold whitespace-nowrap ${buttonClass || (dark ? 'bg-white text-[var(--primary-color)] hover:bg-white/90' : 'bg-[var(--primary-color)] text-white hover:opacity-90')}`}>{LABELS.subscribe}</button>
-    </form>
+    <NewsletterForm
+      label={LABELS.newsletter}
+      placeholder={LABELS.emailPlaceholder}
+      buttonLabel={LABELS.subscribe}
+      messageClass={`text-[13px] ${dark ? 'text-white/85' : 'text-[#333]'}`}
+      inputClass={`min-w-0 flex-1 rounded px-3 py-2.5 text-[14px] focus:outline-none ${dark ? 'bg-white/10 border border-white/25 text-white placeholder-white/60 focus:border-white' : 'bg-white border border-[#d4d4d4] text-[#111] placeholder-[#888] focus:border-[#555]'}`}
+      buttonClass={`rounded px-4 py-2.5 text-[14px] font-bold whitespace-nowrap disabled:opacity-70 ${buttonClass || (dark ? 'bg-white text-[var(--primary-color)] hover:bg-white/90' : 'bg-[var(--primary-color)] text-white hover:opacity-90')}`}
+    />
   </div>
 );
 

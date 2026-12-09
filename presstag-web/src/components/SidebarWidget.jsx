@@ -2,6 +2,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import Link from './ArticleLink';
+import NewsletterForm from './NewsletterForm';
 import Image from 'next/image';
 import { FaFacebook, FaTwitter, FaInstagram, FaYoutube, FaLinkedin, FaTiktok, FaGlobe, FaPinterest, FaReddit, FaWhatsapp, FaTelegram } from 'react-icons/fa';
 import usePostStore from '../store/postStore';
@@ -415,20 +416,14 @@ const NewsletterWidget = ({ widget }) => (
   <div className="bg-gray-50 p-6 rounded-lg text-center border border-gray-100">
     <h3 className="font-bold text-lg mb-2">{widget.title || "Subscribe"}</h3>
     <p className="text-gray-600 text-sm mb-4">Get the latest news directly to your inbox</p>
-    <div className="flex flex-col gap-2">
-      <input
-        type="email"
-        placeholder="Your email address"
-        className="px-4 py-2 border rounded-md focus:outline-none focus:ring-1"
-        style={{ '--tw-ring-color': 'var(--primary-color)', borderColor: 'var(--primary-color)' }}
-      />
-      <button
-        className="text-white px-4 py-2 rounded-md transition-colors font-medium"
-        style={{ backgroundColor: 'var(--primary-color)' }}
-      >
-        Subscribe
-      </button>
-    </div>
+    <NewsletterForm
+      className="flex flex-col gap-2"
+      inputClass="px-4 py-2 border rounded-md focus:outline-none focus:ring-1"
+      inputStyle={{ '--tw-ring-color': 'var(--primary-color)', borderColor: 'var(--primary-color)' }}
+      buttonClass="text-white px-4 py-2 rounded-md transition-colors font-medium disabled:opacity-70"
+      buttonStyle={{ backgroundColor: 'var(--primary-color)' }}
+      messageClass="text-sm text-gray-700"
+    />
   </div>
 );
 

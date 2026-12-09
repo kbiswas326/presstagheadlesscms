@@ -9,7 +9,8 @@ import { buildPostUrl } from '@/utils/buildPostUrl';
 import { useTheme } from "../../context/ThemeContext";
 import { useUser } from "../../context/UserContext";
 import { getCategories, getLayoutConfig, getTenantId, getUsers, posts as postsAPI } from "../../../lib/api";
-import { canDeletePost, canEditPost, normalizeRole } from "../../../utils/permissions";
+import { canDeletePost, canEditPost, canPublishPost, normalizeRole } from "../../../utils/permissions";
+import DistributeModal from "../../../components/DistributeModal";
 
 const LIMIT = 20;
 
@@ -57,6 +58,7 @@ export default function PublishedPosts() {
   const [openMenuIndex, setOpenMenuIndex] = useState(null);
   const [confirmDeleteIndex, setConfirmDeleteIndex] = useState(null);
   const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
+  const [distributePost, setDistributePost] = useState(null);
 
   const [publicOrigin, setPublicOrigin] = useState('');
   const [urlStructure, setUrlStructure] = useState('/{category}/{slug}');
@@ -256,7 +258,7 @@ export default function PublishedPosts() {
 
   const handleMenuClick = (e, key) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const menuHeight = 200;
+    const menuHeight = 260;
     const spaceBelow = window.innerHeight - rect.bottom;
     const topPosition = spaceBelow < menuHeight ? rect.top - menuHeight - 8 : rect.bottom + 8;
     setMenuPosition({ top: Math.max(8, topPosition), left: rect.left - 200 });
@@ -494,6 +496,9 @@ export default function PublishedPosts() {
                               <li><button onClick={() => handleEdit(post)} className="px-4 py-3 w-full hover:bg-blue-50 dark:hover:bg-blue-900/30 text-left text-slate-700 dark:text-gray-300 font-medium text-sm">Edit</button></li>
                             ) : null}
                             <li><button onClick={() => handleView(post)} className="px-4 py-3 w-full hover:bg-slate-50 dark:hover:bg-gray-700/50 text-left text-slate-700 dark:text-gray-300 text-sm flex items-center gap-2"><Eye size={16} /> View</button></li>
+                            {canPublishPost(role) ? (
+                              <li><button onClick={() => { setDistributePost(post); setOpenMenuIndex(null); }} className="px-4 py-3 w-full hover:bg-blue-50 dark:hover:bg-blue-900/30 text-left text-slate-700 dark:text-gray-300 text-sm">Push, email &amp; social…</button></li>
+                            ) : null}
                             <li><button onClick={() => handleCopyLink(post)} className="px-4 py-3 w-full hover:bg-slate-50 dark:hover:bg-gray-700/50 text-left text-slate-700 dark:text-gray-300 text-sm">Copy Link</button></li>
                             {canDeletePost(role) ? (
                               <>
@@ -563,6 +568,7 @@ export default function PublishedPosts() {
         )}
 
       </div>
+      {distributePost ? <DistributeModal post={distributePost} onClose={() => setDistributePost(null)} /> : null}
     </div>
   );
 }

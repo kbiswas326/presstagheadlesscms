@@ -31,6 +31,10 @@ const {
   Sun,
   Moon,
   LogOut,
+  Mail,
+  Bell,
+  Share2,
+  Send,
 } = LucideIcons;
 
 export default function Sidebar() {
@@ -76,6 +80,15 @@ export default function Sidebar() {
         { label: "Tags", href: "/tags", icon: Tag },
       ],
     },
+    role !== 'writer' ? {
+      label: "Audience",
+      icon: Send,
+      submenu: [
+        { label: "Newsletter", href: "/audience/newsletter", icon: Mail },
+        { label: "Push Notifications", href: "/audience/push", icon: Bell },
+        { label: "Social Sharing", href: "/audience/social", icon: Share2 },
+      ],
+    } : null,
     canAccessSettings(role) ? {
       label: "Settings",
       icon: Settings,

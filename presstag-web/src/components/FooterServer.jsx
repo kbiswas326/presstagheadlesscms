@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from './ArticleLink';
+import NewsletterForm from './NewsletterForm';
 import { fetchWithTenant } from '@/lib/fetchWithTenant';
 import { buildPostUrl } from '@/lib/urlBuilder';
 import { resolveTemplateId } from '@/lib/templates';
@@ -157,18 +158,13 @@ export default async function FooterServer({ config, templateId: templateIdProp 
         {isBold ? (
           <div className="mb-10 border-b border-white/10 pb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <span className="text-white font-bold text-3xl tracking-tighter">{siteTitle}</span>
-            <div className="flex flex-col sm:flex-row gap-3 sm:items-center w-full md:max-w-md">
-              <input
-                type="email"
-                placeholder="Your email address"
-                className="flex-1 px-4 py-3 rounded bg-white/10 border border-white/20 text-white placeholder-white/60 focus:outline-none focus:border-white text-sm"
+            <div className="w-full md:max-w-md">
+              <NewsletterForm
+                className="flex flex-col sm:flex-row gap-3 sm:items-center"
+                inputClass="flex-1 px-4 py-3 rounded bg-white/10 border border-white/20 text-white placeholder-white/60 focus:outline-none focus:border-white text-sm"
+                buttonClass="px-5 py-3 rounded font-bold text-sm bg-orange-500 hover:bg-orange-600 transition-colors text-white whitespace-nowrap disabled:opacity-70"
+                messageClass="text-sm text-white"
               />
-              <button
-                type="button"
-                className="px-5 py-3 rounded font-bold text-sm bg-orange-500 hover:bg-orange-600 transition-colors text-white whitespace-nowrap"
-              >
-                Subscribe
-              </button>
             </div>
           </div>
         ) : (
@@ -232,20 +228,13 @@ export default async function FooterServer({ config, templateId: templateIdProp 
                 <div className="mb-8">
                   <h3 className="text-lg font-bold uppercase mb-4 border-l-4 border-white pl-3">Newsletter</h3>
                   <p className="text-zinc-200 text-sm mb-4">Subscribe to our newsletter for the latest updates.</p>
-                  <form className="flex flex-col gap-2">
-                    <input
-                      type="email"
-                      placeholder="Your email address"
-                      className="px-4 py-2 rounded bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:border-white text-sm"
-                    />
-                    <button
-                      type="button"
-                      className={isBold ? "px-4 py-2 rounded bg-orange-500 font-bold text-sm hover:bg-orange-600 transition-colors text-white" : "px-4 py-2 rounded bg-white font-bold text-sm hover:bg-zinc-100 transition-colors"}
-                      style={isBold ? undefined : { color: primaryColor }}
-                    >
-                      Subscribe
-                    </button>
-                  </form>
+                  <NewsletterForm
+                    className="flex flex-col gap-2"
+                    inputClass="px-4 py-2 rounded bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:border-white text-sm"
+                    buttonClass={isBold ? "px-4 py-2 rounded bg-orange-500 font-bold text-sm hover:bg-orange-600 transition-colors text-white disabled:opacity-70" : "px-4 py-2 rounded bg-white font-bold text-sm hover:bg-zinc-100 transition-colors disabled:opacity-70"}
+                    buttonStyle={isBold ? undefined : { color: primaryColor }}
+                    messageClass="text-sm text-white"
+                  />
                 </div>
               )}
 

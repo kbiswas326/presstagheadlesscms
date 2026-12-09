@@ -17,6 +17,9 @@ const adBlockRoutes = require('./routes/adBlocks');
 const adsTxtRoutes = require('./routes/adsTxt');
 const htmlInjectionsRoutes = require('./routes/htmlInjections');
 const analyticsRoutes = require('./routes/analytics');
+const newsletterRoutes = require('./routes/newsletter');
+const pushRoutes = require('./routes/push');
+const socialRoutes = require('./routes/social');
 
 const app = express();
 
@@ -54,6 +57,9 @@ app.use('/api/ad-blocks', adBlockRoutes);
 app.use('/api/ads-txt', adsTxtRoutes);
 app.use('/api/html-injections', htmlInjectionsRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/newsletter', newsletterRoutes);
+app.use('/api/push', pushRoutes);
+app.use('/api/social', socialRoutes);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {

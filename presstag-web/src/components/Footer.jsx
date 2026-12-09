@@ -3,6 +3,7 @@
 import React, { useEffect, useCallback } from 'react';
 import Link from './ArticleLink';
 import usePostStore from '../store/postStore';
+import NewsletterForm from './NewsletterForm';
 import { buildPostUrl } from '@/lib/urlBuilder';
 import { 
   FaFacebookF, FaTwitter, FaInstagram, FaYoutube, FaLinkedinIn, 
@@ -152,20 +153,13 @@ const Footer = ({ config }) => {
                  <div className="mb-8">
                     <h3 className="text-lg font-bold uppercase mb-4 border-l-4 border-white pl-3">Newsletter</h3>
                     <p className="text-zinc-200 text-sm mb-4">Subscribe to our newsletter for the latest updates.</p>
-                    <form className="flex flex-col gap-2">
-                       <input 
-                          type="email" 
-                          placeholder="Your email address" 
-                          className="px-4 py-2 rounded bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:border-white text-sm"
-                       />
-                       <button 
-                          type="button" 
-                          className="px-4 py-2 rounded bg-white text-emerald-900 font-bold text-sm hover:bg-zinc-100 transition-colors"
-                          style={{ color: primaryColor }}
-                       >
-                          Subscribe
-                       </button>
-                    </form>
+                    <NewsletterForm
+                       className="flex flex-col gap-2"
+                       inputClass="px-4 py-2 rounded bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:border-white text-sm"
+                       buttonClass="px-4 py-2 rounded bg-white text-emerald-900 font-bold text-sm hover:bg-zinc-100 transition-colors disabled:opacity-70"
+                       buttonStyle={{ color: primaryColor }}
+                       messageClass="text-sm text-white"
+                    />
                  </div>
                )}
                

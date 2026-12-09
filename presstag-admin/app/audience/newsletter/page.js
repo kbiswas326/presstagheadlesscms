@@ -1,0 +1,246 @@
+'use client';
+// Audience > Newsletter: everyone who signed up on the website, CSV export,
+// what was sent, and the email sending settings.
+
+import { useCallback, useEffect, useState } from 'react';
+import { Download, Plus, Search, Trash2, Save, Loader } from 'lucide-react';
+import { toast } from 'react-hot-toast';
+import { useUser } from '../../context/UserContext';
+import { normalizeRole } from '../../../utils/permissions';
+import { newsletterApi, formatWhen } from '../../../lib/distribution';
+import { useAudienceStyles, PageHeader, Stat } from '../../../components/AudienceUI';
+
+const LIMIT = 50;
+
+export default function NewsletterPage() {
+  const ui = useAudienceStyles();
+  const { user } = useUser();
+  const isAdmin = normalizeRole(user?.role) === 'admin';
+
+  const [data, setData] = useState({ items: [], total: 0, counts: {} });
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [status, setStatus] = useState('');
+  const [search, setSearch] = useState('');
+  const [query, setQuery] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [campaigns, setCampaigns] = useState([]);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [subs, c] = await Promise.all([
+        newsletterApi.subscribers({ page, limit: LIMIT, status, search: query }),
+        newsletterApi.campaigns(),
+      ]);
+      setData(subs);
+      setCampaigns(c.items || []);
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [page, status, query]);
+
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    const t = setTimeout(() => { setPage(1); setQuery(search.trim()); }, 400);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  const add = async (e) => {
+    e.preventDefault();
+    try {
+      await newsletterApi.addSubscriber(newEmail);
+      toast.success('Subscriber added');
+      setNewEmail('');
+      load();
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  const toggle = async (s) => {
+    try {
+      await newsletterApi.setStatus(s._id, s.status === 'subscribed' ? 'unsubscribed' : 'subscribed');
+      load();
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  const remove = async (s) => {
+    if (!window.confirm(`Delete ${s.email} from the list? This can't be undone.`)) return;
+    try {
+      await newsletterApi.remove(s._id);
+      load();
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  const pages = Math.max(1, Math.ceil((data.total || 0) / LIMIT));
+
+  return (
+    <div className={ui.page}>
+      <div className="max-w-6xl mx-auto">
+        <PageHeader title="Newsletter">
+          People who signed up with the newsletter box on the website. To email a story to them, open Posts &gt; Published, click the ⋮ menu of a post and choose &quot;Push, email &amp; social&quot;.
+        </PageHeader>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+          <Stat label="Subscribed" value={data.counts?.subscribed} />
+          <Stat label="Unsubscribed" value={data.counts?.unsubscribed} />
+          <Stat label="Emails sent" value={campaigns.length} />
+        </div>
+
+        <div className={`${ui.card} mb-8`}>
+          <div className="flex flex-wrap items-center gap-3 mb-4">
+            <div className="relative flex-1 min-w-[200px]">
+              <Search size={16} className={`absolute left-3 top-1/2 -translate-y-1/2 ${ui.muted}`} />
+              <input className={`${ui.input} pl-9`} placeholder="Search email" value={search} onChange={(e) => setSearch(e.target.value)} />
+            </div>
+            <select className={ui.input.replace('w-full ', 'w-auto ')} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+              <option value="">Everyone</option>
+              <option value="subscribed">Subscribed</option>
+              <option value="unsubscribed">Unsubscribed</option>
+            </select>
+            <button type="button" className={ui.secondary} onClick={() => newsletterApi.exportCsv({ status, search: query }).catch((err) => toast.error(err.message))}>
+              <Download size={16} /> Export CSV
+            </button>
+          </div>
+          <form onSubmit={add} className="flex flex-wrap gap-2 mb-4">
+            <input type="email" required className={`${ui.input} flex-1 min-w-[200px]`} placeholder="Add an email by hand" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} />
+            <button type="submit" className={ui.secondary}><Plus size={16} /> Add</button>
+          </form>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className={`text-left border-b ${ui.border} ${ui.muted}`}>
+                  <th className="py-2 pr-4 font-medium">Email</th>
+                  <th className="py-2 pr-4 font-medium">Status</th>
+                  <th className="py-2 pr-4 font-medium">Signed up on</th>
+                  <th className="py-2 pr-4 font-medium">Date</th>
+                  <th className="py-2 font-medium text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {loading && !data.items.length ? (
+                  <tr><td colSpan={5} className="py-8 text-center"><Loader className="inline animate-spin" size={18} /></td></tr>
+                ) : null}
+                {!loading && !data.items.length ? (
+                  <tr><td colSpan={5} className={`py-8 text-center ${ui.muted}`}>No subscribers yet.</td></tr>
+                ) : null}
+                {data.items.map((s) => (
+                  <tr key={s._id} className={`border-b ${ui.border} ${ui.row}`}>
+                    <td className="py-2 pr-4 break-all">{s.email}</td>
+                    <td className="py-2 pr-4">
+                      <span className={`px-2 py-0.5 rounded text-xs font-semibold ${s.status === 'subscribed' ? 'bg-green-100 text-green-800' : 'bg-gray-200 text-gray-700'}`}>{s.status}</span>
+                    </td>
+                    <td className={`py-2 pr-4 ${ui.muted} break-all`}>{s.source === '/' ? 'Home page' : s.source || '—'}</td>
+                    <td className={`py-2 pr-4 ${ui.muted} whitespace-nowrap`}>{formatWhen(s.createdAt)}</td>
+                    <td className="py-2 text-right whitespace-nowrap">
+                      <button type="button" className={`${ui.link} text-xs mr-3`} onClick={() => toggle(s)}>{s.status === 'subscribed' ? 'Unsubscribe' : 'Resubscribe'}</button>
+                      <button type="button" className="text-red-600 hover:text-red-700 align-middle" onClick={() => remove(s)} aria-label={`Delete ${s.email}`}><Trash2 size={15} /></button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {pages > 1 ? (
+            <div className="flex items-center gap-2 mt-4 text-sm">
+              <button type="button" className={ui.secondary} disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
+              <span className={ui.muted}>Page {page} of {pages}</span>
+              <button type="button" className={ui.secondary} disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button>
+            </div>
+          ) : null}
+        </div>
+
+        {campaigns.length ? (
+          <div className={`${ui.card} mb-8`}>
+            <h2 className="text-xl font-bold mb-4">Sent emails</h2>
+            <ul className="space-y-2 text-sm">
+              {campaigns.map((c) => (
+                <li key={c._id} className={`border-b pb-2 ${ui.border}`}>
+                  <a href={c.url} target="_blank" rel="noreferrer" className={ui.link}>{c.subject || c.postTitle}</a>
+                  <span className={ui.muted}> · {formatWhen(c.createdAt)} · {c.status} · {c.sent} of {c.recipients}{c.failed ? ` · ${c.failed} failed` : ''}{c.sentBy ? ` · by ${c.sentBy}` : ''}</span>
+                  {c.lastError ? <p className="text-red-600 text-xs mt-1">{c.lastError}</p> : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        <EmailSettings isAdmin={isAdmin} />
+      </div>
+    </div>
+  );
+}
+
+function EmailSettings({ isAdmin }) {
+  const ui = useAudienceStyles();
+  const [form, setForm] = useState(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    newsletterApi.settings().then(setForm).catch((err) => toast.error(err.message));
+  }, []);
+
+  if (!form) return null;
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+
+  const save = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const next = await newsletterApi.saveSettings({ apiKey: form.apiKey, fromEmail: form.fromEmail, fromName: form.fromName, replyTo: form.replyTo });
+      setForm(next);
+      toast.success('Email settings saved');
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={save} className={ui.card}>
+      <h2 className="text-xl font-bold">Email sending</h2>
+      <p className={`mt-1 mb-5 text-sm ${ui.muted}`}>
+        Newsletters go out through Resend from your site&apos;s own address, for example newsletter@sportzpoint.com. Its domain must be verified in Resend (Resend &gt; Domains); until it is, emails go out from {form.platformFromEmail} with your site&apos;s name as the sender.
+        {' '}Right now emails are sent from <strong>{form.sendingFrom}</strong>.
+        {form.ready ? '' : ' Sending is not ready yet: a Resend API key is missing.'}
+      </p>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label className={ui.label} htmlFor="em-key">Resend API key</label>
+          <input id="em-key" className={ui.input} disabled={!isAdmin} value={form.apiKey || ''} onChange={set('apiKey')} placeholder={form.apiKeySource === 'server' ? 'Using the key set on the server' : 're_…'} autoComplete="off" />
+          <p className={`mt-1 text-xs ${ui.muted}`}>{form.apiKeySource === 'server' ? 'The server already has a key (RESEND_API_KEY). Leave this empty to use it.' : form.apiKeySource === 'admin' ? 'Saved. Type a new key to replace it.' : 'No key yet.'}</p>
+        </div>
+        <div>
+          <label className={ui.label} htmlFor="em-from">From address</label>
+          <input id="em-from" type="email" className={ui.input} disabled={!isAdmin} value={form.fromEmail || ''} onChange={set('fromEmail')} placeholder="newsletter@yourdomain.com" />
+          <p className={`mt-1 text-xs ${form.fromEmailStatus === 'not_verified' ? 'text-amber-600' : ui.muted}`}>
+            {!form.fromEmail ? `Not set: using ${form.platformFromEmail}.`
+              : form.fromEmailStatus === 'verified' ? 'Domain verified in Resend.'
+              : form.fromEmailStatus === 'not_verified' ? `This domain is not verified in Resend yet, so ${form.platformFromEmail} is used until it is.`
+              : 'Could not check this domain with Resend.'}
+          </p>
+        </div>
+        <div>
+          <label className={ui.label} htmlFor="em-name">From name</label>
+          <input id="em-name" className={ui.input} disabled={!isAdmin} value={form.fromName || ''} onChange={set('fromName')} placeholder="Sportz Point" />
+        </div>
+        <div>
+          <label className={ui.label} htmlFor="em-reply">Reply-to address <span className={ui.muted}>(optional)</span></label>
+          <input id="em-reply" type="email" className={ui.input} disabled={!isAdmin} value={form.replyTo || ''} onChange={set('replyTo')} />
+        </div>
+      </div>
+      {isAdmin ? (
+        <button type="submit" className={`${ui.primary} mt-5`} disabled={saving}>{saving ? <Loader size={16} className="animate-spin" /> : <Save size={16} />} Save</button>
+      ) : <p className={`mt-4 text-sm ${ui.muted}`}>Only admins can change these settings.</p>}
+    </form>
+  );
+}
