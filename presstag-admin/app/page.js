@@ -156,20 +156,20 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50/50 via-white to-purple-50/50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 pb-8">
+    <div className="max-w-7xl mx-auto pb-8">
 
       {/* Header */}
-      <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700 shadow-sm">
-        <div className="px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div className="px-0 pt-2 pb-2 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">
               {getGreeting()}, {user?.name?.split(' ')[0] || "Editor"} 👋
             </h1>
             <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">
               Overview of your content performance and recent activity.
             </p>
           </div>
-          <span className="px-4 py-1.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-full text-xs font-medium">
+          <span className="px-3 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-white/10 text-gray-600 dark:text-gray-300 rounded-lg text-xs font-medium shadow-sm">
             {new Date().toLocaleDateString('en-US', {
               weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
             })}
@@ -177,39 +177,39 @@ export default function HomePage() {
         </div>
       </div>
 
-      <div className="px-6 py-6 space-y-8">
+      <div className="px-0 py-6 space-y-8">
 
         {/* Stats Cards — numbers come from /api/posts/stats, never from post array length */}
         <section>
           <div className="flex items-center justify-between gap-4 mb-4">
             <div className="flex items-center gap-2">
-              <BarChart2 className="w-5 h-5 text-blue-600" />
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white">Content Analytics</h2>
+              <BarChart2 className="w-4 h-4 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900 dark:text-white">Content Analytics</h2>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-gray-100 dark:bg-white/[0.06]">
               <button
                 onClick={() => setRangeDays(7)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+                className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${
                   rangeDays === 7
-                    ? 'bg-blue-600 text-white border-blue-600'
-                    : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
+                    ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
+                    : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
                 7 Days
               </button>
               <button
                 onClick={() => setRangeDays(30)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+                className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${
                   rangeDays === 30
-                    ? 'bg-blue-600 text-white border-blue-600'
-                    : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
+                    ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
+                    : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
                 30 Days
               </button>
             </div>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <StatCard
               label="Total Articles"
               value={stats.total.toLocaleString()}
@@ -240,7 +240,7 @@ export default function HomePage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
             <InsightCard
               label={`Published (last ${rangeDays} days)`}
               value={insights?.published?.current ?? '—'}
@@ -269,11 +269,11 @@ export default function HomePage() {
 
         <section>
           <div className="flex items-center gap-2 mb-4">
-            <TrendingUp className="w-5 h-5 text-emerald-600" />
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white">Traffic (Google Analytics)</h2>
+            <TrendingUp className="w-4 h-4 text-emerald-600" />
+            <h2 className="text-base font-semibold text-gray-900 dark:text-white">Traffic (Google Analytics)</h2>
           </div>
           {gaSummary?.configured ? (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               <StatCard
                 label={`Active Users (${rangeDays}d)`}
                 value={Number(gaSummary?.totals?.activeUsers || 0).toLocaleString()}
@@ -296,12 +296,12 @@ export default function HomePage() {
                 dot="bg-purple-500"
               />
 
-              <div className="lg:col-span-3 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden">
-                <div className="p-5 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
-                  <h3 className="font-bold text-gray-900 dark:text-white">Top Pages</h3>
+              <div className="lg:col-span-3 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm overflow-hidden">
+                <div className="px-5 py-4 border-b border-gray-100 dark:border-white/[0.06] flex items-center justify-between">
+                  <h3 className="font-semibold text-gray-900 dark:text-white">Top Pages</h3>
                   <span className="text-xs text-gray-400">Last {rangeDays} days</span>
                 </div>
-                <div className="divide-y divide-gray-100 dark:divide-gray-700">
+                <div className="divide-y divide-gray-100 dark:divide-white/[0.06]">
                   {(gaSummary.topPages || []).slice(0, 8).map((p) => (
                     <div key={p.path} className="p-4 flex items-center justify-between">
                       <div className="min-w-0 pr-4">
@@ -319,7 +319,7 @@ export default function HomePage() {
               </div>
             </div>
           ) : (
-            <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-6 text-sm text-gray-600 dark:text-gray-300">
+            <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm p-6 text-sm text-gray-600 dark:text-gray-300">
               Connect GA4 in Settings → Website Customization → Integrations to show traffic snippets on this dashboard.
             </div>
           )}
@@ -328,10 +328,10 @@ export default function HomePage() {
         {/* Quick Actions */}
         <section>
           <div className="flex items-center gap-2 mb-4">
-            <Plus className="w-5 h-5 text-gray-600 dark:text-gray-300" />
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white">Create New</h2>
+            <Plus className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+            <h2 className="text-base font-semibold text-gray-900 dark:text-white">Create New</h2>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
             <QuickAction href="/posts/article" icon={<FileText size={22} />} label="Article" description="Standard post" gradient="from-blue-500 to-blue-600" />
             <QuickAction href="/posts/video" icon={<Video size={22} />} label="Video" description="Upload or embed" gradient="from-purple-500 to-purple-600" />
             <QuickAction href="/posts/photo-gallery" icon={<ImageIcon size={22} />} label="Gallery" description="Image collection" gradient="from-pink-500 to-pink-600" />
@@ -341,11 +341,11 @@ export default function HomePage() {
         </section>
 
         {/* Pending + Drafts */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
-          <section className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden">
-            <div className="p-5 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center">
-              <h3 className="font-bold text-gray-900 dark:text-white flex items-center gap-2">
+          <section className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm overflow-hidden">
+            <div className="px-5 py-4 border-b border-gray-100 dark:border-white/[0.06] flex justify-between items-center">
+              <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
                 <Clock className="w-5 h-5 text-amber-500" /> Pending Approval
               </h3>
               {pendingPosts.length > 0 && (
@@ -354,7 +354,7 @@ export default function HomePage() {
                 </Link>
               )}
             </div>
-            <div className="divide-y divide-gray-100 dark:divide-gray-700">
+            <div className="divide-y divide-gray-100 dark:divide-white/[0.06]">
               {pendingPosts.length > 0 ? pendingPosts.map(post => (
                 <div key={post._id} className="p-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700/40 group">
                   <div className="flex-1 min-w-0 pr-4">
@@ -377,9 +377,9 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden">
-            <div className="p-5 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center">
-              <h3 className="font-bold text-gray-900 dark:text-white flex items-center gap-2">
+          <section className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm overflow-hidden">
+            <div className="px-5 py-4 border-b border-gray-100 dark:border-white/[0.06] flex justify-between items-center">
+              <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
                 <FileEdit className="w-5 h-5 text-blue-500" /> Recent Drafts
               </h3>
               {recentDrafts.length > 0 && (
@@ -388,7 +388,7 @@ export default function HomePage() {
                 </Link>
               )}
             </div>
-            <div className="divide-y divide-gray-100 dark:divide-gray-700">
+            <div className="divide-y divide-gray-100 dark:divide-white/[0.06]">
               {recentDrafts.length > 0 ? recentDrafts.map(post => (
                 <div key={post._id} className="p-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700/40 group">
                   <div className="flex-1 min-w-0 pr-4">
@@ -431,7 +431,7 @@ function InsightCard({ label, value, icon, delta, deltaPct, compareLabel, loadin
   const trendBg = isUp === null ? 'bg-gray-50 dark:bg-gray-700/40' : (isUp ? 'bg-emerald-50 dark:bg-emerald-900/20' : 'bg-red-50 dark:bg-red-900/20');
 
   return (
-    <div className={`${trendBg} rounded-2xl p-6 border border-black/5 dark:border-white/10 shadow-sm`}>
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-white/10 shadow-sm">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
@@ -439,10 +439,10 @@ function InsightCard({ label, value, icon, delta, deltaPct, compareLabel, loadin
         </div>
         {icon}
       </div>
-      <div className="text-4xl font-bold text-gray-900 dark:text-white">
+      <div className="text-3xl font-semibold tracking-tight text-gray-900 dark:text-white tabular-nums">
         {loading ? '—' : displayValue}
       </div>
-      <div className={`mt-2 text-xs font-semibold flex items-center gap-2 ${trendColor}`}>
+      <div className={`mt-2 inline-flex px-2 py-0.5 rounded-md ${trendBg} text-xs font-semibold items-center gap-1.5 ${trendColor}`}>
         {typeof d === 'number' ? (isUp ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />) : null}
         {typeof d === 'number'
           ? `${d >= 0 ? '+' : ''}${d.toLocaleString()}${pct !== null ? ` (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)` : ''} ${compareLabel || ''}`
@@ -454,12 +454,12 @@ function InsightCard({ label, value, icon, delta, deltaPct, compareLabel, loadin
 
 function KeyValueCard({ label, value, subValue, icon, loading }) {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-200 dark:border-gray-700 shadow-sm">
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-white/10 shadow-sm">
       <div className="flex items-center justify-between mb-3">
-        <p className="text-sm font-medium text-gray-600 dark:text-gray-400">{label}</p>
+        <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{label}</p>
         {icon}
       </div>
-      <div className="text-2xl font-bold text-gray-900 dark:text-white truncate">
+      <div className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white truncate">
         {loading ? '—' : (value || '—')}
       </div>
       <div className="text-xs text-gray-500 dark:text-gray-400 mt-2">
@@ -471,23 +471,23 @@ function KeyValueCard({ label, value, subValue, icon, loading }) {
 
 function StatCard({ label, value, color, textColor, dot }) {
   return (
-    <div className={`${color} rounded-2xl p-6 border border-black/5 dark:border-white/10 shadow-sm`}>
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-white/10 shadow-sm">
       <div className="flex items-center gap-2 mb-3">
-        <span className={`w-2.5 h-2.5 rounded-full ${dot}`}></span>
-        <p className="text-sm font-medium text-gray-600 dark:text-gray-400">{label}</p>
+        <span className={`w-2 h-2 rounded-full ${dot}`}></span>
+        <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{label}</p>
       </div>
-      <span className={`text-4xl font-bold ${textColor}`}>{value}</span>
+      <span className="text-3xl font-semibold tracking-tight text-gray-900 dark:text-white tabular-nums">{value}</span>
     </div>
   );
 }
 
 function QuickAction({ href, icon, label, description, gradient }) {
   return (
-    <Link href={href} className="group flex flex-col items-start p-5 rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-200 hover:scale-[1.02]">
-      <div className={`p-3 rounded-xl bg-gradient-to-br ${gradient} text-white mb-3 shadow-sm group-hover:scale-110 transition-transform`}>
+    <Link href={href} className="group flex flex-col items-start p-4 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-white/10 shadow-sm hover:border-gray-300 dark:hover:border-white/20 hover:shadow-md transition-all duration-200">
+      <div className={`p-2.5 rounded-lg bg-gradient-to-br ${gradient} text-white mb-3 shadow-sm`}>
         {icon}
       </div>
-      <span className="text-sm font-bold text-gray-900 dark:text-white">{label}</span>
+      <span className="text-sm font-semibold text-gray-900 dark:text-white">{label}</span>
       <span className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{description}</span>
     </Link>
   );

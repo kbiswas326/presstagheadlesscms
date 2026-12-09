@@ -129,7 +129,7 @@ export default function NewsletterPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className={`text-left border-b ${ui.border} ${ui.muted}`}>
+                <tr className={`text-left border-b text-xs uppercase tracking-wide [&_th]:font-semibold ${ui.border} ${ui.muted}`}>
                   <th className="py-2 pr-4 font-medium">Email</th>
                   <th className="py-2 pr-4 font-medium">Status</th>
                   <th className="py-2 pr-4 font-medium">Signed up on</th>

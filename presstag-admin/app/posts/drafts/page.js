@@ -326,28 +326,28 @@ export default function DraftPosts() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 transition-colors">
-      <div className="p-8">
+    <div className="max-w-7xl mx-auto">
+      <div className="pt-2 pb-8">
         {/* Breadcrumb */}
-        <nav className="text-sm text-slate-600 dark:text-gray-400 mb-8" aria-label="Breadcrumb">
+        <nav className="text-sm text-gray-600 dark:text-gray-400 mb-8" aria-label="Breadcrumb">
           <ol className="flex items-center space-x-2">
             <li><a href="/" className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium transition">Home</a></li>
-            <li className="text-slate-400 dark:text-gray-600">/</li>
+            <li className="text-gray-400 dark:text-gray-600">/</li>
             <li><a href="/posts" className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium transition">Posts</a></li>
-            <li className="text-slate-400 dark:text-gray-600">/</li>
-            <li className="text-slate-900 dark:text-white font-semibold">Drafts</li>
+            <li className="text-gray-400 dark:text-gray-600">/</li>
+            <li className="text-gray-900 dark:text-white font-semibold">Drafts</li>
           </ol>
         </nav>
 
         {/* Header with Icon */}
-        <div className="mb-10">
+        <div className="mb-6">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-xl">
+            <div className="p-2 bg-blue-50 dark:bg-blue-500/10 rounded-lg ring-1 ring-inset ring-blue-600/10">
               <FileText className="text-blue-600 dark:text-blue-400" size={24} />
             </div>
-            <h1 className="text-4xl font-bold text-slate-900 dark:text-white">Draft Posts</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">Draft Posts</h1>
           </div>
-          <p className="text-slate-600 dark:text-gray-400 ml-14 text-lg">Manage and edit your draft content</p>
+          <p className="text-gray-500 dark:text-gray-400 ml-12 text-sm">Manage and edit your draft content</p>
         </div>
 
         {/* Error Message */}
@@ -358,21 +358,21 @@ export default function DraftPosts() {
         )}
 
         {/* Stats Section */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 mb-10">
-          <StatCard label="Total Drafts" value={totalDrafts.toLocaleString()} icon={<BarChart3 size={20} />} bgColor="bg-slate-100 dark:bg-gray-800" textColor="text-slate-700 dark:text-gray-300" iconClass="p-3 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-md ring-1 ring-white/40" />
-          <StatCard label="Articles" value={countByType("article")} icon={<FileText size={20} />} bgColor="bg-green-50 dark:bg-green-900/20" textColor="text-green-700 dark:text-green-400" iconClass="p-3 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-md ring-1 ring-white/40" />
-          <StatCard label="Videos" value={countByType("video")} icon={<Film size={20} />} bgColor="bg-purple-50 dark:bg-purple-900/20" textColor="text-purple-700 dark:text-purple-400" iconClass="p-3 rounded-2xl bg-gradient-to-br from-purple-500 to-violet-600 text-white shadow-md ring-1 ring-white/40" />
-          <StatCard label="Galleries" value={countByType("photo-gallery")} icon={<ImageIcon size={20} />} bgColor="bg-blue-50 dark:bg-blue-900/20" textColor="text-blue-700 dark:text-blue-400" iconClass="p-3 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-600 text-white shadow-md ring-1 ring-white/40" />
-          <StatCard label="Web Stories" value={countByType("web-story")} icon={<Smartphone size={20} />} bgColor="bg-amber-50 dark:bg-amber-900/20" textColor="text-amber-700 dark:text-amber-400" iconClass="p-3 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 text-white shadow-md ring-1 ring-white/40" />
-          <StatCard label="Live Blogs" value={countByType("live-blog")} icon={<CircleDot size={20} />} bgColor="bg-red-50 dark:bg-red-900/20" textColor="text-red-700 dark:text-red-400" iconClass="p-3 rounded-2xl bg-gradient-to-br from-red-500 to-red-600 text-white shadow-md ring-1 ring-white/40" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 mb-6">
+          <StatCard label="Total Drafts" value={totalDrafts.toLocaleString()} icon={<BarChart3 size={16} />} bgColor="bg-gray-100 dark:bg-gray-800" textColor="text-gray-700 dark:text-gray-300" iconClass="p-2 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-sm" />
+          <StatCard label="Articles" value={countByType("article")} icon={<FileText size={16} />} bgColor="bg-green-50 dark:bg-green-900/20" textColor="text-green-700 dark:text-green-400" iconClass="p-2 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-sm" />
+          <StatCard label="Videos" value={countByType("video")} icon={<Film size={16} />} bgColor="bg-purple-50 dark:bg-purple-900/20" textColor="text-purple-700 dark:text-purple-400" iconClass="p-2 rounded-lg bg-gradient-to-br from-purple-500 to-violet-600 text-white shadow-sm" />
+          <StatCard label="Galleries" value={countByType("photo-gallery")} icon={<ImageIcon size={16} />} bgColor="bg-blue-50 dark:bg-blue-900/20" textColor="text-blue-700 dark:text-blue-400" iconClass="p-2 rounded-lg bg-gradient-to-br from-pink-500 to-rose-600 text-white shadow-sm" />
+          <StatCard label="Web Stories" value={countByType("web-story")} icon={<Smartphone size={16} />} bgColor="bg-amber-50 dark:bg-amber-900/20" textColor="text-amber-700 dark:text-amber-400" iconClass="p-2 rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 text-white shadow-sm" />
+          <StatCard label="Live Blogs" value={countByType("live-blog")} icon={<CircleDot size={16} />} bgColor="bg-red-50 dark:bg-red-900/20" textColor="text-red-700 dark:text-red-400" iconClass="p-2 rounded-lg bg-gradient-to-br from-red-500 to-red-600 text-white shadow-sm" />
         </div>
 
         {/* Filters */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-700 p-6 mb-8 transition-colors">
+        <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-white/10 p-4 mb-4 transition-colors">
           <div className="flex flex-wrap gap-4">
             <div className="flex-1 min-w-64">
               <input
-                className="w-full px-4 py-3 bg-slate-50 dark:bg-gray-700 border border-slate-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white dark:focus:bg-gray-700 transition text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-gray-400"
+                className="w-full px-3 py-2 text-sm bg-white dark:bg-white/[0.04] border border-gray-300 dark:border-white/10 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white dark:focus:bg-gray-700 transition text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
                 placeholder="Search draft posts..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -382,7 +382,7 @@ export default function DraftPosts() {
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
-              className="px-4 py-3 bg-slate-50 dark:bg-gray-700 border border-slate-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-white font-medium transition cursor-pointer"
+              className="px-3 py-2 text-sm bg-white dark:bg-white/[0.04] border border-gray-300 dark:border-white/10 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 dark:text-white font-medium transition cursor-pointer"
             >
               <option value="All">All Types</option>
               <option value="article">Article</option>
@@ -395,7 +395,7 @@ export default function DraftPosts() {
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
-              className="px-4 py-3 bg-slate-50 dark:bg-gray-700 border border-slate-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-white font-medium transition cursor-pointer"
+              className="px-3 py-2 text-sm bg-white dark:bg-white/[0.04] border border-gray-300 dark:border-white/10 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 dark:text-white font-medium transition cursor-pointer"
             >
               <option value="All">All Categories</option>
               {categoryOptions.map((cat) => (
@@ -406,7 +406,7 @@ export default function DraftPosts() {
             <select
               value={filterAuthor}
               onChange={(e) => setFilterAuthor(e.target.value)}
-              className="px-4 py-3 bg-slate-50 dark:bg-gray-700 border border-slate-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-white font-medium transition cursor-pointer"
+              className="px-3 py-2 text-sm bg-white dark:bg-white/[0.04] border border-gray-300 dark:border-white/10 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 dark:text-white font-medium transition cursor-pointer"
             >
               <option value="All">All Authors</option>
               {availableAuthors.map((a) => (
@@ -417,35 +417,35 @@ export default function DraftPosts() {
         </div>
 
         {/* Table */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-slate-200 dark:border-gray-700 overflow-hidden transition-colors">
+        <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-white/10 overflow-hidden transition-colors">
           <table className="w-full">
             <thead>
-              <tr className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-gray-700 dark:to-gray-800 border-b border-slate-200 dark:border-gray-700">
-                <th className="px-6 py-4 text-left text-sm font-semibold text-slate-700 dark:text-gray-300">Title</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-slate-700 dark:text-gray-300">Type</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-slate-700 dark:text-gray-300">Category</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-slate-700 dark:text-gray-300">Author</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-slate-700 dark:text-gray-300">Last Saved</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-slate-700 dark:text-gray-300">SEO Score</th>
-                <th className="px-6 py-4 text-right text-sm font-semibold text-slate-700 dark:text-gray-300">Actions</th>
+              <tr className="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 border-b border-gray-200 dark:border-gray-700">
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Title</th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Type</th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Category</th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Author</th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Last Saved</th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">SEO Score</th>
+                <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Actions</th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-200 dark:divide-gray-700">
+            <tbody className="divide-y divide-gray-200 dark:divide-white/[0.06]">
               {paginated.map((post) => (
-                <tr key={post._id} className="hover:bg-slate-50 dark:hover:bg-gray-700/50 transition-colors">
-                  <td className="px-6 py-4 font-semibold text-slate-900 dark:text-white">{post.title || "Untitled Draft"}</td>
+                <tr key={post._id} className="hover:bg-gray-50 dark:hover:bg-white/[0.03] transition-colors">
+                  <td className="px-6 py-3.5 font-semibold text-gray-900 dark:text-white">{post.title || "Untitled Draft"}</td>
 
-                  <td className="px-6 py-4">
-                    <span className={`px-3 py-1.5 rounded-full text-xs font-semibold inline-block ${tagClass(post.type)}`}>
+                  <td className="px-6 py-3.5">
+                    <span className={`px-2 py-0.5 rounded-md text-xs font-medium inline-block ${tagClass(post.type)}`}>
                       {post.type || 'Article'}
                     </span>
                   </td>
 
-                  <td className="px-6 py-4 text-slate-700 dark:text-gray-300">{getCategoryLabel(post)}</td>
-                  <td className="px-6 py-4 text-slate-700 dark:text-gray-300">{(post.author && typeof post.author === 'object' ? post.author.name : post.authorName) || 'Unknown'}</td>
+                  <td className="px-6 py-3.5 text-gray-700 dark:text-gray-300">{getCategoryLabel(post)}</td>
+                  <td className="px-6 py-3.5 text-gray-700 dark:text-gray-300">{(post.author && typeof post.author === 'object' ? post.author.name : post.authorName) || 'Unknown'}</td>
                   
-                  <td className="px-6 py-4 text-slate-600 dark:text-gray-400 text-sm">
+                  <td className="px-6 py-3.5 text-gray-600 dark:text-gray-400 text-sm">
                     {(() => {
                       const date = post.updatedAt || post.createdAt;
                       return date ? (
@@ -457,7 +457,7 @@ export default function DraftPosts() {
                               day: '2-digit',
                             })}
                           </span>
-                          <span className="text-xs text-slate-500 dark:text-gray-500">
+                          <span className="text-xs text-gray-500 dark:text-gray-500">
                             {new Date(date).toLocaleTimeString('en-GB', {
                               hour: '2-digit',
                               minute: '2-digit',
@@ -470,17 +470,17 @@ export default function DraftPosts() {
                     })()}
                   </td>
 
-                  <td className="px-6 py-4">
-                    <span className={`px-3 py-1.5 rounded-lg text-xs font-semibold inline-block ${seoClass(post.seoScore || 0)}`}>
+                  <td className="px-6 py-3.5">
+                    <span className={`px-2 py-0.5 rounded-md text-xs font-medium inline-block tabular-nums ${seoClass(post.seoScore || 0)}`}>
                       {post.seoScore || 0}
                     </span>
                   </td>
 
-                  <td className="px-6 py-4 text-right">
+                  <td className="px-6 py-3.5 text-right">
                     <button
                       data-menu-button
                       onClick={(e) => handleMenuClick(e, `post-${post._id}`)}
-                      className="p-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-700 transition text-slate-600 dark:text-gray-400 hover:text-slate-900 dark:hover:text-white"
+                      className="p-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
                       aria-haspopup="true"
                       aria-expanded={openMenuIndex === `post-${post._id}`}
                       aria-label="Actions"
@@ -490,7 +490,7 @@ export default function DraftPosts() {
 
                     {openMenuIndex === `post-${post._id}` && (
                       <div 
-                        className="fixed bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-xl shadow-lg z-50 w-48 overflow-hidden menu-dropdown"
+                        className="fixed bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg z-50 w-48 overflow-hidden menu-dropdown"
                         style={{
                           top: `${menuPosition.top}px`,
                           left: `${menuPosition.left}px`
@@ -501,7 +501,7 @@ export default function DraftPosts() {
                             <li>
                               <button
                                 onClick={() => handleEdit(post)}
-                                className="px-4 py-3 w-full hover:bg-blue-50 dark:hover:bg-blue-900/20 text-left text-slate-700 dark:text-gray-300 font-medium text-sm flex items-center gap-2 transition"
+                                className="px-4 py-3 w-full hover:bg-blue-50 dark:hover:bg-blue-900/20 text-left text-gray-700 dark:text-gray-300 font-medium text-sm flex items-center gap-2 transition"
                               >
                                 <Edit3 size={16} className="text-blue-600 dark:text-blue-400" /> Edit
                               </button>
@@ -522,7 +522,7 @@ export default function DraftPosts() {
                                     </button>
                                     <button
                                       onClick={() => setConfirmDeleteIndex(null)}
-                                      className="flex-1 bg-slate-100 dark:bg-gray-700 text-slate-700 dark:text-gray-300 px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-slate-200 dark:hover:bg-gray-600 transition"
+                                      className="flex-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-gray-200 dark:hover:bg-gray-600 transition"
                                     >
                                       Cancel
                                     </button>
@@ -540,7 +540,7 @@ export default function DraftPosts() {
                           ) : null}
 
                           <li>
-                            <button onClick={() => handleView(post)} className="px-4 py-3 w-full hover:bg-slate-50 dark:hover:bg-gray-700 text-left text-slate-700 dark:text-gray-300 font-medium text-sm flex items-center gap-2 transition"><Eye size={16} /> View</button>
+                            <button onClick={() => handleView(post)} className="px-4 py-3 w-full hover:bg-gray-50 dark:hover:bg-gray-700 text-left text-gray-700 dark:text-gray-300 font-medium text-sm flex items-center gap-2 transition"><Eye size={16} /> View</button>
                           </li>
                         </ul>
                       </div>
@@ -551,7 +551,7 @@ export default function DraftPosts() {
 
               {paginated.length === 0 && (
                 <tr>
-                  <td colSpan="7" className="text-center py-12 text-slate-500 dark:text-gray-400">
+                  <td colSpan="7" className="text-center py-12 text-gray-500 dark:text-gray-400">
                     {posts.length === 0 ? 'No draft posts' : 'No posts match your filters'}
                   </td>
                 </tr>
@@ -566,7 +566,7 @@ export default function DraftPosts() {
             <button
               disabled={currentPage === 1}
               onClick={() => setCurrentPage((p) => p - 1)}
-              className="px-4 py-2.5 bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50 dark:hover:bg-gray-700 text-slate-700 dark:text-gray-300 font-medium transition"
+              className="px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium transition"
             >
               Previous
             </button>
@@ -579,7 +579,7 @@ export default function DraftPosts() {
                   className={`px-4 py-2.5 rounded-lg font-medium transition ${
                     currentPage === i + 1 
                       ? "bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md" 
-                      : "bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 text-slate-700 dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-gray-700"
+                      : "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
                   }`}
                 >
                   {i + 1}
@@ -590,7 +590,7 @@ export default function DraftPosts() {
             <button
               disabled={currentPage === totalPages}
               onClick={() => setCurrentPage((p) => p + 1)}
-              className="px-4 py-2.5 bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50 dark:hover:bg-gray-700 text-slate-700 dark:text-gray-300 font-medium transition"
+              className="px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium transition"
             >
               Next
             </button>
@@ -603,12 +603,12 @@ export default function DraftPosts() {
 
 function StatCard({ label, value, icon, bgColor, textColor, iconClass }) {
   return (
-    <div className={`${bgColor} rounded-2xl p-6 border border-opacity-50 dark:border-opacity-10 shadow-sm hover:shadow-md transition`}>
-      <div className="flex items-center justify-between mb-4">
-        <span className="text-sm font-medium text-slate-600 dark:text-gray-400">{label}</span>
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 border border-gray-200 dark:border-white/10 shadow-sm">
+      <div className="flex items-center justify-between mb-3">
+        <span className="text-sm font-medium text-gray-500 dark:text-gray-400">{label}</span>
         <div className={`${iconClass}`}>{icon}</div>
       </div>
-      <span className={`text-3xl font-bold ${textColor}`}>{value}</span>
+      <span className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white tabular-nums">{value}</span>
     </div>
   );
 }

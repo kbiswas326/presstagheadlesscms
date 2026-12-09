@@ -236,7 +236,7 @@ export default function TeamPage() {
           </div>
         ) : (
           <table className="w-full text-left">
-            <thead className={`${isDark ? "bg-gray-900 text-gray-300" : "bg-gray-100"}`}>
+            <thead className={`text-xs uppercase tracking-wide [&_th]:font-semibold ${isDark ? "bg-white/[0.03] text-gray-400" : "bg-gray-50 text-gray-500"}`}>
               <tr>
                 <th className="px-4 py-3">Image</th>
                 <th className="px-4 py-3">Name</th>

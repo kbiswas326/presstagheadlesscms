@@ -135,32 +135,34 @@ export default function Sidebar() {
 
   const theme = isDark
     ? {
-        bg: "bg-blue-950",
-        border: "border-blue-900/50",
-        text: "text-blue-300/70",
-        textHover: "hover:text-blue-100",
+        bg: "bg-gray-900",
+        border: "border-white/[0.06]",
+        text: "text-gray-400",
+        textHover: "hover:text-white hover:bg-white/[0.04]",
         activeText: "text-white",
-        activeBg: "bg-blue-900/50",
-        hoverBg: "hover:bg-blue-900/30",
-        subBorder: "border-blue-800/50",
+        activeBg: "bg-white/[0.08]",
+        hoverBg: "hover:bg-white/[0.04] hover:text-gray-200",
+        subBorder: "border-white/[0.08]",
         headerText: "text-white",
-        gradientFrom: "from-blue-400",
-        gradientTo: "to-cyan-400",
-        userBg: "from-cyan-500 to-blue-500",
+        gradientFrom: "from-blue-500",
+        gradientTo: "to-blue-600",
+        userBg: "from-blue-500 to-blue-600",
         userText: "text-white",
-        userSubtext: "text-blue-300/70",
-        toggleBg: "bg-blue-900/50",
-        toggleHover: "hover:bg-blue-800/50",
-        toggleIcon: "text-blue-300",
+        userSubtext: "text-gray-400",
+        toggleBg: "",
+        toggleHover: "hover:bg-white/[0.06]",
+        toggleIcon: "text-gray-400",
+        parentActive: "text-white",
+        activeIcon: "text-blue-400",
       }
     : {
         bg: "bg-white",
-        border: "border-gray-200",
+        border: "border-gray-200/80",
         text: "text-gray-600",
-        textHover: "hover:text-gray-900",
-        activeText: "text-blue-600",
+        textHover: "hover:text-gray-900 hover:bg-gray-100/70",
+        activeText: "text-blue-700",
         activeBg: "bg-blue-50",
-        hoverBg: "hover:bg-gray-50",
+        hoverBg: "hover:bg-gray-100/70 hover:text-gray-900",
         subBorder: "border-gray-200",
         headerText: "text-gray-900",
         gradientFrom: "from-blue-500",
@@ -168,9 +170,11 @@ export default function Sidebar() {
         userBg: "from-blue-500 to-blue-600",
         userText: "text-gray-900",
         userSubtext: "text-gray-500",
-        toggleBg: "bg-gray-100",
-        toggleHover: "hover:bg-gray-200",
-        toggleIcon: "text-gray-600",
+        toggleBg: "",
+        toggleHover: "hover:bg-gray-100/70",
+        toggleIcon: "text-gray-500",
+        parentActive: "text-gray-900",
+        activeIcon: "text-blue-600",
       };
 
   useEffect(() => {
@@ -216,16 +220,16 @@ export default function Sidebar() {
 
   return (
     <aside
-      className={`${theme.bg} ${theme.text} h-full flex flex-col transition-all duration-300 ease-in-out border-r ${theme.border} ${
+      className={`${theme.bg} ${theme.text} h-full flex flex-col flex-shrink-0 transition-all duration-300 ease-in-out border-r ${theme.border} ${
         collapsed ? "w-16" : "w-64"
       }`}
     >
       {/* Header */}
       <div className={`h-16 flex items-center justify-between px-4 border-b ${theme.border}`}>
         {!collapsed && (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
             <div
-              className={`w-8 h-8 rounded-lg flex items-center justify-center overflow-hidden ${
+              className={`w-8 h-8 rounded-lg flex-shrink-0 flex items-center justify-center overflow-hidden ring-1 ring-black/5 ${
                 logoSrc && !logoError
                   ? (isDark ? "bg-white/10" : "bg-white")
                   : `bg-gradient-to-br ${theme.gradientFrom} ${theme.gradientTo}`
@@ -242,21 +246,21 @@ export default function Sidebar() {
                 <span className="text-white text-sm font-bold">{String(displaySiteTitle).slice(0, 1).toUpperCase()}</span>
               )}
             </div>
-            <span className={`text-sm font-semibold ${theme.headerText}`}>{displaySiteTitle}</span>
+            <span className={`text-[15px] font-semibold tracking-tight truncate ${theme.headerText}`}>{displaySiteTitle}</span>
           </div>
         )}
 
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className={`p-1.5 rounded-lg ${theme.toggleHover}`}
+          className={`p-1.5 rounded-md ${theme.toggleIcon} ${theme.toggleHover} transition-colors`}
           aria-label="Toggle sidebar"
         >
-          {collapsed ? <Menu size={18} /> : <X size={18} />}
+          {collapsed ? <Menu size={18} /> : <X size={16} />}
         </button>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+      <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-0.5">
         {menuItems.map((item) => {
           const hasSub = Boolean(item.submenu);
           const activeChild = item.submenu?.some((s) => isActive(s.href));
@@ -272,46 +276,42 @@ export default function Sidebar() {
                     toggleSubmenu(item.label);
                   }
                 }}
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-all ${
-                  isItemActive ? theme.activeText : theme.textHover
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
+                  isItemActive
+                    ? hasSub
+                      ? `${theme.parentActive} font-semibold`
+                      : `${theme.activeBg} ${theme.activeText} font-semibold`
+                    : theme.textHover
                 } ${collapsed ? "justify-center" : "justify-between"}`}
               >
                 <div className="flex items-center gap-3">
-                  <item.icon size={18} />
-                  {!collapsed && <span className="text-sm font-medium">{item.label}</span>}
+                  <item.icon size={18} strokeWidth={1.75} className={isItemActive ? theme.activeIcon : ""} />
+                  {!collapsed && <span className="text-sm">{item.label}</span>}
                 </div>
 
                 {!collapsed && hasSub && (
                   <ChevronRight
                     size={14}
-                    className={`transition-transform ${openMenus[item.label] ? "rotate-90" : ""}`}
+                    className={`opacity-60 transition-transform ${openMenus[item.label] ? "rotate-90" : ""}`}
                   />
                 )}
               </Link>
 
               {/* Submenu */}
               {hasSub && openMenus[item.label] && !collapsed && (
-                <div className={`mt-1 ml-3 pl-3 border-l ${theme.subBorder} space-y-0.5`}>
+                <div className={`mt-0.5 mb-1 ml-[21px] pl-3 border-l ${theme.subBorder} space-y-0.5`}>
                   {item.submenu.map((sub) => (
                     <Link
                       key={sub.href}
                       href={sub.href}
-                      className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg transition-all ${
+                      className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-md transition-colors ${
                         isActive(sub.href)
-                          ? `${theme.activeBg} ${theme.activeText}`
+                          ? `${theme.activeBg} ${theme.activeText} font-medium`
                           : theme.hoverBg
                       }`}
                     >
-                      <sub.icon size={16} />
-                      <span className="text-sm">{sub.label}</span>
-
-                      {isActive(sub.href) && (
-                        <div
-                          className={`w-1 h-1 ${
-                            isDark ? "bg-white" : "bg-blue-600"
-                          } rounded-full ml-auto`}
-                        />
-                      )}
+                      <sub.icon size={15} strokeWidth={1.75} className={isActive(sub.href) ? "" : "opacity-70"} />
+                      <span className="text-[13px]">{sub.label}</span>
                     </Link>
                   ))}
                 </div>
@@ -322,10 +322,10 @@ export default function Sidebar() {
       </nav>
 
       {/* Theme Toggle */}
-      <div className={`px-3 pb-3 border-t ${theme.border} pt-3`}>
+      <div className={`px-3 pb-2 border-t ${theme.border} pt-2`}>
         <button
           onClick={toggleTheme}
-          className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg ${theme.toggleBg} ${theme.toggleHover} ${
+          className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${theme.toggleBg} ${theme.toggleHover} ${
             collapsed ? "justify-center" : ""
           }`}
         >
@@ -346,8 +346,8 @@ export default function Sidebar() {
       {/* Footer */}
       <div className={`p-3 border-t ${theme.border}`}>
         {!collapsed && (
-          <div className={`flex items-center gap-3 px-3 py-2 rounded-lg ${theme.hoverBg}`}>
-            <div className={`w-8 h-8 bg-gradient-to-br ${theme.userBg} rounded-full flex items-center justify-center flex-shrink-0`}>
+          <div className="flex items-center gap-3 px-3 py-2">
+            <div className={`w-8 h-8 bg-gradient-to-br ${theme.userBg} rounded-full flex items-center justify-center flex-shrink-0 ring-2 ${isDark ? "ring-gray-900" : "ring-white"} shadow-sm`}>
               <span className="text-white text-xs font-semibold">{getInitials(user?.name)}</span>
             </div>
             <div className="min-w-0 flex-1">
@@ -362,11 +362,11 @@ export default function Sidebar() {
         )}
         <button
           onClick={logout}
-          className={`w-full flex items-center gap-3 px-3 py-2 mt-1 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all ${
+          className={`w-full flex items-center gap-3 px-3 py-2 mt-1 rounded-lg ${theme.text} hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors ${
             collapsed ? "justify-center" : ""
           }`}
         >
-          <LogOut size={18} />
+          <LogOut size={18} strokeWidth={1.75} />
           {!collapsed && <span className="text-sm font-medium">Logout</span>}
         </button>
       </div>

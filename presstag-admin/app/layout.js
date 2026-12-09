@@ -5,6 +5,9 @@ import { UserProvider } from "./context/UserContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import LayoutContent from "./LayoutContent";
 import { headers } from "next/headers";
+import { Inter } from "next/font/google";
+
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
 
 const normalizeApiBase = (raw) => {
   const trimmed = String(raw || "").trim().replace(/\/+$/, "");
@@ -66,14 +69,14 @@ export async function generateMetadata() {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" className={inter.variable}>
       <head>
         <link rel="icon" href="/favicon.ico?v=presstag" type="image/png" sizes="32x32" />
         <link rel="icon" href="/favicon.ico?v=presstag" type="image/png" sizes="16x16" />
         <link rel="shortcut icon" href="/favicon.ico?v=presstag" type="image/png" />
         <link rel="apple-touch-icon" href="/favicon.ico?v=presstag" />
       </head>
-      <body className="bg-gray-100 dark:bg-gray-900 h-screen overflow-hidden flex transition-colors duration-300">
+      <body className="font-sans antialiased text-gray-900 bg-gray-50 dark:bg-gray-950 h-screen overflow-hidden flex transition-colors duration-300">
         <ThemeProvider>
           <UserProvider>
             <LayoutContent>{children}</LayoutContent>

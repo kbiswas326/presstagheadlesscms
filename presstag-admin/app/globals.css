@@ -8,12 +8,35 @@
   box-sizing: border-box;
 }
 
-.table-cell-hover {
-  transition: all 0.1s ease-in-out;
+/* Base look: Inter with its clearer letter shapes, calm selection and scrollbars, one visible keyboard focus ring. */
+@layer base {
+  html {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: rgb(37 99 235 / 0.18);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(37 99 235 / 0.55);
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #d0d5dd transparent;
+  }
+
+  .dark * {
+    scrollbar-color: #344054 transparent;
+  }
 }
 
-.table-cell-hover:hover {
-  transform: scale(1.1);
+.table-cell-hover {
+  transition: background-color 0.15s ease-in-out;
 }
 
 /* TinyMCE Custom Styles */
