@@ -19,6 +19,13 @@ async function getLayoutConfig() {
 
 // Returns the category, null if it does not exist (backend says 404),
 // or undefined if the lookup failed for another reason (so a temporary error never causes a 404).
+// The address keeps an encoded slash (%2F) for slugs like football/transfer-news;
+// decode it so the slug is not encoded twice when it is sent to the backend.
+function decodeSlug(raw) {
+  if (!raw) return raw;
+  try { return decodeURIComponent(String(raw)); } catch { return String(raw); }
+}
+
 async function getCategory(slug) {
   try {
     const res = await fetchWithTenant(`/categories/by-slug/${encodeURIComponent(String(slug))}`, { next: { revalidate: 600 } });
@@ -59,7 +66,7 @@ async function getCategoryPosts(slug, page = 1) {
 
 export async function generateMetadata({ params }) {
   const resolvedParams = await params;
-  const slug = resolvedParams?.slug;
+  const slug = decodeSlug(resolvedParams?.slug);
   const [config, category] = await Promise.all([
     getLayoutConfig(),
     slug ? getCategory(slug) : null,
@@ -100,7 +107,7 @@ export async function generateMetadata({ params }) {
 
 export default async function CategoryPage({ params, searchParams }) {
   const resolvedParams = await params;
-  const { slug } = resolvedParams;
+  const slug = decodeSlug(resolvedParams?.slug);
   const resolvedSearchParams = await searchParams;
   const page = Number(resolvedSearchParams?.page) || 1;
 
@@ -141,7 +148,7 @@ export default async function CategoryPage({ params, searchParams }) {
       posts={posts}
       page={page}
       totalPages={totalPages}
-      baseUrl={`/category/${slug}`}
+      baseUrl={`/category/${encodeURIComponent(slug)}`}
       primaryColor={primaryColor}
       urlStructure={urlStructure}
       sidebar={true}

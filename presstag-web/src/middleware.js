@@ -97,8 +97,12 @@ export async function middleware(request) {
   const logoOverride = ['logo', 'text', 'both'].includes(String(logoParam || request.cookies.get('presstag_logo')?.value || '')) ? String(logoParam || request.cookies.get('presstag_logo')?.value) : null;
 
   const pathname = request.nextUrl.pathname;
-  if (!shouldSkipLowercase(pathname) && /[A-Z]/.test(pathname)) {
-    const lower = pathname.toLowerCase();
+  // Lowercase the letters of the address but leave %XX escapes as they are: an encoded
+  // slash (%2F, as in a category slug like football/transfer-news) would otherwise
+  // bounce between %2F and %2f forever.
+  const withoutEscapes = pathname.replace(/%[0-9A-Fa-f]{2}/g, '');
+  if (!shouldSkipLowercase(pathname) && /[A-Z]/.test(withoutEscapes)) {
+    const lower = pathname.replace(/(%[0-9A-Fa-f]{2})|[^%]+/g, (part, escape) => (escape ? escape.toUpperCase() : part.toLowerCase()));
     if (lower !== pathname) {
       const target = request.nextUrl.clone();
       target.pathname = lower;

@@ -15,6 +15,12 @@ export async function GET(request) {
     'Disallow: /*?arena_mid',
     'Disallow: /*&arena_mid',
     'Disallow: /*?startAfter',
+    // Site search pages (bots crawl spam search phrases) and Next.js page-data
+    // requests (?_rsc=), which are not pages of their own.
+    'Disallow: /search/',
+    'Disallow: /search?',
+    'Disallow: /*?_rsc=',
+    'Disallow: /*&_rsc=',
     'Disallow: /_live/',
     'Disallow: /admin/',
     '',

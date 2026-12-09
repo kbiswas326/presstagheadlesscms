@@ -56,6 +56,39 @@ async function getPostBySlug(slug) {
   return null;
 }
 
+// Old-site section pages that have no single new equivalent: send them home.
+const LEGACY_LISTING_PATHS = new Set(['photos', 'gallery', 'author', 'authors', 'tag', 'tags', 'category', 'categories', 'topic', 'topics', 'latest', 'news', 'search']);
+
+async function getCategoryBySlug(slug) {
+  try {
+    const res = await fetchWithTenant(`/categories/by-slug/${encodeURIComponent(String(slug))}`, { next: { revalidate: 3600 } });
+    if (res.ok) return res.json();
+  } catch {}
+  return null;
+}
+
+// The old site showed a category at /cricket (and /cricket/news, /football/transfer-news);
+// the new site shows it at /category/<slug>. Returns the new address, or '' if none.
+async function legacySectionRedirect(slugParts) {
+  const parts = slugParts.map((p) => {
+    try { return decodeURIComponent(String(p)).toLowerCase(); } catch { return String(p).toLowerCase(); }
+  });
+  const candidates = [];
+  if (parts.length === 1) candidates.push(parts[0]);
+  if (parts.length === 2) {
+    candidates.push(`${parts[0]}/${parts[1]}`);
+    if (['news', 'latest', 'all'].includes(parts[1])) candidates.push(parts[0]);
+  }
+  for (const candidate of candidates) {
+    const category = await getCategoryBySlug(candidate);
+    if (category && (category.slug || category._id)) {
+      return `/category/${encodeURIComponent(String(category.slug || candidate))}`;
+    }
+  }
+  if (parts.length === 1 && LEGACY_LISTING_PATHS.has(parts[0])) return '/';
+  return '';
+}
+
 async function getPostByPreviousSlug(slug) {
   try {
     const res = await fetchWithTenant(`/posts?status=published&limit=1&previousSlug=${encodeURIComponent(String(slug))}&lite=1`, { next: { revalidate: 300 } });
@@ -319,8 +352,15 @@ export default async function CatchAllPostPage({ params }) {
   const slugParts = resolvedParams.slug;
   const lastSegment = slugParts[slugParts.length - 1];
 
-  // Don't handle web-story URLs — they have their own route
-  if (slugParts[0] === 'web-stories') notFound();
+  // Don't handle web-story URLs — they have their own route. The bare /web-stories
+  // address (a listing on the old site) goes to the web stories category.
+  if (slugParts[0] === 'web-stories') {
+    if (slugParts.length === 1) {
+      const target = await legacySectionRedirect(slugParts);
+      if (target) permanentRedirect(target);
+    }
+    notFound();
+  }
 
   const [layoutConfig, initialPost] = await Promise.all([
     fetchWithTenant('/layout-config', { next: { revalidate: 60 } })
@@ -374,6 +414,9 @@ if (!post) {
       : (preservePostUrls ? buildPostUrl(oldPost, urlStructure) : buildPostUrlByStructure(oldPost, urlStructure));
     if (canonicalPath) redirect(canonicalPath);
   }
+  // Old section address (e.g. /cricket): permanent redirect to the category page
+  const sectionTarget = await legacySectionRedirect(slugParts);
+  if (sectionTarget) permanentRedirect(sectionTarget);
   notFound();
 }
 

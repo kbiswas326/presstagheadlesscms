@@ -37,6 +37,43 @@ const KEEP = [
 
 const TRACKING = /^(utm_|fbclid$|gclid$|msclkid$|yclid$|twclid$|igshid$|mc_|_ga|ref$|ref_src$)/i;
 
+// ---- Requests answered before the site is rendered ----
+
+// Scanner bots looking for WordPress, PHP or leaked config files. None of these
+// exist on this site, so answer with a plain 404 instead of building a page.
+const SCANNER =
+  /(\.(php\d?|phtml|aspx?|jsp|cgi|env|ini|sql|bak|old|orig|swp|ds_store)(\/|$))|^\/(wp-[^\/]*|wordpress|\.git|\.env|\.aws|\.ssh|\.svn|\.vscode|\.idea|cgi-bin|phpmyadmin|pma|vendor\/phpunit|xmlrpc)(\/|$|\.)/i;
+
+function scannerNotFound() {
+  return new Response("Not found", {
+    status: 404,
+    headers: {
+      "content-type": "text/plain; charset=utf-8",
+      "cache-control": "public, max-age=86400",
+      "x-edge-cache": "BLOCKED-SCAN",
+    },
+  });
+}
+
+// Addresses from the old site (Publive/WordPress style) that have a new home.
+// Returns a path to redirect to, or "" when nothing applies.
+function legacyRedirect(pathname) {
+  // Old sitemap names -> the one sitemap
+  if (/^\/(sitemap[-_]index|news[-_]sitemap|sitemap[-_][a-z0-9_-]+|[a-z0-9_-]+[-_]sitemap\d*)\.xml(\.gz)?$/i.test(pathname)) return "/sitemap.xml";
+  if (/^\/sitemaps?\//i.test(pathname)) return "/sitemap.xml";
+  // RSS: /rss, /feed/, /cricket/feed, /rss.xml, /feed.xml -> /feed
+  if (pathname !== "/feed" && /^\/(.+\/)?(feed|rss)(\.xml)?\/?$/i.test(pathname)) return "/feed";
+  // AMP copies: /some-article/amp or /amp -> the normal page
+  const amp = pathname.match(/^(.*?)\/amp\/?$/i);
+  if (amp) return amp[1] || "/";
+  // WordPress-style paging: /page/2, /cricket/page/3 -> first page of that listing
+  const paged = pathname.match(/^(.*?)\/page\/\d+\/?$/i);
+  if (paged) return paged[1] || "/";
+  // Icons phones and browsers ask for by name
+  if (/^\/apple-touch-icon(-precomposed)?(-\d+x\d+)?\.png$/i.test(pathname)) return "/favicon.ico";
+  return "";
+}
+
 
 // ---- Live blog updates: shared 5-second cache ----
 const LIVE_API = /^\/_live\/posts\/slug\/([A-Za-z0-9._%-]+)$/;
@@ -202,8 +239,10 @@ async function fetchAndStore(request, env, ctx, cache, key, pathname) {
   const type = res.headers.get("content-type") || "text/html; charset=utf-8";
   const html = type.includes("text/html") ? new TextDecoder().decode(body) : "";
 
-  // Missing page that Next.js streamed with status 200: return a real 404, do not store it
-  if (html.includes('data-dgst="NEXT_HTTP_ERROR_FALLBACK;404"')) {
+  // Missing page that Next.js streamed with status 200: return a real 404, do not store it.
+  // The marker comes either as <template data-dgst="NEXT_HTTP_ERROR_FALLBACK;404"> or, when
+  // the page was still loading, inside a script as $RX("B:0","NEXT_HTTP_ERROR_FALLBACK;404").
+  if (html.includes("NEXT_HTTP_ERROR_FALLBACK;404")) {
     ctx.waitUntil(cache.delete(key));
     const nf = new Response(body, { status: 404, headers: res.headers });
     nf.headers.delete("content-length");
@@ -269,6 +308,24 @@ export default {
     // One main address: send www to the non-www site
     if (site.canonicalHost && url.hostname === "www." + site.canonicalHost) {
       return Response.redirect("https://" + site.canonicalHost + url.pathname + url.search, 301);
+    }
+
+    // Scanner bots: plain 404 without rendering anything
+    if (SCANNER.test(url.pathname)) return scannerNotFound();
+
+    // Old-site addresses with a new home
+    if (request.method === "GET" || request.method === "HEAD") {
+      const legacy = legacyRedirect(url.pathname);
+      if (legacy && legacy !== url.pathname) {
+        return new Response(null, {
+          status: 301,
+          headers: {
+            Location: url.origin + legacy + url.search,
+            "Cache-Control": "public, max-age=86400",
+            "x-edge-cache": "LEGACY-REDIRECT",
+          },
+        });
+      }
     }
 
     // Live blog updates API (checked first)
