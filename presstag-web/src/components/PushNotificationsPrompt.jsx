@@ -41,8 +41,18 @@ const sameKey = (subscription, publicKey) => {
   }
 };
 
+// iPhone/iPad allow notifications only from the Home Screen app (IosPushHint
+// explains how), so the normal prompt waits for that.
+const iosInBrowser = () => {
+  const ua = navigator.userAgent || '';
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = window.navigator.standalone === true || Boolean(window.matchMedia?.('(display-mode: standalone)').matches);
+  return ios && !standalone;
+};
+
 const supported = () =>
   typeof window !== 'undefined' &&
+  !iosInBrowser() &&
   'Notification' in window &&
   'serviceWorker' in navigator &&
   'PushManager' in window &&
@@ -55,7 +65,11 @@ const saveSubscription = (subscription) =>
   fetchWithTenant('/push/subscribe', {
     method: 'POST',
     cache: 'no-store',
-    body: JSON.stringify({ subscription: subscription.toJSON ? subscription.toJSON() : subscription }),
+    body: JSON.stringify({
+      subscription: subscription.toJSON ? subscription.toJSON() : subscription,
+      page: window.location.pathname,
+      installed: window.navigator.standalone === true || Boolean(window.matchMedia?.('(display-mode: standalone)').matches),
+    }),
   });
 
 const subscribe = async (publicKey) => {

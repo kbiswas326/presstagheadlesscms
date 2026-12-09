@@ -70,6 +70,7 @@ export const newsletterApi = {
 
 export const pushApi = {
   stats: () => call('GET', '/push/stats'),
+  subscribers: (params) => call('GET', `/push/subscribers${qs(params)}`),
   saveSettings: (values) => call('PUT', '/push/settings', values),
   send: (body) => call('POST', '/push/send', body),
   campaigns: (postId) => call('GET', `/push/campaigns${qs({ postId })}`),

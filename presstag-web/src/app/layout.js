@@ -199,6 +199,12 @@ export default async function RootLayout({ children }) {
             <link rel="apple-touch-icon" href={faviconUrl} />
           </>
         ) : null}
+        {/* Lets readers add the site to their Home Screen (needed for alerts on iPhone). */}
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content={config?.branding?.siteTitle || 'News'} />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         {renderHtmlInjection(htmlInjections?.head)}
         <GoogleAnalytics measurementId={config?.analytics?.gaMeasurementId} />
         {renderHtmlInjection(htmlInjections?.headEnd)}

@@ -4,6 +4,7 @@ import AdSpot from "./AdSpot";
 import CookieConsentBanner from "./CookieConsentBanner";
 import PushNotificationsPrompt from "./PushNotificationsPrompt";
 import NewsletterPopup from "./NewsletterPopup";
+import IosPushHint from "./IosPushHint";
 import { resolveTemplateId } from "../lib/templates";
 
 export default function LayoutClient({ children, config, templateId: templateIdProp }) {
@@ -52,6 +53,7 @@ export default function LayoutClient({ children, config, templateId: templateIdP
       <CookieConsentBanner />
       <NewsletterPopup />
       <PushNotificationsPrompt />
+      <IosPushHint />
     </>
   );
 }
