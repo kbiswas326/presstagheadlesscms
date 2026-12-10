@@ -5,7 +5,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Plus,
-  Search,
   FileText,
   Zap,
   Globe,
@@ -13,6 +12,7 @@ import {
   Video,
 } from "lucide-react";
 import { useTheme } from "../app/context/ThemeContext";
+import TopSearch from "./TopSearch";
 
 export default function TopNavbar() {
   const router = useRouter();
@@ -65,14 +65,7 @@ export default function TopNavbar() {
   return (
     <header className={`admin-top-navbar h-16 flex-shrink-0 flex justify-between items-center gap-4 ${theme.bg} pl-6 pr-14 border-b ${theme.border} transition-colors duration-300`}>
       <div className="flex items-center gap-4 flex-1 max-w-xl">
-        <div className="relative w-full">
-          <Search size={16} className={`absolute left-3 top-1/2 -translate-y-1/2 ${theme.iconColor}`} />
-          <input
-            type="text"
-            placeholder="Search posts, media, categories..."
-            className={`w-full pl-9 pr-4 h-9 ${theme.inputBg} border ${theme.inputBorder} ${theme.inputText} ${theme.inputPlaceholder} rounded-lg text-sm focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition-colors`}
-          />
-        </div>
+        <TopSearch theme={theme} isDark={isDark} />
       </div>
 
       <div className="flex items-center gap-3">

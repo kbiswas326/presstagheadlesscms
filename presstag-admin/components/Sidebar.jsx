@@ -107,6 +107,12 @@ export default function Sidebar() {
     return pathname.startsWith(href);
   };
 
+  // Keep the section of the page you are on open (others keep their state).
+  const activeSection = menuItems.find((item) => item.submenu?.some((s) => isActive(s.href)))?.label;
+  useEffect(() => {
+    if (activeSection) setOpenMenus((prev) => (prev[activeSection] ? prev : { ...prev, [activeSection]: true }));
+  }, [activeSection]);
+
   // Get initials from name
   const getInitials = (name) => {
     if (!name) return "AD";
