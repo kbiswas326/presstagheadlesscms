@@ -244,7 +244,7 @@ export default function LiveBlogs() {
   const uniqueAuthors = ["All", ...new Set(liveBlogs.map(b => b.author).filter(Boolean))];
 
   return (
-    <div className={`pt-2 pb-8 max-w-7xl mx-auto transition-colors duration-200`}>
+    <div className={`pt-2 pb-8 transition-colors duration-200`}>
       {/* Breadcrumb */}
       <nav className={`text-sm mb-4 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
         <ol className="flex space-x-2">
@@ -323,7 +323,7 @@ export default function LiveBlogs() {
                 <tbody className={`divide-y ${isDark ? 'divide-gray-700' : 'divide-gray-200'}`}>
                   {paginatedOngoing.map((blog) => (
                     <tr key={blog.id} className={`${isDark ? 'hover:bg-gray-700/50' : 'hover:bg-gray-50'} transition-colors`}>
-                      <td className={`px-4 py-3 ${isDark ? 'text-gray-300' : 'text-gray-900'}`}>{blog.title}</td>
+                      <td className={`px-4 py-3 min-w-[16rem] ${isDark ? 'text-gray-300' : 'text-gray-900'}`}>{blog.title}</td>
                       <td className={`px-4 py-3 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{blog.category}</td>
                       <td className={`px-4 py-3 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{blog.author}</td>
                       <td className={`px-4 py-3 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{blog.startedOn}</td>
@@ -496,7 +496,7 @@ export default function LiveBlogs() {
                 <tbody className={`divide-y ${isDark ? 'divide-gray-700' : 'divide-gray-200'}`}>
                   {paginatedCompleted.map((blog) => (
                     <tr key={blog.id} className={`${isDark ? 'hover:bg-gray-700/50' : 'hover:bg-gray-50'} transition-colors`}>
-                      <td className={`px-4 py-3 ${isDark ? 'text-gray-300' : 'text-gray-900'}`}>{blog.title}</td>
+                      <td className={`px-4 py-3 min-w-[16rem] ${isDark ? 'text-gray-300' : 'text-gray-900'}`}>{blog.title}</td>
                       <td className={`px-4 py-3 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{blog.category}</td>
                       <td className={`px-4 py-3 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{blog.author}</td>
                       <td className={`px-4 py-3 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{blog.startedOn}</td>

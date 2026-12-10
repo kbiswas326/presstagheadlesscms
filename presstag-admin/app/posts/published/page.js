@@ -362,7 +362,7 @@ export default function PublishedPosts() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <div className="pb-8">
       <div className="pt-2 pb-8">
 
         {/* Breadcrumb */}
@@ -465,15 +465,15 @@ export default function PublishedPosts() {
               <tbody className="divide-y divide-gray-200 dark:divide-white/[0.06]">
                 {filtered.map((post) => (
                   <tr key={post._id} className="hover:bg-gray-50 dark:hover:bg-white/[0.03] transition-colors">
-                    <td className="px-6 py-3.5 font-medium text-gray-900 dark:text-white max-w-xs truncate">{post.title}</td>
+                    <td className="px-6 py-3.5 font-medium text-gray-900 dark:text-white min-w-[16rem]">{post.title}</td>
                     <td className="px-6 py-3.5">
                       <span className={`px-2 py-0.5 rounded-md text-xs font-medium inline-block ${tagClass(post.type)}`}>
                         {post.type || 'Article'}
                       </span>
                     </td>
                     <td className="px-6 py-3.5 text-gray-700 dark:text-gray-300 text-sm">{getCategoryLabel(post)}</td>
-                    <td className="px-6 py-3.5 text-gray-700 dark:text-gray-300 text-sm">{(post.author && typeof post.author === 'object' ? post.author.name : post.authorName) || 'Unknown'}</td>
-                    <td className="px-6 py-3.5 text-gray-600 dark:text-gray-400 text-sm">
+                    <td className="px-6 py-3.5 text-gray-700 dark:text-gray-300 text-sm whitespace-nowrap">{(post.author && typeof post.author === 'object' ? post.author.name : post.authorName) || 'Unknown'}</td>
+                    <td className="px-6 py-3.5 text-gray-600 dark:text-gray-400 text-sm whitespace-nowrap">
                       {post.publishedAt
                         ? new Date(post.publishedAt).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: '2-digit' })
                         : 'N/A'}

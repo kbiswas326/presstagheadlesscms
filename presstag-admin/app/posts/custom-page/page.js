@@ -63,7 +63,7 @@ export default function CustomPagesListPage() {
 
   return (
     <div className={`${containerClass} min-h-screen`}>
-      <div className="max-w-6xl mx-auto pt-2 pb-8">
+      <div className="pt-2 pb-8">
         <div className={`rounded-xl border ${cardClass}`}>
           <div className="p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-gray-200/20">
             <div>

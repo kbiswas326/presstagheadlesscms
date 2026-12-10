@@ -166,7 +166,7 @@ export default function CategoriesPage() {
   };
 
   return (
-    <div className="p-6">
+    <div className="pb-8">
       {/* Breadcrumb */}
       <div className={`flex items-center text-sm mb-4 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
         <a href="/" className={`hover:underline ${isDark ? "text-gray-300" : ""}`}>Home</a>

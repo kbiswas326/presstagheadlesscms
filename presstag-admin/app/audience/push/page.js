@@ -46,7 +46,7 @@ export default function PushPage() {
 
   return (
     <div className={ui.page}>
-      <div className="max-w-5xl mx-auto">
+      <div>
         <PageHeader title="Push notifications">
           Readers who allow notifications on the website get one when you send a story. To send, open Posts &gt; Published, click the ⋮ menu of a post and choose &quot;Push, email &amp; social&quot;.
         </PageHeader>

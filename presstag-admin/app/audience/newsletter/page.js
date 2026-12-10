@@ -95,7 +95,7 @@ export default function NewsletterPage() {
 
   return (
     <div className={ui.page}>
-      <div className="max-w-6xl mx-auto">
+      <div>
         <PageHeader title="Newsletter">
           People who signed up with the newsletter box on the website. To email a story to them, open Posts &gt; Published, click the ⋮ menu of a post and choose &quot;Push, email &amp; social&quot;.
         </PageHeader>

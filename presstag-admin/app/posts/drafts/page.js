@@ -326,7 +326,7 @@ export default function DraftPosts() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <div className="pb-8">
       <div className="pt-2 pb-8">
         {/* Breadcrumb */}
         <nav className="text-sm text-gray-600 dark:text-gray-400 mb-8" aria-label="Breadcrumb">
@@ -434,7 +434,7 @@ export default function DraftPosts() {
             <tbody className="divide-y divide-gray-200 dark:divide-white/[0.06]">
               {paginated.map((post) => (
                 <tr key={post._id} className="hover:bg-gray-50 dark:hover:bg-white/[0.03] transition-colors">
-                  <td className="px-6 py-3.5 font-semibold text-gray-900 dark:text-white">{post.title || "Untitled Draft"}</td>
+                  <td className="px-6 py-3.5 font-semibold text-gray-900 dark:text-white min-w-[16rem]">{post.title || "Untitled Draft"}</td>
 
                   <td className="px-6 py-3.5">
                     <span className={`px-2 py-0.5 rounded-md text-xs font-medium inline-block ${tagClass(post.type)}`}>
@@ -443,9 +443,9 @@ export default function DraftPosts() {
                   </td>
 
                   <td className="px-6 py-3.5 text-gray-700 dark:text-gray-300">{getCategoryLabel(post)}</td>
-                  <td className="px-6 py-3.5 text-gray-700 dark:text-gray-300">{(post.author && typeof post.author === 'object' ? post.author.name : post.authorName) || 'Unknown'}</td>
+                  <td className="px-6 py-3.5 text-gray-700 dark:text-gray-300 whitespace-nowrap">{(post.author && typeof post.author === 'object' ? post.author.name : post.authorName) || 'Unknown'}</td>
                   
-                  <td className="px-6 py-3.5 text-gray-600 dark:text-gray-400 text-sm">
+                  <td className="px-6 py-3.5 text-gray-600 dark:text-gray-400 text-sm whitespace-nowrap">
                     {(() => {
                       const date = post.updatedAt || post.createdAt;
                       return date ? (
