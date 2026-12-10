@@ -94,7 +94,6 @@ export default function Sidebar() {
       icon: Settings,
       submenu: [
         { label: "Members", href: "/team", icon: Users },
-        { label: "Configuration", href: "/settings/configuration", icon: Megaphone },
         { label: "Customization", href: "/settings/customization", icon: Edit },
         { label: "Ad Inserter", href: "/settings/ad-inserter", icon: Megaphone },
       ],
