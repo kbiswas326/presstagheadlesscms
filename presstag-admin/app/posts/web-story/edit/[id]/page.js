@@ -1053,7 +1053,7 @@ const handleUpdate = async () => {
   const SlideCanvas = ({ slide, onUpload, onLibrary }) => {
     if (!slide || !slide.image) {
       return (
-        <div className="relative w-[320px] h-[568px] bg-gray-100 rounded-2xl flex items-center justify-center text-center px-6">
+        <div className="relative w-[320px] h-[568px] bg-gray-100 rounded-xl flex items-center justify-center text-center px-6">
           <div>
             <p className={`text-sm ${isDark ? "text-gray-400" : "text-gray-600"}`}>Start your slide by adding a portrait image.</p>
             <div className="mt-4 flex flex-col gap-2">
@@ -1083,7 +1083,7 @@ const handleUpdate = async () => {
 
 
     return (
-      <div className="relative w-[320px] h-[568px] rounded-2xl overflow-hidden shadow-lg bg-black">
+      <div className="relative w-[320px] h-[568px] rounded-xl overflow-hidden shadow-lg bg-black">
         {/* image */}
         <img
         src={slide.image?.preview || slide.image?.url || ''}
@@ -1150,7 +1150,7 @@ const handleUpdate = async () => {
   const currentSlide = slides[selectedSlideIndex];
 
   return (
-    <div className={`min-h-screen p-6 transition-colors duration-200 ${isDark ? "bg-gray-900" : "bg-gradient-to-b from-slate-50 to-white"}`}>
+    <div className={`min-h-screen transition-colors duration-200`}>
        {/* ✅ MEDIA LIBRARY MODAL — ADD THIS ONCE */}
       {showMediaSelector && (
   <MediaImagesSelector
@@ -1220,7 +1220,7 @@ const handleUpdate = async () => {
 )}
       <div className="w-full max-w-full mx-auto">
         {/* Top bar - matches article/video edit page, always shows title/slug */}
-        <div className={`flex items-center justify-between mb-4 p-4 backdrop-blur-sm rounded-2xl shadow-md transition-all duration-200 ${isDark ? "bg-gray-800 border border-gray-700" : "bg-white/80 ring-1 ring-gray-100"}`}>
+        <div className={`flex items-center justify-between mb-4 p-4 backdrop-blur-sm rounded-xl shadow-md transition-all duration-200 ${isDark ? "bg-gray-800 border border-gray-700" : "bg-white/80 ring-1 ring-gray-100"}`}>
           <div className="flex items-center gap-4">
             <button 
   onClick={() => router.back()}
@@ -1241,19 +1241,19 @@ const handleUpdate = async () => {
             />
             <button
               onClick={() => setIsPlaying(p => !p)}
-              className="rounded-full border px-4 py-2 text-sm hover:bg-gray-50"
+              className="rounded-lg border px-4 py-2 text-sm font-semibold shadow-sm whitespace-nowrap hover:bg-gray-50"
             >
               {isPlaying ? 'Stop Preview' : 'Preview'}
             </button>
             <button
               onClick={handleSaveDraft}
-              className="flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-full hover:bg-gray-200"
+              className="flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap hover:bg-gray-200"
             >
               Save Draft
             </button>
             <button
               onClick={handleSendForApproval}
-              className="px-5 py-2 rounded-full shadow border"
+              className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm border whitespace-nowrap"
               style={{
                 backgroundColor: "white",
                 color: "rgb(24 94 253)",
@@ -1266,7 +1266,7 @@ const handleUpdate = async () => {
               <>
                 <button
                   onClick={handleUpdate}
-                  className="px-5 py-2 rounded-full shadow border"
+                  className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm border whitespace-nowrap"
                   style={{
                     backgroundColor: "white",
                     color: "rgb(24 94 253)",
@@ -1277,7 +1277,7 @@ const handleUpdate = async () => {
                 </button>
                 <button
                   onClick={handlePublish}
-                  className="px-5 py-2 rounded-full shadow"
+                  className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm whitespace-nowrap"
                   style={{
                     backgroundColor: "rgb(24 94 253)",
                     color: "white"
@@ -1310,14 +1310,14 @@ const handleUpdate = async () => {
 
         {/* Title and Slug only visible in Edit tab */}
         {activeTab === 'edit' && (
-          <div className="mb-4 bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-md">
+          <div className="mb-4 bg-white/80 backdrop-blur-sm rounded-xl p-6 shadow-md">
             <div className="grid md:grid-cols-2 gap-4">
               <div>
                 <label className={`block text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Story Title</label>
                 <input
                   value={storyTitle}
                   onChange={(e) => setStoryTitle(e.target.value)}
-                  className={`w-full mt-2 p-3 rounded-xl border shadow-sm focus:outline-none focus:ring-2 focus:ring-[rgb(24_94_253)]/30 transition-colors duration-200 ${isDark ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400" : "bg-white border-gray-200 text-gray-900 placeholder-gray-400"}`}
+                  className={`w-full mt-2 p-3 rounded-xl border shadow-sm focus:outline-none focus:ring-2 focus:ring-[rgb(24_94_253)]/30 transition-colors duration-200 ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-400" : "bg-white border-gray-200 text-gray-900 placeholder-gray-400"}`}
                   placeholder="Enter the story title"
                 />
               </div>
@@ -1326,7 +1326,7 @@ const handleUpdate = async () => {
                 <input
                   value={storySlug}
                   onChange={(e) => setStorySlug(e.target.value)}
-                  className={`w-full mt-2 p-3 rounded-xl border font-mono shadow-sm focus:outline-none focus:ring-2 focus:ring-[rgb(24_94_253)]/30 ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-200 text-gray-900"}`}
+                  className={`w-full mt-2 p-3 rounded-xl border font-mono shadow-sm focus:outline-none focus:ring-2 focus:ring-[rgb(24_94_253)]/30 ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-200 text-gray-900"}`}
                   placeholder="story-url-slug"
                 />
                 <p className="text-xs text-gray-500 mt-1">Only lowercase letters, numbers, and hyphens.</p>
@@ -1336,7 +1336,7 @@ const handleUpdate = async () => {
         )}
 
         {/* Tabs bar */}
-        <div className={`mb-6 flex items-center gap-6 backdrop-blur-sm rounded-2xl p-2 shadow-md ${isDark ? "bg-gray-800" : "bg-white/80"}`}>
+        <div className={`mb-6 flex items-center gap-6 backdrop-blur-sm rounded-xl p-2 shadow-md ${isDark ? "bg-gray-800" : "bg-white/80"}`}>
           <button
             onClick={() => setActiveTab('edit')}
             className={`px-4 py-2 rounded-full text-sm transition-all ${activeTab === 'edit' ? 'bg-[rgb(24_94_253)] text-white font-semibold' : 'text-gray-700 hover:bg-gray-100'}`}
@@ -1356,7 +1356,7 @@ const handleUpdate = async () => {
         <div className="grid grid-cols-12 gap-6">
           {/* Canvas & editor (left) */}
           <div className="col-span-8">
-            <div className={`backdrop-blur-sm rounded-2xl p-6 shadow-md ${isDark ? "bg-gray-800" : "bg-white/80"}`}>
+            <div className={`backdrop-blur-sm rounded-xl p-6 shadow-md ${isDark ? "bg-gray-800" : "bg-white/80"}`}>
               {activeTab === 'edit' && (
                 <div className="flex gap-6">
                   {/* Canvas preview */}
@@ -1391,7 +1391,7 @@ const handleUpdate = async () => {
                       <input
                         value={slides[selectedSlideIndex]?.title || ''}
                         onChange={(e) => updateSlide(selectedSlideIndex, { title: e.target.value })}
-                        className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-200 text-gray-900"}`}
+                        className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-200 text-gray-900"}`}
                         placeholder="Slide title"
                         disabled={slides.length === 0}
                       />
@@ -1402,7 +1402,7 @@ const handleUpdate = async () => {
                       <textarea
                         value={slides[selectedSlideIndex]?.paragraph || ''}
                         onChange={(e) => updateSlide(selectedSlideIndex, { paragraph: e.target.value })}
-                        className={`w-full mt-2 p-2 rounded-lg border h-28 ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-200 text-gray-900"}`}
+                        className={`w-full mt-2 p-2 rounded-lg border h-28 ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-200 text-gray-900"}`}
                         placeholder="Short paragraph to show over the image"
                         disabled={slides.length === 0}
                       />
@@ -1415,7 +1415,7 @@ const handleUpdate = async () => {
                           type="color"
                           value={currentSlide?.titleBackground || '#000000'}
                           onChange={(e) => updateSlide(selectedSlideIndex, { titleBackground: e.target.value })}
-                          className={`w-12 h-10 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600" : "bg-white border-gray-200"}`}
+                          className={`w-12 h-10 rounded-lg border ${isDark ? "bg-gray-800 border-white/10" : "bg-white border-gray-200"}`}
                           disabled={slides.length === 0}
                         />
                         <button
@@ -1435,7 +1435,7 @@ const handleUpdate = async () => {
                         <input
                           value={currentSlide?.ctaText || ''}
                           onChange={(e) => updateSlide(selectedSlideIndex, { ctaText: e.target.value })}
-                          className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-200 text-gray-900"}`}
+                          className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-200 text-gray-900"}`}
                           placeholder="e.g. Read more"
                           disabled={slides.length === 0}
                         />
@@ -1446,7 +1446,7 @@ const handleUpdate = async () => {
                           type="url"
                           value={currentSlide?.ctaUrl || ''}
                           onChange={(e) => updateSlide(selectedSlideIndex, { ctaUrl: e.target.value })}
-                          className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-200 text-gray-900"}`}
+                          className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-200 text-gray-900"}`}
                           placeholder="https://example.com"
                           disabled={slides.length === 0}
                         />
@@ -1459,7 +1459,7 @@ const handleUpdate = async () => {
                         <input
                           value={slides[selectedSlideIndex]?.altText || ''}
                           onChange={(e) => updateSlide(selectedSlideIndex, { altText: e.target.value })}
-                          className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-200 text-gray-900"}`}
+                          className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-200 text-gray-900"}`}
                           placeholder="Describe the image"
                           disabled={slides.length === 0}
                         />
@@ -1469,7 +1469,7 @@ const handleUpdate = async () => {
                         <input
                           value={slides[selectedSlideIndex]?.imageSource || ''}
                           onChange={(e) => updateSlide(selectedSlideIndex, { imageSource: e.target.value })}
-                          className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-200 text-gray-900"}`}
+                          className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-200 text-gray-900"}`}
                           placeholder="e.g. Photographer / Agency"
                           disabled={slides.length === 0}
                         />
@@ -1559,13 +1559,13 @@ const handleUpdate = async () => {
                         min={1}
                         value={durationPerSlide}
                         onChange={(e) => setDurationPerSlide(Number(e.target.value))}
-                        className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-200 text-gray-900"}`}
+                        className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-200 text-gray-900"}`}
                       />
                     </div>
 
                     <div>
                       <label className={`text-sm ${isDark ? "text-gray-400" : "text-gray-600"}`}>Theme</label>
-                      <select value={theme} onChange={(e) => setTheme(e.target.value)} className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-200 text-gray-900"}`}>
+                      <select value={theme} onChange={(e) => setTheme(e.target.value)} className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-200 text-gray-900"}`}>
                         <option value="dark">Dark</option>
                         <option value="light">Light</option>
                       </select>
@@ -1574,7 +1574,7 @@ const handleUpdate = async () => {
 
                   <div className="mt-6">
                     <label className={`text-sm ${isDark ? "text-gray-400" : "text-gray-600"}`}>Meta Description</label>
-                    <textarea value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} className={`w-full mt-2 p-2 rounded-lg border h-28 ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-200 text-gray-900"}`} />
+                    <textarea value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} className={`w-full mt-2 p-2 rounded-lg border h-28 ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-200 text-gray-900"}`} />
                   </div>
 
                   <div className="mt-6">
@@ -1584,11 +1584,11 @@ const handleUpdate = async () => {
                   <div className="mt-6 grid grid-cols-2 gap-4">
                     <div>
                       <label className={`text-sm ${isDark ? "text-gray-400" : "text-gray-600"}`}>Publish Date</label>
-                      <input type="date" value={publishDate} onChange={(e) => setPublishDate(e.target.value)} className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-200 text-gray-900"}`} />
+                      <input type="date" value={publishDate} onChange={(e) => setPublishDate(e.target.value)} className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-200 text-gray-900"}`} />
                     </div>
                     <div>
                       <label className={`text-sm ${isDark ? "text-gray-400" : "text-gray-600"}`}>Publish Time</label>
-                      <input type="time" value={publishTime} onChange={(e) => setPublishTime(e.target.value)} className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-200 text-gray-900"}`} />
+                      <input type="time" value={publishTime} onChange={(e) => setPublishTime(e.target.value)} className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-200 text-gray-900"}`} />
                     </div>
                   </div>
 
@@ -1654,7 +1654,7 @@ const handleUpdate = async () => {
                       {showAuthorDropdown && (
                         <div className={`absolute z-10 w-full mt-2 rounded-xl shadow-lg ring-1 overflow-hidden ${isDark ? "bg-gray-800 ring-gray-700" : "bg-white ring-gray-100"}`}>
                           <div className="p-3 border-b">
-                            <input type="text" placeholder="Search authors..." value={authorSearch} onChange={(e) => setAuthorSearch(e.target.value)} className={`w-full p-2 rounded-md border ${isDark ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400" : "bg-white border-gray-200 text-gray-900"}`} />
+                            <input type="text" placeholder="Search authors..." value={authorSearch} onChange={(e) => setAuthorSearch(e.target.value)} className={`w-full p-2 rounded-md border ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-400" : "bg-white border-gray-200 text-gray-900"}`} />
                           </div>
                           <div className="max-h-48 overflow-y-auto">
                             {filteredAuthors.length > 0 ? filteredAuthors.map((authorOption) => (
@@ -1710,7 +1710,7 @@ const handleUpdate = async () => {
                       {showCategoriesDropdown && (
                         <div className={`absolute z-10 w-full mt-2 rounded-xl shadow-lg ring-1 overflow-hidden ${isDark ? "bg-gray-800 ring-gray-700" : "bg-white ring-gray-100"}`}>
                           <div className="p-3 border-b">
-                            <input type="text" placeholder="Search categories..." value={categorySearch} onChange={(e) => setCategorySearch(e.target.value)} className={`w-full p-2 rounded-md border ${isDark ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400" : "bg-white border-gray-200 text-gray-900"}`} />
+                            <input type="text" placeholder="Search categories..." value={categorySearch} onChange={(e) => setCategorySearch(e.target.value)} className={`w-full p-2 rounded-md border ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-400" : "bg-white border-gray-200 text-gray-900"}`} />
                           </div>
                           <div className="max-h-48 overflow-y-auto">
                             {filteredCategories.length > 0 ? filteredCategories.map((category) => (
@@ -1762,7 +1762,7 @@ const handleUpdate = async () => {
                       {showTagsDropdown && (
                         <div className={`absolute z-10 w-full mt-2 rounded-xl shadow-lg ring-1 overflow-hidden ${isDark ? "bg-gray-800 ring-gray-700" : "bg-white ring-gray-100"}`}>
                           <div className="p-3 border-b">
-                            <input type="text" placeholder="Search tags..." value={tagSearch} onChange={(e) => setTagSearch(e.target.value)} className={`w-full p-2 rounded-md border ${isDark ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400" : "bg-white border-gray-200 text-gray-900"}`} />
+                            <input type="text" placeholder="Search tags..." value={tagSearch} onChange={(e) => setTagSearch(e.target.value)} className={`w-full p-2 rounded-md border ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-400" : "bg-white border-gray-200 text-gray-900"}`} />
                           </div>
                           <div className="max-h-48 overflow-y-auto">
                             {filteredTags.length > 0 ? filteredTags.map((tag) => (
@@ -1792,7 +1792,7 @@ const handleUpdate = async () => {
 
           {/* Right: SEO + settings */}
           <div className="col-span-4">
-            <div className={`backdrop-blur-sm rounded-2xl p-6 shadow-md sticky top-6 ${isDark ? "bg-gray-800" : "bg-white/80"}`}>
+            <div className={`backdrop-blur-sm rounded-xl p-6 shadow-md sticky top-6 ${isDark ? "bg-gray-800" : "bg-white/80"}`}>
               <h3 className="font-semibold mb-4">SEO Analysis</h3>
 
               <div className="mb-4">
@@ -1800,12 +1800,12 @@ const handleUpdate = async () => {
                 <input
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
-                  className={`w-full p-3 rounded-xl border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-200 text-gray-900"}`}
+                  className={`w-full p-3 rounded-xl border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-200 text-gray-900"}`}
                   placeholder="Enter keyword…"
                 />
               </div>
 
-              <div className={`mb-6 p-4 rounded-2xl shadow-inner ${isDark ? "bg-gray-800" : "bg-white"}`}>
+              <div className={`mb-6 p-4 rounded-xl shadow-inner ${isDark ? "bg-gray-800" : "bg-white"}`}>
                 <h4 className={`font-medium text-sm mb-3 ${isDark ? "text-gray-400" : "text-gray-500"}`}>SEO Score</h4>
                 <div className="flex items-center gap-4">
                   <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center">

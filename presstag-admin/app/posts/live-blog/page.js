@@ -244,7 +244,7 @@ export default function LiveBlogs() {
   const uniqueAuthors = ["All", ...new Set(liveBlogs.map(b => b.author).filter(Boolean))];
 
   return (
-    <div className={`p-6 min-h-screen transition-colors duration-200 ${isDark ? 'bg-gray-900' : 'bg-gray-100'}`}>
+    <div className={`pt-2 pb-8 max-w-7xl mx-auto transition-colors duration-200`}>
       {/* Breadcrumb */}
       <nav className={`text-sm mb-4 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
         <ol className="flex space-x-2">
@@ -259,7 +259,7 @@ export default function LiveBlogs() {
       {/* Header */}
       <div className="flex justify-between items-start mb-6">
         <div>
-          <h1 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>Live Blogs</h1>
+          <h1 className={`text-2xl font-semibold tracking-tight ${isDark ? 'text-white' : 'text-gray-900'}`}>Live Blogs</h1>
           <p className={`mt-1 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Manage ongoing and completed live coverage.</p>
         </div>
         <button
@@ -303,20 +303,20 @@ export default function LiveBlogs() {
           <div className="mb-10">
             <div className="flex items-center gap-2 mb-4">
               <div className="w-3 h-3 rounded-full bg-red-600 animate-pulse"></div>
-              <h2 className={`text-2xl font-normal ${isDark ? 'text-white' : 'text-gray-900'}`}>Ongoing Live Blogs</h2>
+              <h2 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>Ongoing Live Blogs</h2>
               <span className={`text-sm font-medium ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>({ongoingBlogs.length})</span>
             </div>
 
-            <div className={`shadow rounded-xl overflow-visible max-h-96 overflow-y-auto ${isDark ? 'bg-gray-800 border border-gray-700' : 'bg-white'}`}>
+            <div className={`shadow-sm border rounded-xl overflow-visible max-h-96 overflow-y-auto ${isDark ? 'bg-gray-900 border-white/10' : 'bg-white border-gray-200'}`}>
               <table className={`w-full text-left divide-y ${isDark ? 'divide-gray-700' : 'divide-gray-200'}`}>
-                <thead className={`sticky top-0 ${isDark ? 'bg-gray-700' : 'bg-gray-50'}`}>
+                <thead className={`sticky top-0 ${isDark ? 'bg-gray-800' : 'bg-gray-50'}`}>
                   <tr>
-                    <th className={`px-4 py-3 text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Title</th>
-                    <th className={`px-4 py-3 text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Category</th>
-                    <th className={`px-4 py-3 text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Author</th>
-                    <th className={`px-4 py-3 text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Started</th>
-                    <th className={`px-4 py-3 text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>SEO</th>
-                    <th className={`px-4 py-3 text-sm font-medium text-right ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Actions</th>
+                    <th className={`px-4 py-3 text-xs font-semibold uppercase tracking-wide ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Title</th>
+                    <th className={`px-4 py-3 text-xs font-semibold uppercase tracking-wide ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Category</th>
+                    <th className={`px-4 py-3 text-xs font-semibold uppercase tracking-wide ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Author</th>
+                    <th className={`px-4 py-3 text-xs font-semibold uppercase tracking-wide ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Started</th>
+                    <th className={`px-4 py-3 text-xs font-semibold uppercase tracking-wide ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>SEO</th>
+                    <th className={`px-4 py-3 text-xs font-semibold uppercase tracking-wide text-right ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Actions</th>
                   </tr>
                 </thead>
 
@@ -476,20 +476,20 @@ export default function LiveBlogs() {
               <div className="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center">
                 <span className="text-white text-sm">✓</span>
               </div>
-              <h2 className={`text-2xl font-normal ${isDark ? 'text-white' : 'text-gray-900'}`}>Completed Live Blogs</h2>
+              <h2 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>Completed Live Blogs</h2>
               <span className={`text-sm font-medium ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>({completedBlogs.length})</span>
             </div>
 
-            <div className={`shadow rounded-xl overflow-hidden ${isDark ? 'bg-gray-800 border border-gray-700' : 'bg-white'}`}>
+            <div className={`shadow-sm border rounded-xl overflow-hidden ${isDark ? 'bg-gray-900 border-white/10' : 'bg-white border-gray-200'}`}>
               <table className={`w-full text-left divide-y ${isDark ? 'divide-gray-700' : 'divide-gray-200'}`}>
-                <thead className={`${isDark ? 'bg-gray-700' : 'bg-gray-50'}`}>
+                <thead className={`${isDark ? 'bg-gray-800' : 'bg-gray-50'}`}>
                   <tr>
-                    <th className={`px-4 py-3 text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Title</th>
-                    <th className={`px-4 py-3 text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Category</th>
-                    <th className={`px-4 py-3 text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Author</th>
-                    <th className={`px-4 py-3 text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Completed</th>
-                    <th className={`px-4 py-3 text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>SEO</th>
-                    <th className={`px-4 py-3 text-sm font-medium text-right ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Actions</th>
+                    <th className={`px-4 py-3 text-xs font-semibold uppercase tracking-wide ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Title</th>
+                    <th className={`px-4 py-3 text-xs font-semibold uppercase tracking-wide ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Category</th>
+                    <th className={`px-4 py-3 text-xs font-semibold uppercase tracking-wide ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Author</th>
+                    <th className={`px-4 py-3 text-xs font-semibold uppercase tracking-wide ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Completed</th>
+                    <th className={`px-4 py-3 text-xs font-semibold uppercase tracking-wide ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>SEO</th>
+                    <th className={`px-4 py-3 text-xs font-semibold uppercase tracking-wide text-right ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Actions</th>
                   </tr>
                 </thead>
 
@@ -726,9 +726,9 @@ function Stat({ label, value, highlight = "blue", isDark }) {
   const theme = colors[highlight] || colors.gray;
 
   return (
-    <div className={`${theme.bg} shadow rounded-xl p-5 ${isDark ? 'border border-gray-700 shadow-none' : ''}`}>
-      <span className={`text-sm ${theme.text} font-medium`}>{label}</span>
-      <span className={`text-2xl font-semibold mt-1 block ${isDark ? 'text-white' : 'text-gray-900'}`}>
+    <div className={`rounded-xl p-5 border shadow-sm ${isDark ? 'bg-gray-900 border-white/10' : 'bg-white border-gray-200'}`}>
+      <span className={`text-sm font-medium flex items-center gap-2 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}><span className={`w-2 h-2 rounded-full ${({ green: 'bg-green-500', red: 'bg-red-500', blue: 'bg-blue-500' })[highlight] || 'bg-gray-400'}`}></span>{label}</span>
+      <span className={`text-2xl font-semibold tracking-tight tabular-nums mt-2 block ${isDark ? 'text-white' : 'text-gray-900'}`}>
         {value}
       </span>
     </div>

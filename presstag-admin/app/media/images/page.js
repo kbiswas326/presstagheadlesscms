@@ -425,7 +425,7 @@ useEffect(() => {
   });
 
   return (
-    <div className="p-6">
+    <div className="pt-2 pb-8">
       {/* Breadcrumb */}
       <div className="flex items-center text-sm text-gray-500 mb-4">
         <a href="/" className="hover:underline">Home</a>
@@ -437,7 +437,7 @@ useEffect(() => {
 
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
-        <h1 className={`text-xl font-semibold ${isDark ? "text-white" : ""}`}>Images Library</h1>
+        <h1 className={`text-2xl font-semibold tracking-tight ${isDark ? "text-white" : ""}`}>Images Library</h1>
 
         <button
           onClick={() => setIsUploadOpen(true)}

@@ -404,7 +404,7 @@ export default function PendingPosts() {
           <div className="flex flex-wrap gap-4">
             <div className="flex-1 min-w-64">
               <input
-                className="w-full px-3 py-2 text-sm bg-white dark:bg-white/[0.04] border border-gray-300 dark:border-white/10 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white dark:focus:bg-gray-700 transition text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
+                className="w-full px-3 py-2 text-sm bg-white dark:bg-gray-800 border border-gray-300 dark:border-white/10 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white dark:focus:bg-gray-700 transition text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
                 placeholder="Search pending posts..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -414,7 +414,7 @@ export default function PendingPosts() {
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
-              className="px-3 py-2 text-sm bg-white dark:bg-white/[0.04] border border-gray-300 dark:border-white/10 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 text-gray-900 dark:text-white font-medium transition cursor-pointer"
+              className="px-3 py-2 text-sm bg-white dark:bg-gray-800 border border-gray-300 dark:border-white/10 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 text-gray-900 dark:text-white font-medium transition cursor-pointer"
             >
               <option value="All">All Types</option>
               <option value="article">Article</option>
@@ -427,7 +427,7 @@ export default function PendingPosts() {
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
-              className="px-3 py-2 text-sm bg-white dark:bg-white/[0.04] border border-gray-300 dark:border-white/10 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 text-gray-900 dark:text-white font-medium transition cursor-pointer"
+              className="px-3 py-2 text-sm bg-white dark:bg-gray-800 border border-gray-300 dark:border-white/10 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 text-gray-900 dark:text-white font-medium transition cursor-pointer"
             >
               <option value="All">All Categories</option>
               {categoryOptions.map((cat) => (
@@ -438,7 +438,7 @@ export default function PendingPosts() {
             <select
               value={filterAuthor}
               onChange={(e) => setFilterAuthor(e.target.value)}
-              className="px-3 py-2 text-sm bg-white dark:bg-white/[0.04] border border-gray-300 dark:border-white/10 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 text-gray-900 dark:text-white font-medium transition cursor-pointer"
+              className="px-3 py-2 text-sm bg-white dark:bg-gray-800 border border-gray-300 dark:border-white/10 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 text-gray-900 dark:text-white font-medium transition cursor-pointer"
             >
               <option value="All">All Authors</option>
               {availableAuthors.map((a) => (

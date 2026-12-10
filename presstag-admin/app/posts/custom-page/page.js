@@ -57,17 +57,17 @@ export default function CustomPagesListPage() {
     return path;
   };
 
-  const containerClass = isDark ? 'bg-gray-900 text-gray-100' : 'bg-gray-50 text-gray-900';
-  const cardClass = isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200';
+  const containerClass = isDark ? 'text-gray-100' : 'text-gray-900';
+  const cardClass = isDark ? 'bg-gray-900 border-white/10' : 'bg-white border-gray-200 shadow-sm';
   const btnClass = isDark ? 'bg-blue-600 hover:bg-blue-700' : 'bg-blue-500 hover:bg-blue-600';
 
   return (
     <div className={`${containerClass} min-h-screen`}>
-      <div className="max-w-6xl mx-auto p-6">
+      <div className="max-w-6xl mx-auto pt-2 pb-8">
         <div className={`rounded-xl border ${cardClass}`}>
           <div className="p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-gray-200/20">
             <div>
-              <h1 className="text-xl font-semibold">Custom Pages</h1>
+              <h1 className="text-2xl font-semibold tracking-tight">Custom Pages</h1>
               <div className={isDark ? 'text-sm text-gray-400' : 'text-sm text-gray-600'}>
                 Create About, Contact, Terms, Privacy pages and manage their SEO.
               </div>

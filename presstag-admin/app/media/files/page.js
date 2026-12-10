@@ -66,10 +66,10 @@ export default function FilesPage() {
   );
 
   return (
-    <div className="p-6">
+    <div className="pt-2 pb-8">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">Files</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Files</h1>
 
         <div className="flex gap-3">
           {/* Search */}

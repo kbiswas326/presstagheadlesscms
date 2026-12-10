@@ -410,14 +410,14 @@ export default function PublishedPosts() {
           <div className="flex flex-wrap gap-4">
             <div className="flex-1 min-w-64">
               <input
-                className="w-full px-3 py-2 text-sm bg-white dark:bg-white/[0.04] border border-gray-300 dark:border-white/10 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 text-sm bg-white dark:bg-gray-800 border border-gray-300 dark:border-white/10 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 dark:text-white"
                 placeholder="Search in current page..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
             <select value={filterType} onChange={(e) => setFilterType(e.target.value)}
-              className="px-3 py-2 text-sm bg-white dark:bg-white/[0.04] border border-gray-300 dark:border-white/10 rounded-lg shadow-sm text-gray-900 dark:text-white">
+              className="px-3 py-2 text-sm bg-white dark:bg-gray-800 border border-gray-300 dark:border-white/10 rounded-lg shadow-sm text-gray-900 dark:text-white">
               <option value="All">All Types</option>
               <option value="article">Article</option>
               <option value="video">Video</option>
@@ -426,14 +426,14 @@ export default function PublishedPosts() {
               <option value="live-blog">Live Blog</option>
             </select>
             <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)}
-              className="px-3 py-2 text-sm bg-white dark:bg-white/[0.04] border border-gray-300 dark:border-white/10 rounded-lg shadow-sm text-gray-900 dark:text-white">
+              className="px-3 py-2 text-sm bg-white dark:bg-gray-800 border border-gray-300 dark:border-white/10 rounded-lg shadow-sm text-gray-900 dark:text-white">
               <option value="All">All Categories</option>
               {categoryOptions.map(cat => (
                 <option key={cat._id} value={cat.slug}>{cat.name}</option>
               ))}
             </select>
             <select value={filterAuthor} onChange={(e) => setFilterAuthor(e.target.value)}
-              className="px-3 py-2 text-sm bg-white dark:bg-white/[0.04] border border-gray-300 dark:border-white/10 rounded-lg shadow-sm text-gray-900 dark:text-white">
+              className="px-3 py-2 text-sm bg-white dark:bg-gray-800 border border-gray-300 dark:border-white/10 rounded-lg shadow-sm text-gray-900 dark:text-white">
               <option value="All">All Authors</option>
               {availableAuthors.map(a => (
                 <option key={a._id} value={a._id}>{a.email ? `${a.name} — ${a.email}` : a.name}</option>

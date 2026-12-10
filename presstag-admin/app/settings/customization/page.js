@@ -474,17 +474,17 @@ export default function CustomizationPage() {
     }));
   };
 
-  const panel = `backdrop-blur-sm rounded-2xl shadow-sm transition-all duration-200 ${isDark ? 'bg-gray-800 border border-gray-700' : 'bg-white border border-gray-100'}`;
+  const panel = `rounded-xl shadow-sm transition-colors duration-200 ${isDark ? 'bg-gray-900 border border-white/10' : 'bg-white border border-gray-200'}`;
   const sectionTitle = `text-lg font-semibold mb-4 flex items-center gap-2 ${isDark ? 'text-white' : 'text-gray-900'}`;
   const label = `text-sm font-medium mb-1 block ${isDark ? 'text-gray-300' : 'text-gray-700'}`;
   const inputClass = `w-full px-4 py-2 rounded-lg border outline-none transition-all ${
     isDark 
-      ? 'bg-gray-700 border-gray-600 text-white focus:border-blue-500' 
+      ? 'bg-gray-800 border-white/10 text-white focus:border-blue-500' 
       : 'bg-gray-50 border-gray-200 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100'
   }`;
   const selectClass = `w-full px-4 py-2 rounded-lg border outline-none transition-all appearance-none ${
     isDark 
-      ? 'bg-gray-700 border-gray-600 text-white focus:border-blue-500' 
+      ? 'bg-gray-800 border-white/10 text-white focus:border-blue-500' 
       : 'bg-gray-50 border-gray-200 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100'
   }`;
   const checkboxClass = `w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer`;
@@ -501,48 +501,48 @@ export default function CustomizationPage() {
 ];
 
   return (
-    <div className={`min-h-screen transition-colors duration-200 ${isDark ? "bg-gray-900" : "bg-gray-50"} p-6`}>
+    <div className={`pt-2 pb-8 transition-colors duration-200`}>
       {/* Header */}
-      <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 p-6 ${panel}`}>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
-          <h1 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>Website Customization</h1>
-          <p className={`${isDark ? 'text-gray-400' : 'text-gray-500'} mt-1`}>Manage your website&apos;s layout, branding, and appearance</p>
+          <h1 className={`text-2xl font-semibold tracking-tight ${isDark ? 'text-white' : 'text-gray-900'}`}>Website Customization</h1>
+          <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'} mt-1`}>Manage your website&apos;s layout, branding, and appearance</p>
         </div>
         <button
           onClick={handleSaveSettings}
           disabled={isSaving}
-          className={`flex items-center gap-2 px-6 py-2.5 rounded-xl font-medium text-white transition-all shadow-lg hover:shadow-xl active:scale-95 ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white transition-colors shadow-sm ${
             isSaving ? 'bg-blue-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'
           }`}
         >
           {isSaving ? (
-            <RotateCcw className="animate-spin" size={20} />
+            <RotateCcw className="animate-spin" size={16} />
           ) : (
-            <Save size={20} />
+            <Save size={16} />
           )}
           {isSaving ? 'Saving...' : 'Save Changes'}
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Sidebar Navigation */}
         <div className="lg:col-span-3">
-          <div className={`${panel} p-4 sticky top-6`}>
-            <nav className="flex flex-col gap-2">
+          <div className={`${panel} p-2 sticky top-6`}>
+            <nav className="flex flex-col gap-0.5">
               {tabs.map(tab => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all ${
+                  className={`flex items-center gap-3 px-3 py-2 rounded-lg text-left text-sm transition-colors ${
                     activeTab === tab.id
-                      ? 'bg-blue-600 text-white shadow-md'
+                      ? isDark ? 'bg-white/[0.08] text-white font-semibold' : 'bg-blue-50 text-blue-700 font-semibold'
                       : isDark 
-                        ? 'text-gray-300 hover:bg-gray-700' 
-                        : 'text-gray-600 hover:bg-gray-100'
+                        ? 'text-gray-400 hover:bg-white/[0.04] hover:text-gray-200' 
+                        : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
                   }`}
                 >
                   {tab.icon}
-                  <span className="font-medium">{tab.label}</span>
+                  <span>{tab.label}</span>
                 </button>
               ))}
             </nav>
@@ -745,7 +745,7 @@ export default function CustomizationPage() {
     onClick={() => setShowFallbackImagePicker(true)}
     className={`flex items-center gap-2 px-4 py-2 rounded-lg border transition-all ${
       isDark 
-        ? 'bg-gray-700 border-gray-600 text-white hover:bg-gray-600' 
+        ? 'bg-gray-800 border-white/10 text-white hover:bg-gray-600' 
         : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100'
     }`}
   >

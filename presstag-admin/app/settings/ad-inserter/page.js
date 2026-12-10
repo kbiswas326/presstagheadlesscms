@@ -361,13 +361,13 @@ export default function AdInserterPage() {
   };
 
   // Styles
-  const cardClass = `p-6 rounded-xl border ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} shadow-sm`;
-  const inputClass = `w-full px-4 py-2 rounded-lg border ${isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-gray-50 border-gray-200 text-gray-900'} focus:ring-2 focus:ring-blue-500 outline-none transition-all`;
+  const cardClass = `p-6 rounded-xl border ${isDark ? 'bg-gray-900 border-white/10' : 'bg-white border-gray-200'} shadow-sm`;
+  const inputClass = `w-full px-3 py-2 rounded-lg border shadow-sm text-sm ${isDark ? 'bg-gray-800 border-white/10 text-white' : 'bg-white border-gray-300 text-gray-900'} focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-colors`;
   const labelClass = `block text-sm font-medium mb-1 ${isDark ? 'text-gray-300' : 'text-gray-700'}`;
   const btnClass = "px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2";
 
   return (
-    <div className={`min-h-screen p-8 ${isDark ? 'bg-gray-900 text-white' : 'bg-gray-50 text-gray-900'}`}>
+    <div className={`pt-2 pb-8 ${isDark ? 'text-white' : 'text-gray-900'}`}>
       <div className="max-w-6xl mx-auto">
         <div className={`${cardClass} mb-8`}>
           <div className="flex items-center justify-between mb-4">
@@ -543,7 +543,7 @@ export default function AdInserterPage() {
         {/* Modal */}
         {isModalOpen && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-                <div className={`w-full max-w-4xl rounded-2xl shadow-2xl ${isDark ? 'bg-gray-800' : 'bg-white'} max-h-[90vh] overflow-y-auto`}>
+                <div className={`w-full max-w-4xl rounded-xl shadow-2xl ${isDark ? 'bg-gray-800' : 'bg-white'} max-h-[90vh] overflow-y-auto`}>
                     <div className={`p-6 border-b ${isDark ? 'border-gray-700' : 'border-gray-100'} flex justify-between items-center sticky top-0 ${isDark ? 'bg-gray-800' : 'bg-white'} z-10`}>
                         <h2 className="text-xl font-bold">{editingAd ? 'Edit Ad Block' : 'New Ad Block'}</h2>
                         <button onClick={() => setIsModalOpen(false)} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full">

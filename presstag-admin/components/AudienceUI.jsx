@@ -9,7 +9,7 @@ export function useAudienceStyles() {
     isDark,
     page: `pt-2 pb-8 ${isDark ? 'text-white' : 'text-gray-900'}`,
     card: `p-5 rounded-xl border shadow-sm ${isDark ? 'bg-gray-900 border-white/10' : 'bg-white border-gray-200'}`,
-    input: `w-full px-3 py-2 rounded-lg border text-sm shadow-sm outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 ${isDark ? 'bg-white/[0.04] border-white/10 text-white placeholder-gray-500' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400'}`,
+    input: `w-full px-3 py-2 rounded-lg border text-sm shadow-sm outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 ${isDark ? 'bg-gray-800 border-white/10 text-white placeholder-gray-500' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400'}`,
     label: `block text-sm font-medium mb-1 ${isDark ? 'text-gray-300' : 'text-gray-700'}`,
     muted: isDark ? 'text-gray-400' : 'text-gray-500',
     border: isDark ? 'border-white/[0.06]' : 'border-gray-100',

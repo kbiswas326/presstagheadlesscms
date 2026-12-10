@@ -551,10 +551,10 @@ const getSelectedTagsText = () =>
   };
 
   // Modern UI helpers
-  const panel = `backdrop-blur-sm rounded-2xl shadow-md transition-colors duration-200 ${isDark ? 'bg-gray-800 border border-gray-700' : 'bg-white/80 ring-1 ring-gray-100'}`;
+  const panel = `rounded-xl shadow-sm transition-colors duration-200 ${isDark ? 'bg-gray-900 border border-white/10' : 'bg-white border border-gray-200'}`;
 
   return (
-    <div className={`min-h-screen transition-colors duration-200 ${isDark ? "bg-gray-900" : "bg-gradient-to-b from-slate-50 to-white"} p-6`}>
+    <div className={`min-h-screen transition-colors duration-200`}>
       {/* Top bar */}
       <div className={`flex items-center justify-between mb-6 p-4 ${panel}`}>
         <div className="flex items-center gap-4">
@@ -570,7 +570,7 @@ const getSelectedTagsText = () =>
         <div className="flex items-center gap-3">
           <button
             onClick={() => setShowPreview(true)}
-            className={`rounded-full border px-4 py-2 text-sm transition-colors ${isDark ? "border-gray-600 text-white hover:bg-gray-700" : "hover:bg-gray-50 text-gray-700"}`}
+            className={`rounded-lg border px-4 py-2 text-sm font-semibold shadow-sm whitespace-nowrap transition-colors ${isDark ? "border-gray-600 text-white hover:bg-gray-700" : "hover:bg-gray-50 text-gray-700"}`}
           >
             Preview
           </button>
@@ -617,7 +617,7 @@ const getSelectedTagsText = () =>
       setIsLoadingAction(false);
     }
   }}
-  className="flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-full hover:bg-gray-200"
+  className="flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap hover:bg-gray-200"
 >
   Save Draft
 </button>
@@ -648,7 +648,7 @@ const getSelectedTagsText = () =>
       setIsLoadingAction(false);
     }
   }}
-  className="px-5 py-2 rounded-full shadow border transition-colors"
+  className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm border whitespace-nowrap transition-colors"
   style={isDark ? { backgroundColor: 'transparent', color: 'white', borderColor: 'rgb(75 85 99)' } : { backgroundColor: 'white', color: 'rgb(24 94 253)', borderColor: 'rgb(24 94 253)' }}
 >
   Send for Approval
@@ -683,7 +683,7 @@ const getSelectedTagsText = () =>
                     setIsLoadingAction(false);
                   }
                 }}
-                className="px-5 py-2 rounded-full shadow border"
+                className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm border whitespace-nowrap"
                 style={{ backgroundColor: 'white', color: 'rgb(24 94 253)', borderColor: 'rgb(24 94 253)' }}
               >
                 Update
@@ -729,7 +729,7 @@ const getSelectedTagsText = () =>
                     setIsLoadingAction(false);
                   }
                 }}
-                className="px-5 py-2 rounded-full shadow"
+                className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm whitespace-nowrap"
                 style={{ backgroundColor: 'rgb(24 94 253)', color: 'white' }}
               >
                 Publish
@@ -812,7 +812,7 @@ const getSelectedTagsText = () =>
                       <label className={`text-xs font-medium mb-1 block ${isDark ? "text-gray-400" : "text-gray-500"}`}>Image Caption</label>
                       <input 
                         type="text" 
-                        className={`w-full p-2 text-sm rounded-lg border focus:outline-none focus:ring-1 focus:ring-blue-500 ${isDark ? "bg-gray-700 border-gray-600 text-white placeholder-gray-500" : "bg-gray-50 border-gray-200 text-gray-800 placeholder-gray-400"}`}
+                        className={`w-full p-2 text-sm rounded-lg border focus:outline-none focus:ring-1 focus:ring-blue-500 ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-500" : "bg-gray-50 border-gray-200 text-gray-800 placeholder-gray-400"}`}
                         placeholder="Add a caption for this image..."
                         value={featuredImage.caption || ''}
                         onChange={(e) => setFeaturedImage({ ...featuredImage, caption: e.target.value })}
@@ -831,7 +831,7 @@ const getSelectedTagsText = () =>
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Gallery Title</label>
                   <input
-                    className={`w-full mt-2 p-3 rounded-xl border shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-200 ${isDark ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400" : "border-gray-200"}`}
+                    className={`w-full mt-2 p-3 rounded-xl border shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-200 ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-400" : "border-gray-200"}`}
                     placeholder="Write the gallery title..."
                     value={title}
                     onChange={e => setTitle(e.target.value)}
@@ -844,7 +844,7 @@ const getSelectedTagsText = () =>
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>URL Slug</label>
                   <input
-                    className={`w-full mt-2 p-3 rounded-lg border font-mono text-sm shadow-inner ${isDark ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400" : "border-gray-100"}`}
+                    className={`w-full mt-2 p-3 rounded-lg border font-mono text-sm shadow-inner ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-400" : "border-gray-100"}`}
                     placeholder="gallery-url-slug"
                     value={slug}
                     onChange={e => setSlug(e.target.value)}
@@ -853,7 +853,7 @@ const getSelectedTagsText = () =>
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Summary</label>
                   <textarea
-                    className={`w-full mt-2 p-3 rounded-xl border h-28 resize-none shadow-sm ${isDark ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400" : "border-gray-100"}`}
+                    className={`w-full mt-2 p-3 rounded-xl border h-28 resize-none shadow-sm ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-400" : "border-gray-100"}`}
                     placeholder="Short summary..."
                     value={summary}
                     onChange={e => setSummary(e.target.value)}
@@ -884,25 +884,25 @@ const getSelectedTagsText = () =>
                           <img src={img.url} alt={img.altText || 'gallery'} className="w-full md:w-72 h-56 md:h-48 object-cover rounded-lg flex-shrink-0" />
                           <div className="flex-1 min-w-0">
                             <input
-                              className={`w-full p-3 rounded border text-base mb-3 font-bold ${isDark ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400" : "border-gray-200"}`}
+                              className={`w-full p-3 rounded border text-base mb-3 font-bold ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-400" : "border-gray-200"}`}
                               placeholder="Heading (optional)"
                               value={img.heading || ''}
                               onChange={e => updateImage(idx, { heading: e.target.value })}
                             />
                             <input
-                              className={`w-full p-3 rounded border text-base mb-3 ${isDark ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400" : "border-gray-200"}`}
+                              className={`w-full p-3 rounded border text-base mb-3 ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-400" : "border-gray-200"}`}
                               placeholder="Caption"
                               value={img.caption || ''}
                               onChange={e => updateImage(idx, { caption: e.target.value })}
                             />
                             <textarea
-                              className={`w-full p-3 rounded border text-base mb-3 resize-y min-h-48 ${isDark ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400" : "border-gray-200"}`}
+                              className={`w-full p-3 rounded border text-base mb-3 resize-y min-h-48 ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-400" : "border-gray-200"}`}
                               placeholder="Description (this will show under the photo on the website)..."
                               value={img.description}
                               onChange={e => updateImage(idx, { description: e.target.value })}
                             />
                             <input
-                              className={`w-full p-3 rounded border text-base ${isDark ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400" : "border-gray-200"}`}
+                              className={`w-full p-3 rounded border text-base ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-400" : "border-gray-200"}`}
                               placeholder="Alt text (for SEO)"
                               value={img.altText}
                               onChange={e => updateImage(idx, { altText: e.target.value })}
@@ -930,16 +930,16 @@ const getSelectedTagsText = () =>
                 <ExcludeFromHomepageToggle checked={excludeFromHomepage} onChange={setExcludeFromHomepage} isDark={isDark} />
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Publish Date</label>
-                  <input type="date" className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "border-gray-100"}`} value={publishDate} onChange={e => setPublishDate(e.target.value)} />
+                  <input type="date" className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "border-gray-100"}`} value={publishDate} onChange={e => setPublishDate(e.target.value)} />
                 </div>
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Publish Time</label>
-                  <input type="time" className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "border-gray-100"}`} value={publishTime} onChange={e => setPublishTime(e.target.value)} />
+                  <input type="time" className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "border-gray-100"}`} value={publishTime} onChange={e => setPublishTime(e.target.value)} />
                 </div>
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Author</label>
                   <div className="relative mt-2" ref={authorDropdownRef}>
-                    <button type="button" onClick={() => handleAuthorDropdownToggle(!showAuthorDropdown)} className={`w-full text-left p-2 rounded-lg border flex items-center justify-between ${isDark ? "bg-gray-700 border-gray-600 text-white" : "border-gray-100"}`}>
+                    <button type="button" onClick={() => handleAuthorDropdownToggle(!showAuthorDropdown)} className={`w-full text-left p-2 rounded-lg border flex items-center justify-between ${isDark ? "bg-gray-800 border-white/10 text-white" : "border-gray-100"}`}>
                       <span className={author ? 'text-gray-900' : 'text-gray-400'}>{author
   ? availableAuthors.find(a => a._id?.toString() === author)?.name
   : 'Select Author'}</span>
@@ -948,7 +948,7 @@ const getSelectedTagsText = () =>
                     {showAuthorDropdown && (
                       <div className={`absolute z-10 w-full mt-2 rounded-xl shadow-lg ring-1 ring-gray-100 overflow-hidden ${isDark ? "bg-gray-800 border border-gray-700" : "bg-white"}`}>
                         <div className="p-3 border-b">
-                          <input type="text" placeholder="Search authors..." value={authorSearch} onChange={e => setAuthorSearch(e.target.value)} className={`w-full p-2 rounded-md border ${isDark ? "bg-gray-700 border-gray-600 text-white" : ""}`} />
+                          <input type="text" placeholder="Search authors..." value={authorSearch} onChange={e => setAuthorSearch(e.target.value)} className={`w-full p-2 rounded-md border ${isDark ? "bg-gray-800 border-white/10 text-white" : ""}`} />
                         </div>
                         <div className="max-h-48 overflow-y-auto">
                           {filteredAuthors.length > 0 ? filteredAuthors.map((authorOption) => (
@@ -998,7 +998,7 @@ const getSelectedTagsText = () =>
                   <select
                     value={editor}
                     onChange={(e) => setEditor(e.target.value)}
-                    className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "border-gray-100"}`}
+                    className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "border-gray-100"}`}
                   >
                     <option value="">Same as author</option>
                     {availableAuthors.filter((u) => String(u._id) !== String(author)).map((u) => (
@@ -1009,14 +1009,14 @@ const getSelectedTagsText = () =>
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Categories</label>
                   <div className="relative mt-2" ref={categoriesDropdownRef}>
-                    <button onClick={() => handleCategoriesDropdownToggle(!showCategoriesDropdown)} className={`w-full text-left p-2 rounded-lg border flex items-center justify-between ${isDark ? "bg-gray-700 border-gray-600 text-white" : "border-gray-100"}`}>
+                    <button onClick={() => handleCategoriesDropdownToggle(!showCategoriesDropdown)} className={`w-full text-left p-2 rounded-lg border flex items-center justify-between ${isDark ? "bg-gray-800 border-white/10 text-white" : "border-gray-100"}`}>
                       <span className={categories.length > 0 ? 'text-gray-900' : 'text-gray-400'}>{getSelectedCategoriesText()}</span>
                       <ChevronDown size={16} />
                     </button>
                     {showCategoriesDropdown && (
                       <div className={`absolute z-10 w-full mt-2 rounded-xl shadow-lg ring-1 ring-gray-100 overflow-hidden ${isDark ? "bg-gray-800 border border-gray-700" : "bg-white"}`}>
                         <div className="p-3 border-b">
-                          <input type="text" placeholder="Search categories..." value={categorySearch} onChange={e => setCategorySearch(e.target.value)} className={`w-full p-2 rounded-md border ${isDark ? "bg-gray-700 border-gray-600 text-white" : ""}`} />
+                          <input type="text" placeholder="Search categories..." value={categorySearch} onChange={e => setCategorySearch(e.target.value)} className={`w-full p-2 rounded-md border ${isDark ? "bg-gray-800 border-white/10 text-white" : ""}`} />
                         </div>
                         <div className="max-h-48 overflow-y-auto">
                           {filteredCategories.length > 0 ? filteredCategories.map((category) => (
@@ -1046,7 +1046,7 @@ const getSelectedTagsText = () =>
                   <select
                     value={primaryCategory}
                     onChange={(e) => setPrimaryCategory(e.target.value)}
-                    className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "border-gray-100"}`}
+                    className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "border-gray-100"}`}
                     disabled={categories.length === 0}
                   >
                     <option value="">Select primary</option>
@@ -1062,14 +1062,14 @@ const getSelectedTagsText = () =>
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Tags</label>
                   <div className="relative mt-2" ref={tagsDropdownRef}>
-                    <button onClick={() => handleTagsDropdownToggle(!showTagsDropdown)} className={`w-full text-left p-2 rounded-lg border flex items-center justify-between ${isDark ? "bg-gray-700 border-gray-600 text-white" : "border-gray-100"}`}>
+                    <button onClick={() => handleTagsDropdownToggle(!showTagsDropdown)} className={`w-full text-left p-2 rounded-lg border flex items-center justify-between ${isDark ? "bg-gray-800 border-white/10 text-white" : "border-gray-100"}`}>
                       <span className={tags.length > 0 ? 'text-gray-900' : 'text-gray-400'}>{getSelectedTagsText()}</span>
                       <ChevronDown size={16} />
                     </button>
                     {showTagsDropdown && (
                       <div className={`absolute z-10 w-full mt-2 rounded-xl shadow-lg ring-1 ring-gray-100 overflow-hidden ${isDark ? "bg-gray-800 border border-gray-700" : "bg-white"}`}>
                         <div className="p-3 border-b">
-                          <input type="text" placeholder="Search tags..." value={tagSearch} onChange={(e) => setTagSearch(e.target.value)} className={`w-full p-2 rounded-md border ${isDark ? "bg-gray-700 border-gray-600 text-white" : ""}`} />
+                          <input type="text" placeholder="Search tags..." value={tagSearch} onChange={(e) => setTagSearch(e.target.value)} className={`w-full p-2 rounded-md border ${isDark ? "bg-gray-800 border-white/10 text-white" : ""}`} />
                         </div>
                         <div className="max-h-48 overflow-y-auto">
                           {filteredTags.length > 0 ? filteredTags.map((tag) => (
@@ -1095,7 +1095,7 @@ const getSelectedTagsText = () =>
                 </div>
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Meta Title</label>
-                  <input className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "border-gray-100"}`} value={metaTitle} onChange={e => setMetaTitle(e.target.value)} placeholder="Leave empty to use gallery title" />
+                  <input className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "border-gray-100"}`} value={metaTitle} onChange={e => setMetaTitle(e.target.value)} placeholder="Leave empty to use gallery title" />
                 </div>
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Meta Description</label>
@@ -1117,7 +1117,7 @@ const getSelectedTagsText = () =>
   value={keyword}
   onChange={(e) => setKeyword(e.target.value)}
   placeholder="Enter focus keyword"
-  className={`w-full mt-2 p-2 rounded-lg border text-sm focus:outline-none focus:ring-2 focus:ring-emerald-200 ${isDark ? "bg-gray-700 border-gray-600 text-white" : "border-gray-200"}`}
+  className={`w-full mt-2 p-2 rounded-lg border text-sm focus:outline-none focus:ring-2 focus:ring-emerald-200 ${isDark ? "bg-gray-800 border-white/10 text-white" : "border-gray-200"}`}
 />
 
             </div>
@@ -1160,13 +1160,13 @@ const getSelectedTagsText = () =>
       {showPreview && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
           <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setShowPreview(false)} />
-          <div className="relative z-10 w-full max-w-3xl bg-white rounded-2xl shadow-2xl overflow-hidden">
+          <div className="relative z-10 w-full max-w-3xl bg-white rounded-xl shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b">
               <h3 className="text-lg font-semibold">Gallery Preview</h3>
               <button onClick={() => setShowPreview(false)} className="p-2 rounded hover:bg-gray-100"><X size={18} /></button>
             </div>
             <div className="p-6 max-h-[70vh] overflow-y-auto">
-              <h1 className="text-2xl font-bold mb-2">{title || 'Untitled Gallery'}</h1>
+              <h1 className="text-2xl font-semibold tracking-tight mb-2">{title || 'Untitled Gallery'}</h1>
               <div className="text-gray-500 text-sm mb-4">{summary}</div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {images.map((img, idx) => (

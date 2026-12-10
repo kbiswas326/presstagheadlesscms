@@ -852,7 +852,7 @@ const handleUpdate = async () => {
     if (!value) setTagSearch('');
   };
 
-  const panel = 'bg-white/80 backdrop-blur-sm rounded-2xl shadow-md ring-1 ring-gray-100';
+  const panel = 'bg-white rounded-xl shadow-sm border border-gray-200';
 
   const getStatusColor = () => {
     if (liveStatus === 'live') return 'bg-green-500';
@@ -872,7 +872,7 @@ const sortedUpdates = [...updates].sort(
 );
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white p-6">
+    <div className="min-h-screen">
       {showMediaSelector && (
         <MediaImagesSelector
           onSelect={(image) => {
@@ -896,7 +896,7 @@ const sortedUpdates = [...updates].sort(
       )}
 
       {/* Top bar */}
-      <div className={`flex items-center justify-between mb-6 p-4 ${panel}`}>
+      <div className={`flex flex-wrap items-center justify-between gap-3 mb-6 p-4 ${panel}`}>
         <div className="flex items-center gap-4">
           <button 
   onClick={() => router.back()}
@@ -905,10 +905,10 @@ const sortedUpdates = [...updates].sort(
   <ArrowLeft size={18} />
   <span className="font-medium">Back</span>
 </button>
-          <div className="text-sm text-gray-500">Create / Edit Live Blog</div>
+          <div className="text-sm text-gray-500 whitespace-nowrap">Create / Edit Live Blog</div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-end gap-3">
           {/* Live controls styled like article topbar */}
 <div
   className={`flex items-center gap-2 rounded-full border px-3 py-1 ${
@@ -968,20 +968,20 @@ const sortedUpdates = [...updates].sort(
 
 {/* Helper hint */}
 {!hasEverBeenPublished && (
-  <p className="text-xs text-gray-500 mt-1">
+  <p className="text-xs text-gray-500 max-w-[11rem] leading-snug">
     Publish this live blog once to enable live status controls
   </p>
 )}
 
 
-          <button onClick={() => setShowPreview(true)} className="rounded-full border px-4 py-2 text-sm hover:bg-gray-50">Preview</button>
+          <button onClick={() => setShowPreview(true)} className="rounded-lg border px-4 py-2 text-sm font-semibold shadow-sm whitespace-nowrap hover:bg-gray-50">Preview</button>
 
-          <button onClick={handleSaveDraft} className="flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-full hover:bg-gray-200">Save Draft</button>
+          <button onClick={handleSaveDraft} className="flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap hover:bg-gray-200">Save Draft</button>
 
-          <button onClick={handleSendForApproval} className="px-5 py-2 rounded-full shadow border" style={{ backgroundColor: 'white', color: 'rgb(24 94 253)', borderColor: 'rgb(24 94 253)' }}>Send for Approval</button>
+          <button onClick={handleSendForApproval} className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm border whitespace-nowrap" style={{ backgroundColor: 'white', color: 'rgb(24 94 253)', borderColor: 'rgb(24 94 253)' }}>Send for Approval</button>
 
-          <button onClick={handleUpdate} className="px-5 py-2 rounded-full shadow border" style={{ backgroundColor: 'white', color: 'rgb(24 94 253)', borderColor: 'rgb(24 94 253)' }}>Update</button>
-          <button onClick={handlePublish} className="px-5 py-2 rounded-full shadow" style={{ backgroundColor: 'rgb(24 94 253)', color: 'white' }}>Publish</button>
+          <button onClick={handleUpdate} className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm border whitespace-nowrap" style={{ backgroundColor: 'white', color: 'rgb(24 94 253)', borderColor: 'rgb(24 94 253)' }}>Update</button>
+          <button onClick={handlePublish} className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm whitespace-nowrap" style={{ backgroundColor: 'rgb(24 94 253)', color: 'white' }}>Publish</button>
         </div>
       </div>
 
@@ -1039,7 +1039,7 @@ const sortedUpdates = [...updates].sort(
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Add title"
-                    className={`w-full mt-2 px-4 py-3 rounded-lg border focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all ${isDark ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400" : "bg-white border-gray-200 text-gray-900 placeholder-gray-400"}`}
+                    className={`w-full mt-2 px-4 py-3 rounded-lg border focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-400" : "bg-white border-gray-200 text-gray-900 placeholder-gray-400"}`}
                   />
                   <div className={`flex justify-between items-center mt-2 text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
                     <div>{title.length}/60 characters</div>
@@ -1054,7 +1054,7 @@ const sortedUpdates = [...updates].sort(
                     value={slug}
                     onChange={(e) => setSlug(e.target.value)}
                     placeholder="live-blog-url-slug"
-                    className={`w-full mt-2 p-3 rounded-lg border font-mono text-sm shadow-inner ${isDark ? "bg-gray-700 border-gray-600 text-gray-300" : "bg-gray-50 border-gray-200 text-gray-600"}`}
+                    className={`w-full mt-2 p-3 rounded-lg border font-mono text-sm shadow-inner ${isDark ? "bg-gray-800 border-white/10 text-gray-300" : "bg-gray-50 border-gray-200 text-gray-600"}`}
                   />
                 </div>
 
@@ -1064,7 +1064,7 @@ const sortedUpdates = [...updates].sort(
                     value={summary}
                     onChange={(e) => setSummary(e.target.value)}
                     placeholder="Short summary..."
-                    className={`w-full mt-2 p-3 rounded-xl border h-28 resize-none shadow-sm ${isDark ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400" : "bg-white border-gray-200 text-gray-900 placeholder-gray-400"}`}
+                    className={`w-full mt-2 p-3 rounded-xl border h-28 resize-none shadow-sm ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-400" : "bg-white border-gray-200 text-gray-900 placeholder-gray-400"}`}
                   />
                 </div>
 
@@ -1127,14 +1127,14 @@ const sortedUpdates = [...updates].sort(
                           placeholder="Alt text (SEO)"
                           value={featuredImage.altText || ''}
                           onChange={(e) => setFeaturedImage({ ...featuredImage, altText: e.target.value })}
-                          className={`text-xs w-full p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-gray-300" : "bg-gray-50 border-gray-200 text-gray-600"}`}
+                          className={`text-xs w-full p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-gray-300" : "bg-gray-50 border-gray-200 text-gray-600"}`}
                         />
                         <input
                           type="text"
                           placeholder="Image caption"
                           value={featuredImage.caption || ''}
                           onChange={(e) => setFeaturedImage({ ...featuredImage, caption: e.target.value })}
-                          className={`text-xs w-full p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-gray-300" : "bg-gray-50 border-gray-200 text-gray-600"}`}
+                          className={`text-xs w-full p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-gray-300" : "bg-gray-50 border-gray-200 text-gray-600"}`}
                         />
                       </div>
                     </div>
@@ -1207,12 +1207,12 @@ const sortedUpdates = [...updates].sort(
                 <ExcludeFromHomepageToggle checked={excludeFromHomepage} onChange={setExcludeFromHomepage} isDark={isDark} />
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Publish Date</label>
-                  <input type="date" className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-100 text-gray-900"}`} value={publishDate} onChange={(e) => setPublishDate(e.target.value)} />
+                  <input type="date" className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-100 text-gray-900"}`} value={publishDate} onChange={(e) => setPublishDate(e.target.value)} />
                 </div>
 
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Publish Time</label>
-                  <input type="time" className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-100 text-gray-900"}`} value={publishTime} onChange={(e) => setPublishTime(e.target.value)} />
+                  <input type="time" className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-100 text-gray-900"}`} value={publishTime} onChange={(e) => setPublishTime(e.target.value)} />
                 </div>
 
                 {/* AUTHOR */}
@@ -1300,7 +1300,7 @@ const sortedUpdates = [...updates].sort(
     <select
       value={editor}
       onChange={(e) => setEditor(e.target.value)}
-      className={`w-full p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-100 text-gray-900"}`}
+      className={`w-full p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-100 text-gray-900"}`}
     >
       <option value="">Same as author</option>
       {availableAuthors.filter((u) => String(u._id) !== String(author)).map((u) => (
@@ -1313,7 +1313,7 @@ const sortedUpdates = [...updates].sort(
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Categories</label>
                   <div className="relative mt-2" ref={categoriesDropdownRef}>
-                    <button onClick={() => handleCategoriesDropdownToggle(!showCategoriesDropdown)} className={`w-full text-left p-2 rounded-lg border flex items-center justify-between ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-100 text-gray-900"}`}>
+                    <button onClick={() => handleCategoriesDropdownToggle(!showCategoriesDropdown)} className={`w-full text-left p-2 rounded-lg border flex items-center justify-between ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-100 text-gray-900"}`}>
                       <span className={categories.length > 0 ? (isDark ? "text-white" : "text-gray-900") : "text-gray-400"}>{getSelectedCategoriesText()}</span>
                       <ChevronDown size={16} />
                     </button>
@@ -1352,7 +1352,7 @@ const sortedUpdates = [...updates].sort(
                 <select
                   value={primaryCategory}
                   onChange={(e) => setPrimaryCategory(e.target.value)}
-                  className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-100 text-gray-900"}`}
+                  className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-100 text-gray-900"}`}
                   disabled={categories.length === 0}
                 >
                   <option value="">Select primary</option>
@@ -1369,7 +1369,7 @@ const sortedUpdates = [...updates].sort(
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Tags</label>
                   <div className="relative mt-2" ref={tagsDropdownRef}>
-                    <button onClick={() => handleTagsDropdownToggle(!showTagsDropdown)} className={`w-full text-left p-2 rounded-lg border flex items-center justify-between ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-100 text-gray-900"}`}>
+                    <button onClick={() => handleTagsDropdownToggle(!showTagsDropdown)} className={`w-full text-left p-2 rounded-lg border flex items-center justify-between ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-100 text-gray-900"}`}>
                       <span className={tags.length > 0 ? (isDark ? "text-white" : "text-gray-900") : "text-gray-400"}>{getSelectedTagsText()}</span>
                       <ChevronDown size={16} />
                     </button>
@@ -1405,18 +1405,18 @@ const sortedUpdates = [...updates].sort(
 
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Meta Title</label>
-                  <input className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-100 text-gray-900"}`} value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)} placeholder="Leave empty to use live blog title" />
+                  <input className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-100 text-gray-900"}`} value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)} placeholder="Leave empty to use live blog title" />
                 </div>
 
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Meta Description</label>
-                  <textarea className={`w-full mt-2 p-3 rounded-lg border h-24 ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-100 text-gray-900"}`} value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} placeholder="SEO meta description..." />
+                  <textarea className={`w-full mt-2 p-3 rounded-lg border h-24 ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-100 text-gray-900"}`} value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} placeholder="SEO meta description..." />
                   <div className={`text-xs mt-1 ${isDark ? "text-gray-400" : "text-gray-500"}`}>{metaDescription.length}/160 characters</div>
                 </div>
 
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Schema (JSON-LD)</label>
-                  <textarea className={`w-full mt-2 p-3 rounded-lg border h-32 font-mono ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-100 text-gray-900"}`} value={schema} onChange={(e) => setSchema(e.target.value)} placeholder='{"@context":"https://schema.org", "@type":"LiveBlogPosting"...}' />
+                  <textarea className={`w-full mt-2 p-3 rounded-lg border h-32 font-mono ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-100 text-gray-900"}`} value={schema} onChange={(e) => setSchema(e.target.value)} placeholder='{"@context":"https://schema.org", "@type":"LiveBlogPosting"...}' />
                 </div>
               </div>
             )}
@@ -1599,7 +1599,7 @@ const sortedUpdates = [...updates].sort(
 
             <div className="mb-4">
               <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Focus Keyword</label>
-              <input className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-100 text-gray-900"}`} placeholder="Enter keyword..." value={keyword} onChange={(e) => setKeyword(e.target.value)} />
+              <input className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-100 text-gray-900"}`} placeholder="Enter keyword..." value={keyword} onChange={(e) => setKeyword(e.target.value)} />
             </div>
 
             <div className={`mb-6 p-4 rounded-lg shadow-inner ${isDark ? "bg-gray-800" : "bg-white"}`}>
@@ -1646,7 +1646,7 @@ const sortedUpdates = [...updates].sort(
       {showPreview && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
           <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setShowPreview(false)} />
-          <div className="relative z-10 w-full max-w-4xl bg-white rounded-2xl shadow-2xl overflow-hidden">
+          <div className="relative z-10 w-full max-w-4xl bg-white rounded-xl shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b">
               <h3 className="text-lg font-semibold">Live Blog Preview</h3>
               <button onClick={() => setShowPreview(false)} className="p-2 rounded hover:bg-gray-100"><X size={18} /></button>
@@ -1676,7 +1676,7 @@ const sortedUpdates = [...updates].sort(
 
               <div className="flex items-center gap-3 mb-4">
                 <span className={`${getStatusColor()} text-white text-xs px-3 py-1 rounded-full font-bold animate-pulse`}>{getStatusText()}</span>
-                <h1 className="text-3xl font-bold">{title || 'Untitled Live Blog'}</h1>
+                <h1 className="text-2xl font-semibold tracking-tight">{title || 'Untitled Live Blog'}</h1>
               </div>
 
               <div className="flex items-center gap-4 text-sm text-gray-500 mb-4">

@@ -1070,7 +1070,7 @@ export default function ArticleEditorPage() {
   const isImmersiveCanvas = isWritingMode;
   const tinyMceApiKey = process.env.NEXT_PUBLIC_TINYMCE_API_KEY || '8m2pony3qhnn3my1l3lr6czqoxm5uft2e82uymu7851l7sb6';
   const tinyMceScriptSrc = `https://cdn.tiny.cloud/1/${tinyMceApiKey}/tinymce/7/tinymce.min.js`;
-  const panel = `backdrop-blur-sm rounded-2xl shadow-md transition-colors duration-200 ${isDark ? 'bg-gray-800 border border-gray-700' : 'bg-white/80 ring-1 ring-gray-100'}`;
+  const panel = `rounded-xl shadow-sm transition-colors duration-200 ${isDark ? 'bg-gray-900 border border-white/10' : 'bg-white border border-gray-200'}`;
   const contentShell = isImmersiveCanvas
     ? `space-y-4 rounded-[28px] border p-4 md:p-5 ${isDark ? 'border-gray-700 bg-gray-800/85 shadow-none' : 'border-white/80 bg-white/92 shadow-xl shadow-slate-200/60'}`
     : `${panel} p-6 space-y-6`;
@@ -1122,7 +1122,7 @@ export default function ArticleEditorPage() {
   };
 
   return (
-    <div className={`min-h-screen overflow-x-hidden transition-colors duration-200 ${isDark ? "bg-gray-900" : "bg-gradient-to-b from-slate-50 to-white"} ${isImmersiveCanvas ? 'p-3 md:p-4' : 'p-6'}`}>
+    <div className={`min-h-screen overflow-x-hidden transition-colors duration-200 ${isImmersiveCanvas ? 'p-3 md:p-4' : ''}`}>
       
       {/* Top bar */}
       <div className={`flex flex-wrap items-center justify-between gap-3 ${isImmersiveCanvas ? 'sticky top-3 z-30 mb-4 px-4 py-3 md:px-5' : 'mb-6 p-4'} ${panel}`}>
@@ -1157,7 +1157,7 @@ export default function ArticleEditorPage() {
             <>
               <button
                 onClick={toggleWritingMode}
-                className={`inline-flex items-center gap-2 rounded-full border transition-colors px-4 py-2 text-sm ${isDark ? "border-gray-600 text-gray-200 hover:bg-gray-700" : "border-gray-200 text-gray-700 hover:bg-gray-50"}`}
+                className={`inline-flex items-center gap-2 rounded-lg border shadow-sm transition-colors px-4 py-2 text-sm font-semibold whitespace-nowrap ${isDark ? "border-gray-600 text-gray-200 hover:bg-gray-700" : "border-gray-200 text-gray-700 hover:bg-gray-50"}`}
               >
                 {isWritingMode ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
                 {isWritingMode ? 'Exit Focus' : 'Focus Mode'}
@@ -1165,7 +1165,7 @@ export default function ArticleEditorPage() {
 
               <button
                 onClick={() => setShowPreview(true)}
-                className={`rounded-full border transition-colors px-4 py-2 text-sm ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-700" : "hover:bg-gray-50 text-gray-700"}`}
+                className={`rounded-lg border shadow-sm transition-colors px-4 py-2 text-sm font-semibold whitespace-nowrap ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-700" : "hover:bg-gray-50 text-gray-700"}`}
               >
                 Preview
               </button>
@@ -1173,7 +1173,7 @@ export default function ArticleEditorPage() {
               <button
                 onClick={handleSaveDraft}
                 disabled={isLoading}
-                className={`flex items-center gap-2 rounded-full disabled:opacity-50 disabled:cursor-not-allowed transition-colors px-4 py-2 ${isDark ? "bg-gray-700 text-gray-200 hover:bg-gray-600" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}
+                className={`flex items-center gap-2 rounded-lg text-sm font-semibold whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed transition-colors px-4 py-2 ${isDark ? "bg-gray-700 text-gray-200 hover:bg-gray-600" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}
               >
                 {isLoading ? 'Saving...' : 'Save Draft'}
               </button>
@@ -1184,7 +1184,7 @@ export default function ArticleEditorPage() {
             <button
               onClick={handleSendForApproval}
               disabled={isLoading}
-              className="px-5 py-2 rounded-full shadow border disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm border whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
               style={{
                 backgroundColor: isDark ? "#1f2937" : "white",
                 color: isDark ? "#60a5fa" : "rgb(24 94 253)",
@@ -1211,7 +1211,7 @@ export default function ArticleEditorPage() {
                 <button
                   onClick={handleUpdate}
                   disabled={isLoading}
-                  className="px-5 py-2 rounded-full shadow border disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm border whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
                   style={{
                     backgroundColor: isDark ? "#1f2937" : "white",
                     color: isDark ? "#60a5fa" : "rgb(24 94 253)",
@@ -1226,7 +1226,7 @@ export default function ArticleEditorPage() {
                 <button
                   onClick={handlePublish}
                   disabled={isLoading}
-                  className="px-5 py-2 rounded-full shadow disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
                   style={{
                     backgroundColor: "rgb(24 94 253)",
                     color: "white"
@@ -1295,7 +1295,7 @@ export default function ArticleEditorPage() {
                     <div>
                       <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Title</label>
                       <input
-                        className={`w-full mt-2 p-3 rounded-xl border shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-200 ${isDark ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400" : "bg-white border-gray-200 text-gray-900"}`}
+                        className={`w-full mt-2 p-3 rounded-xl border shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-200 ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-400" : "bg-white border-gray-200 text-gray-900"}`}
                         placeholder="Write the title..."
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
@@ -1309,7 +1309,7 @@ export default function ArticleEditorPage() {
                     <div>
                       <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>URL Slug</label>
                       <input
-                        className={`w-full mt-2 p-3 rounded-lg border font-mono text-sm shadow-inner ${isDark ? "bg-gray-700 border-gray-600 text-gray-300" : "bg-white border-gray-100 text-gray-900"}`}
+                        className={`w-full mt-2 p-3 rounded-lg border font-mono text-sm shadow-inner ${isDark ? "bg-gray-800 border-white/10 text-gray-300" : "bg-white border-gray-100 text-gray-900"}`}
                         placeholder="video-url-slug"
                         value={slug}
                         onChange={(e) => setSlug(e.target.value)}
@@ -1319,7 +1319,7 @@ export default function ArticleEditorPage() {
                     <div>
                       <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Summary</label>
                       <textarea
-                        className={`w-full mt-2 p-3 rounded-xl border h-28 resize-none shadow-sm ${isDark ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400" : "bg-white border-gray-100 text-gray-900"}`}
+                        className={`w-full mt-2 p-3 rounded-xl border h-28 resize-none shadow-sm ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-400" : "bg-white border-gray-100 text-gray-900"}`}
                         placeholder="Short summary..."
                         value={summary}
                         onChange={(e) => setSummary(e.target.value)}
@@ -1356,7 +1356,7 @@ export default function ArticleEditorPage() {
                             <label className={`text-xs font-medium mb-1 block ${isDark ? "text-gray-400" : "text-gray-500"}`}>Image Caption</label>
                             <input
                               type="text"
-                              className={`w-full p-2 text-sm rounded-lg border focus:outline-none focus:ring-1 focus:ring-blue-500 ${isDark ? "bg-gray-700 border-gray-600 text-white placeholder-gray-500" : "bg-gray-50 border-gray-200 text-gray-800 placeholder-gray-400"}`}
+                              className={`w-full p-2 text-sm rounded-lg border focus:outline-none focus:ring-1 focus:ring-blue-500 ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-500" : "bg-gray-50 border-gray-200 text-gray-800 placeholder-gray-400"}`}
                               placeholder="Add a caption for this image..."
                               value={featuredImage.caption || ''}
                               onChange={(e) => setFeaturedImage({ ...featuredImage, caption: e.target.value })}
@@ -1395,18 +1395,18 @@ export default function ArticleEditorPage() {
                 <ReadAlsoPicker value={readAlso} onChange={setReadAlso} isDark={isDark} postId={postId} tags={tags} content={content} />
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Publish Date</label>
-                  <input type="date" className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-100 text-gray-900"}`} value={publishDate} onChange={(e) => setPublishDate(e.target.value)} />
+                  <input type="date" className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-100 text-gray-900"}`} value={publishDate} onChange={(e) => setPublishDate(e.target.value)} />
                 </div>
 
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Publish Time</label>
-                  <input type="time" className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-100 text-gray-900"}`} value={publishTime} onChange={(e) => setPublishTime(e.target.value)} />
+                  <input type="time" className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-100 text-gray-900"}`} value={publishTime} onChange={(e) => setPublishTime(e.target.value)} />
                 </div>
 
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Author</label>
                   <div className="relative mt-2" ref={authorDropdownRef}>
-                    <button type="button" onClick={() => handleAuthorDropdownToggle(!showAuthorDropdown)} className={`w-full text-left p-2 rounded-lg border flex items-center justify-between ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-100 text-gray-900"}`}>
+                    <button type="button" onClick={() => handleAuthorDropdownToggle(!showAuthorDropdown)} className={`w-full text-left p-2 rounded-lg border flex items-center justify-between ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-100 text-gray-900"}`}>
                       <span className={author ? (isDark ? 'text-white' : 'text-gray-900') : 'text-gray-400'}>{author ? (availableAuthors.find(a => a.id === author)?.name || 'Select Author') : 'Select Author'}</span>
                       <ChevronDown size={16} />
                     </button>
@@ -1414,7 +1414,7 @@ export default function ArticleEditorPage() {
                     {showAuthorDropdown && (
                       <div className={`absolute z-10 w-full mt-2 rounded-xl shadow-lg ring-1 overflow-hidden ${isDark ? "bg-gray-800 ring-gray-700" : "bg-white ring-gray-100"}`}>
                         <div className={`p-3 border-b ${isDark ? "border-gray-700" : "border-gray-200"}`}>
-                          <input type="text" placeholder="Search authors..." value={authorSearch} onChange={(e) => setAuthorSearch(e.target.value)} className={`w-full p-2 rounded-md border ${isDark ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400" : "bg-white border-gray-200 text-gray-900"}`} />
+                          <input type="text" placeholder="Search authors..." value={authorSearch} onChange={(e) => setAuthorSearch(e.target.value)} className={`w-full p-2 rounded-md border ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-400" : "bg-white border-gray-200 text-gray-900"}`} />
                         </div>
                         <div className="max-h-48 overflow-y-auto">
                           {authorsLoading ? (
@@ -1456,7 +1456,7 @@ export default function ArticleEditorPage() {
                     <select
                       value={editor}
                       onChange={(e) => setEditor(e.target.value)}
-                      className={`w-full p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-100 text-gray-900"}`}
+                      className={`w-full p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-100 text-gray-900"}`}
                     >
                       <option value="">Same as author</option>
                       {availableAuthors.filter((u) => String(u.id) !== String(author)).map((u) => (
@@ -1472,7 +1472,7 @@ export default function ArticleEditorPage() {
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Categories</label>
                   <div className="relative mt-2" ref={categoriesDropdownRef}>
-                    <button onClick={() => handleCategoriesDropdownToggle(!showCategoriesDropdown)} className={`w-full text-left p-2 rounded-lg border flex items-center justify-between ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-100 text-gray-900"}`}>
+                    <button onClick={() => handleCategoriesDropdownToggle(!showCategoriesDropdown)} className={`w-full text-left p-2 rounded-lg border flex items-center justify-between ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-100 text-gray-900"}`}>
                       <span className={categories.length > 0 ? (isDark ? 'text-white' : 'text-gray-900') : 'text-gray-400'}>{getSelectedCategoriesText()}</span>
                       <ChevronDown size={16} />
                     </button>
@@ -1480,7 +1480,7 @@ export default function ArticleEditorPage() {
                     {showCategoriesDropdown && (
                       <div className={`absolute z-10 w-full mt-2 rounded-xl shadow-lg ring-1 overflow-hidden ${isDark ? "bg-gray-800 ring-gray-700" : "bg-white ring-gray-100"}`}>
                         <div className={`p-3 border-b ${isDark ? "border-gray-700" : "border-gray-200"}`}>
-                          <input type="text" placeholder="Search categories..." value={categorySearch} onChange={(e) => setCategorySearch(e.target.value)} className={`w-full p-2 rounded-md border ${isDark ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400" : "bg-white border-gray-200 text-gray-900"}`} />
+                          <input type="text" placeholder="Search categories..." value={categorySearch} onChange={(e) => setCategorySearch(e.target.value)} className={`w-full p-2 rounded-md border ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-400" : "bg-white border-gray-200 text-gray-900"}`} />
                         </div>
                         <div className="max-h-48 overflow-y-auto">
                           {filteredCategories.length > 0 ? filteredCategories.map((category) => (
@@ -1511,7 +1511,7 @@ export default function ArticleEditorPage() {
                   <select
                     value={primaryCategory}
                     onChange={(e) => setPrimaryCategory(e.target.value)}
-                    className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-100 text-gray-900"}`}
+                    className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-100 text-gray-900"}`}
                     disabled={categories.length === 0}
                   >
                     <option value="">Select primary</option>
@@ -1528,7 +1528,7 @@ export default function ArticleEditorPage() {
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Tags</label>
                   <div className="relative mt-2" ref={tagsDropdownRef}>
-                    <button onClick={() => handleTagsDropdownToggle(!showTagsDropdown)} className={`w-full text-left p-2 rounded-lg border flex items-center justify-between ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-100 text-gray-900"}`}>
+                    <button onClick={() => handleTagsDropdownToggle(!showTagsDropdown)} className={`w-full text-left p-2 rounded-lg border flex items-center justify-between ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-100 text-gray-900"}`}>
                       <span className={tags.length > 0 ? (isDark ? 'text-white' : 'text-gray-900') : 'text-gray-400'}>{getSelectedTagsText()}</span>
                       <ChevronDown size={16} />
                     </button>
@@ -1536,7 +1536,7 @@ export default function ArticleEditorPage() {
                     {showTagsDropdown && (
                       <div className={`absolute z-10 w-full mt-2 rounded-xl shadow-lg ring-1 overflow-hidden ${isDark ? "bg-gray-800 ring-gray-700" : "bg-white ring-gray-100"}`}>
                         <div className={`p-3 border-b ${isDark ? "border-gray-700" : "border-gray-200"}`}>
-                          <input type="text" placeholder="Search tags..." value={tagSearch} onChange={(e) => setTagSearch(e.target.value)} className={`w-full p-2 rounded-md border ${isDark ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400" : "bg-white border-gray-200 text-gray-900"}`} />
+                          <input type="text" placeholder="Search tags..." value={tagSearch} onChange={(e) => setTagSearch(e.target.value)} className={`w-full p-2 rounded-md border ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-400" : "bg-white border-gray-200 text-gray-900"}`} />
                         </div>
                         <div className="max-h-48 overflow-y-auto">
                           {filteredTags.length > 0 ? filteredTags.map((tag) => (
@@ -1564,18 +1564,18 @@ export default function ArticleEditorPage() {
 
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Meta Title</label>
-                  <input className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-100 text-gray-900"}`} value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)} placeholder="Leave empty to use video title" />
+                  <input className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-100 text-gray-900"}`} value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)} placeholder="Leave empty to use video title" />
                 </div>
 
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Meta Description</label>
-                  <textarea className={`w-full mt-2 p-3 rounded-lg border h-24 ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-100 text-gray-900"}`} value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} placeholder="SEO meta description..." />
+                  <textarea className={`w-full mt-2 p-3 rounded-lg border h-24 ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-100 text-gray-900"}`} value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} placeholder="SEO meta description..." />
                   <div className={`text-xs mt-1 ${isDark ? "text-gray-400" : "text-gray-500"}`}>{metaDescription.length}/160 characters</div>
                 </div>
 
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Schema (JSON-LD)</label>
-                  <textarea className={`w-full mt-2 p-3 rounded-lg border h-32 font-mono ${isDark ? "bg-gray-700 border-gray-600 text-gray-300" : "bg-white border-gray-100 text-gray-900"}`} value={schema} onChange={(e) => setSchema(e.target.value)} />
+                  <textarea className={`w-full mt-2 p-3 rounded-lg border h-32 font-mono ${isDark ? "bg-gray-800 border-white/10 text-gray-300" : "bg-white border-gray-100 text-gray-900"}`} value={schema} onChange={(e) => setSchema(e.target.value)} />
                 </div>
               </div>
             )}
@@ -1614,10 +1614,10 @@ export default function ArticleEditorPage() {
 
             <div className="mb-4">
               <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Focus Keyword</label>
-              <input className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-700 border-gray-600 text-white" : "bg-white border-gray-100 text-gray-900"}`} placeholder="Enter keyword" value={keyword} onChange={(e) => setKeyword(e.target.value)} />
+              <input className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-100 text-gray-900"}`} placeholder="Enter keyword" value={keyword} onChange={(e) => setKeyword(e.target.value)} />
             </div>
 
-            <div className={`mb-6 rounded-2xl p-4 shadow-inner ${isDark ? "bg-gray-700/50" : "bg-white"}`}>
+            <div className={`mb-6 rounded-xl p-4 shadow-inner ${isDark ? "bg-gray-700/50" : "bg-white"}`}>
               <h3 className={`font-medium text-sm mb-3 ${isDark ? "text-gray-400" : "text-gray-500"}`}>SEO Score</h3>
               <div className="flex items-center gap-4">
                 <div className={`w-20 h-20 rounded-full flex items-center justify-center ${isDark ? "bg-gray-800" : "bg-gray-100"}`}>
@@ -1642,7 +1642,7 @@ export default function ArticleEditorPage() {
               <h3 className={`font-medium mb-3 ${isDark ? "text-white" : ""}`}>SEO Checklist</h3>
               <div className="space-y-3">
                 {seoChecks.map((check, i) => (
-                  <div key={i} className={`flex items-start gap-3 rounded-2xl border p-3 ${isDark ? 'border-gray-700/70 bg-gray-800/60' : 'border-slate-200 bg-white/80'}`}>
+                  <div key={i} className={`flex items-start gap-3 rounded-xl border p-3 ${isDark ? 'border-gray-700/70 bg-gray-800/60' : 'border-slate-200 bg-white/80'}`}>
                     {check.status === 'success' && <CheckCircle2 size={18} className="text-green-600 mt-0.5" />}
                     {check.status === 'warning' && <AlertCircle size={18} className="text-yellow-500 mt-0.5" />}
                     {check.status === 'error' && <XCircle size={18} className="text-red-600 mt-0.5" />}
@@ -1714,7 +1714,7 @@ export default function ArticleEditorPage() {
       {showPreview && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowPreview(false)} />
-          <div className={`relative z-10 w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden ${isDark ? "bg-gray-800 text-white" : "bg-white text-gray-900"}`}>
+          <div className={`relative z-10 w-full max-w-4xl rounded-xl shadow-2xl overflow-hidden ${isDark ? "bg-gray-800 text-white" : "bg-white text-gray-900"}`}>
             <div className={`flex items-center justify-between p-4 border-b ${isDark ? "border-gray-700" : "border-gray-200"}`}>
               <h3 className="text-lg font-semibold">Article Preview</h3>
               <button onClick={() => setShowPreview(false)} className={`p-2 rounded ${isDark ? "hover:bg-gray-700" : "hover:bg-gray-100"}`}><X size={18} /></button>
@@ -1739,7 +1739,7 @@ export default function ArticleEditorPage() {
                 )}
               </div>
 
-              <h1 className="text-3xl font-bold mb-4">{title || 'Untitled Article'}</h1>
+              <h1 className="text-2xl font-semibold tracking-tight mb-4">{title || 'Untitled Article'}</h1>
 
               <div className={`flex items-center gap-4 text-sm mb-4 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
                 {author && <span>By {availableAuthors.find(a => a.id === author)?.name || author}</span>}

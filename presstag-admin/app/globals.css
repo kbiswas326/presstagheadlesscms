@@ -16,6 +16,11 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* Native controls (select menus, date pickers, scrollbars) follow dark mode. */
+  .dark {
+    color-scheme: dark;
+  }
+
   ::selection {
     background-color: rgb(37 99 235 / 0.18);
   }
