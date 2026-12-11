@@ -225,7 +225,7 @@ export default function Sidebar() {
 
   return (
     <aside
-      className={`${theme.bg} ${theme.text} h-full flex flex-col flex-shrink-0 transition-all duration-300 ease-in-out border-r ${theme.border} ${
+      className={`admin-sidebar ${theme.bg} ${theme.text} h-full flex flex-col flex-shrink-0 transition-all duration-300 ease-in-out border-r ${theme.border} ${
         collapsed ? "w-16" : "w-64"
       }`}
     >

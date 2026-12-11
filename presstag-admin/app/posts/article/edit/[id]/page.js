@@ -116,6 +116,17 @@ export default function ArticleEditorPage() {
   const [availableTags, setAvailableTags] = useState([]);
   const [authorsLoading, setAuthorsLoading] = useState(true);
 
+  // Writing view: switch the editor's look and height in place, so TinyMCE is
+  // not reloaded and the text, cursor and undo history stay as they are.
+  const tinyEditorRef = useRef(null);
+  useEffect(() => {
+    const ed = tinyEditorRef.current;
+    if (!ed || !ed.getBody || !ed.getBody()) return;
+    ed.getBody().classList.toggle('pt-writing-view', isWritingMode);
+    const box = ed.getContainer && ed.getContainer();
+    if (box) box.style.height = isWritingMode ? 'calc(100vh - 200px)' : '';
+  }, [isWritingMode]);
+
   useEffect(() => {
     const originalOverflow = document.body.style.overflow;
     if (isWritingMode) {
@@ -1072,10 +1083,10 @@ export default function ArticleEditorPage() {
   const tinyMceScriptSrc = `https://cdn.tiny.cloud/1/${tinyMceApiKey}/tinymce/7/tinymce.min.js`;
   const panel = `rounded-xl shadow-sm transition-colors duration-200 ${isDark ? 'bg-gray-900 border border-white/10' : 'bg-white border border-gray-200'}`;
   const contentShell = isImmersiveCanvas
-    ? `space-y-4 rounded-[28px] border p-4 md:p-5 ${isDark ? 'border-gray-700 bg-gray-800/85 shadow-none' : 'border-white/80 bg-white/92 shadow-xl shadow-slate-200/60'}`
+    ? 'max-w-4xl mx-auto space-y-4'
     : `${panel} p-6 space-y-6`;
   const editorFrame = isImmersiveCanvas
-    ? `overflow-hidden rounded-[24px] border ${isDark ? 'border-gray-700 shadow-none' : 'border-slate-200 shadow-lg shadow-slate-200/70'}`
+    ? `overflow-hidden rounded-xl border shadow-sm ${isDark ? 'border-white/10' : 'border-gray-200'}`
     : `rounded-lg overflow-hidden border ${isDark ? "border-gray-600" : "border-gray-200"}`;
   const editorInit = {
     height: isImmersiveCanvas ? 1120 : isExpandedCanvas ? 880 : 720,
@@ -1101,9 +1112,8 @@ export default function ArticleEditorPage() {
       { title: 'Sponsored', text: 'Sponsored', value: 'sponsored' },
     ],
     block_formats: 'Paragraph=p;Heading 1=h1;Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5',
-    content_style: isImmersiveCanvas
-      ? 'body { font-family: Georgia, Cambria, "Times New Roman", Times, serif; font-size: 21px; line-height: 1.9; color: #1f2937; max-width: 860px; margin: 0 auto; padding: 48px 40px 220px; background: #fcfcfb; } p { margin: 0 0 1.1em; } h1, h2, h3, h4, h5 { font-family: Georgia, Cambria, "Times New Roman", Times, serif; line-height: 1.15; margin: 1.5em 0 0.6em; } h1 { font-size: 2.5em; } h2 { font-size: 1.7em; } figure { margin: 1.4em 0; padding: 0; text-align: center; } figure img { max-width: 100%; height: auto; } figure figcaption { font-style: italic; color: #666; margin-top: 0.5em; font-size: 0.9em; }'
-      : 'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.6; } h1 { font-size: 2em; }',
+    content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.6; } h1 { font-size: 2em; } ' +
+      'body.pt-writing-view { font-family: Georgia, Cambria, "Times New Roman", Times, serif; font-size: 20px; line-height: 1.8; max-width: 720px; margin: 0 auto; padding: 40px 32px 200px; } body.pt-writing-view h1, body.pt-writing-view h2, body.pt-writing-view h3, body.pt-writing-view h4 { line-height: 1.2; margin: 1.4em 0 0.5em; }',
     image_caption: true,
     image_title: true,
     browser_spellcheck: true,
@@ -1125,7 +1135,7 @@ export default function ArticleEditorPage() {
     <div className={`min-h-screen overflow-x-hidden transition-colors duration-200 ${isImmersiveCanvas ? 'p-3 md:p-4' : ''}`}>
       
       {/* Top bar */}
-      <div className={`flex flex-wrap items-center justify-between gap-3 ${isImmersiveCanvas ? 'sticky top-3 z-30 mb-4 px-4 py-3 md:px-5' : 'mb-6 p-4'} ${panel}`}>
+      <div className={`flex flex-wrap items-center justify-between gap-3 ${isImmersiveCanvas ? 'sticky top-0 z-30 mb-6 max-w-4xl mx-auto px-3 py-2' : 'mb-6 p-4'} ${panel}`}>
         <div className="flex items-center gap-3 md:gap-4">
           <button 
             onClick={() => router.back()}
@@ -1136,11 +1146,11 @@ export default function ArticleEditorPage() {
           </button>
           <div>
             <div className={`${isImmersiveCanvas ? 'text-xs uppercase tracking-[0.18em]' : 'text-sm'} ${isDark ? "text-gray-400" : "text-gray-500"}`}>
-              {isImmersiveCanvas ? 'Writing Canvas' : `${postId ? 'Edit' : 'Create'} Article`}
+              {isImmersiveCanvas ? 'Writing view' : `${postId ? 'Edit' : 'Create'} Article`}
             </div>
             {isImmersiveCanvas && (
               <div className={`text-sm font-medium ${isDark ? "text-gray-200" : "text-slate-700"}`}>
-                Fullscreen focus mode
+                Only the text on screen. Use the bar at the bottom to leave.
               </div>
             )}
           </div>
@@ -1160,7 +1170,7 @@ export default function ArticleEditorPage() {
                 className={`inline-flex items-center gap-2 rounded-lg border shadow-sm transition-colors px-4 py-2 text-sm font-semibold whitespace-nowrap ${isDark ? "border-gray-600 text-gray-200 hover:bg-gray-700" : "border-gray-200 text-gray-700 hover:bg-gray-50"}`}
               >
                 {isWritingMode ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-                {isWritingMode ? 'Exit Focus' : 'Focus Mode'}
+                {isWritingMode ? 'Exit Writing View' : 'Writing View'}
               </button>
 
               <button
@@ -1368,8 +1378,19 @@ export default function ArticleEditorPage() {
                   </>
                 )}
 
+                {isImmersiveCanvas && !showComposerFields && (
+                  <textarea
+                    aria-label="Title"
+                    rows={2}
+                    className={`block w-full resize-none bg-transparent px-1 pt-2 font-serif text-[2.6rem] font-normal leading-tight tracking-tight focus:outline-none [field-sizing:content] ${isDark ? 'text-white placeholder-gray-600' : 'text-gray-900 placeholder-gray-300'}`}
+                    placeholder="Add title"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value.replace(/\n/g, ' '))}
+                  />
+                )}
+
                 <div>
-                  <div className="mb-2 flex items-center justify-between gap-3">
+                  <div className={`mb-2 flex items-center justify-between gap-3 ${isImmersiveCanvas ? 'hidden' : ''}`}>
                     <label className={`text-sm font-medium block ${isDark ? "text-gray-300" : "text-gray-700"}`}>Content</label>
                     {isExpandedCanvas && (
                       <span className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>
@@ -1383,6 +1404,7 @@ export default function ArticleEditorPage() {
                       tinymceScriptSrc={tinyMceScriptSrc}
                       value={content}
                       onEditorChange={(newValue) => setContent(newValue)}
+                      onInit={(_evt, ed) => { tinyEditorRef.current = ed; }}
                       init={editorInit}
                     />
                   </div>
@@ -1679,7 +1701,7 @@ export default function ArticleEditorPage() {
               className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs transition-colors ${isDark ? 'border-gray-600 hover:bg-gray-800' : 'border-slate-200 hover:bg-slate-50'}`}
             >
               <Minimize2 size={14} />
-              Exit Focus
+              Exit Writing View
             </button>
             <button
               onClick={() => setShowComposerFields((prev) => !prev)}

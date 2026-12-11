@@ -95,6 +95,7 @@
   color: #f0f0f0;
 }
 
-body.editor-focus-mode .admin-top-navbar {
+body.editor-focus-mode .admin-top-navbar,
+body.editor-focus-mode .admin-sidebar {
   display: none;
 }
