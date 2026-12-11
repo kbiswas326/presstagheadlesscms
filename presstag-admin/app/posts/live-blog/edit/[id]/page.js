@@ -17,7 +17,9 @@ import {
   RotateCcw,
   Plus,
   Trash2,
-  Edit2
+  Edit2,
+  Maximize2,
+  Minimize2
 } from 'lucide-react';
 import MediaImagesSelector from '../../../../media/MediaImagesSelector';
 import { posts, getTenantId } from '../../../../../lib/api';
@@ -39,6 +41,28 @@ export default function LiveBlogEditorPage() {
   const { isDark } = useTheme();
   const [activeTab, setActiveTab] = useState('content');
   const [isContentExpanded, setIsContentExpanded] = useState(true);
+
+  // Writing View: the main text gets the whole screen (no admin sidebar, top
+  // bar or SEO column). The Live Updates panel below stays exactly as it is.
+  // The editor's look is switched in place, so TinyMCE is not reloaded.
+  const [isWritingMode, setIsWritingMode] = useState(false);
+  const tinyEditorRef = useRef(null);
+  const toggleWritingMode = () => {
+    setIsWritingMode((prev) => {
+      if (!prev) { setActiveTab('content'); setIsContentExpanded(true); }
+      return !prev;
+    });
+  };
+  useEffect(() => {
+    document.body.classList.toggle('editor-focus-mode', isWritingMode);
+    const ed = tinyEditorRef.current;
+    if (ed && ed.getBody && ed.getBody()) {
+      ed.getBody().classList.toggle('pt-writing-view', isWritingMode);
+      const box = ed.getContainer && ed.getContainer();
+      if (box) box.style.height = isWritingMode ? 'calc(100vh - 220px)' : '';
+    }
+    return () => document.body.classList.remove('editor-focus-mode');
+  }, [isWritingMode]);
   const router = useRouter();
   const BASE = '/api/backend';
   const [siteUrl, setSiteUrl] = useState('');
@@ -974,6 +998,11 @@ const sortedUpdates = [...updates].sort(
 )}
 
 
+          <button onClick={toggleWritingMode} className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold shadow-sm whitespace-nowrap hover:bg-gray-50">
+            {isWritingMode ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+            {isWritingMode ? 'Exit Writing View' : 'Writing View'}
+          </button>
+
           <button onClick={() => setShowPreview(true)} className="rounded-lg border px-4 py-2 text-sm font-semibold shadow-sm whitespace-nowrap hover:bg-gray-50">Preview</button>
 
           <button onClick={handleSaveDraft} className="flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap hover:bg-gray-200">Save Draft</button>
@@ -1005,9 +1034,9 @@ const sortedUpdates = [...updates].sort(
       )}
 
       <div className="grid grid-cols-12 gap-6">
-        <div className="col-span-8">
-          <div className={`${panel} p-6 space-y-6`}>
-            <div className="flex items-center justify-between border-b pb-4">
+        <div className={isWritingMode ? 'col-span-12 w-full max-w-4xl mx-auto' : 'col-span-8'}>
+          <div className={isWritingMode ? 'space-y-6' : `${panel} p-6 space-y-6`}>
+            <div className={`flex items-center justify-between border-b pb-4 ${isWritingMode ? 'hidden' : ''}`}>
               <div className="flex items-center gap-6">
                 <button onClick={() => setActiveTab('content')} className={`pb-2 ${activeTab === 'content' ? 'border-b-2 border-emerald-500 font-semibold' : 'text-gray-400'}`}>Content</button>
                 <button onClick={() => setActiveTab('properties')} className={`pb-2 ${activeTab === 'properties' ? 'border-b-2 border-emerald-500 font-semibold' : 'text-gray-400'}`}>Properties</button>
@@ -1032,7 +1061,18 @@ const sortedUpdates = [...updates].sort(
             {/* The editor stays loaded on every tab, so its toolbar and text survive a tab switch. */}
             <div className={activeTab === 'content' ? '' : 'hidden'}>
               <div className={`space-y-6 transition-all duration-300 ease-in-out ${isContentExpanded ? 'opacity-100 max-h-[5000px] overflow-visible' : 'opacity-0 max-h-0 overflow-hidden'}`}>
-                <div>
+                {isWritingMode && (
+                  <textarea
+                    aria-label="Title"
+                    rows={2}
+                    className={`block w-full resize-none bg-transparent px-1 pt-2 font-serif text-[2.6rem] font-normal leading-tight tracking-tight focus:outline-none [field-sizing:content] ${isDark ? 'text-white placeholder-gray-600' : 'text-gray-900 placeholder-gray-300'}`}
+                    placeholder="Add title"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value.replace(/\n/g, ' '))}
+                  />
+                )}
+
+                <div className={isWritingMode ? 'hidden' : ''}>
                   <label className={`block text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Title</label>
                   <input
                     type="text"
@@ -1047,7 +1087,7 @@ const sortedUpdates = [...updates].sort(
                   </div>
                 </div>
 
-                <div>
+                <div className={isWritingMode ? 'hidden' : ''}>
                   <label className={`block text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>URL Slug</label>
                   <input
                     type="text"
@@ -1058,7 +1098,7 @@ const sortedUpdates = [...updates].sort(
                   />
                 </div>
 
-                <div>
+                <div className={isWritingMode ? 'hidden' : ''}>
                   <label className={`block text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Summary</label>
                   <textarea
                     value={summary}
@@ -1068,7 +1108,7 @@ const sortedUpdates = [...updates].sort(
                   />
                 </div>
 
-                <div>
+                <div className={isWritingMode ? 'hidden' : ''}>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"} block mb-2`}>Featured Image</label>
 
                   {!featuredImage ? (
@@ -1141,11 +1181,11 @@ const sortedUpdates = [...updates].sort(
                   )}
                 </div>
 
-                <div className="border rounded-xl overflow-hidden">
+                <div className={isWritingMode ? '' : 'border rounded-xl overflow-hidden'}>
                   <button 
                     type="button"
                     onClick={() => setIsContentExpanded(!isContentExpanded)}
-                    className={`w-full flex justify-between items-center p-4 transition-colors ${isDark ? "bg-gray-800 hover:bg-gray-700 text-gray-200" : "bg-gray-50 hover:bg-gray-100 text-gray-700"}`}
+                    className={`${isWritingMode ? 'hidden' : ''} w-full flex justify-between items-center p-4 transition-colors ${isDark ? "bg-gray-800 hover:bg-gray-700 text-gray-200" : "bg-gray-50 hover:bg-gray-100 text-gray-700"}`}
                   >
                     <span className="text-sm font-medium text-gray-700">Main Content</span>
                     <svg 
@@ -1158,11 +1198,12 @@ const sortedUpdates = [...updates].sort(
                     </svg>
                   </button>
                   <div className={`${isContentExpanded ? 'block' : 'hidden'}`}>
-                    <div className="p-4 border-t">
+                    <div className={isWritingMode ? '' : 'p-4 border-t'}>
                       <Editor
                         apiKey={process.env.NEXT_PUBLIC_TINYMCE_API_KEY}
                         value={content}
                         onEditorChange={(newValue) => setContent(newValue)}
+                        onInit={(_evt, ed) => { tinyEditorRef.current = ed; }}
                         init={{
                           height: 420,
                           menubar: true,
@@ -1193,7 +1234,8 @@ const sortedUpdates = [...updates].sort(
                             setShowMediaSelector(true);
                           }
                         },
-                          content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.6; } h1 { font-size: 2em; }',
+                          content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.6; } h1 { font-size: 2em; } ' +
+                            'body.pt-writing-view { font-family: Georgia, Cambria, "Times New Roman", Times, serif; font-size: 20px; line-height: 1.8; max-width: 720px; margin: 0 auto; padding: 40px 32px 120px; } body.pt-writing-view h1, body.pt-writing-view h2, body.pt-writing-view h3, body.pt-writing-view h4 { line-height: 1.2; margin: 1.4em 0 0.5em; }',
                         }}
                       />
                     </div>
@@ -1593,7 +1635,7 @@ const sortedUpdates = [...updates].sort(
 
 
         {/* SEO panel */}
-        <div className="col-span-4">
+        <div className={isWritingMode ? 'hidden' : 'col-span-4'}>
           <div className={`${panel} p-6 sticky top-6`}>
             <h2 className="font-semibold text-lg mb-4">SEO Analysis</h2>
 
