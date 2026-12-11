@@ -1113,7 +1113,7 @@ export default function ArticleEditorPage() {
     ],
     block_formats: 'Paragraph=p;Heading 1=h1;Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5',
     content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.6; } h1 { font-size: 2em; } ' +
-      'body.pt-writing-view { font-family: Georgia, Cambria, "Times New Roman", Times, serif; font-size: 20px; line-height: 1.8; max-width: 720px; margin: 0 auto; padding: 40px 32px 200px; } body.pt-writing-view h1, body.pt-writing-view h2, body.pt-writing-view h3, body.pt-writing-view h4 { line-height: 1.2; margin: 1.4em 0 0.5em; }',
+      'body.pt-writing-view { font-family: Georgia, Cambria, "Times New Roman", Times, serif; font-size: 20px; line-height: 1.8; max-width: 720px; margin: 0 auto; padding: 40px 32px 200px; } body.pt-writing-view h1, body.pt-writing-view h2, body.pt-writing-view h3, body.pt-writing-view h4 { line-height: 1.2; margin: 1.4em 0 0.5em; } body.pt-writing-view img { max-width: 100%; height: auto; } body.pt-writing-view figure, body.pt-writing-view figure.image { display: block; max-width: 100%; margin: 1.4em 0; text-align: center; } body.pt-writing-view figure figcaption { font-size: 0.85em; font-style: italic; color: #6b7280; margin-top: 0.5em; }',
     image_caption: true,
     image_title: true,
     browser_spellcheck: true,
@@ -1695,7 +1695,7 @@ export default function ArticleEditorPage() {
 
       {isImmersiveCanvas && (
         <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4">
-          <div className={`pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-full border px-3 py-2 shadow-2xl backdrop-blur-xl ${isDark ? 'border-gray-700 bg-gray-900/90 text-gray-100' : 'border-white/80 bg-white/92 text-slate-800'}`}>
+          <div className={`pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-full border px-3 py-2 shadow-2xl backdrop-blur-xl ${isDark ? 'border-gray-700 bg-gray-900/90 text-gray-100' : 'border-gray-200 bg-white/95 text-slate-800'}`}>
             <button
               onClick={toggleWritingMode}
               className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs transition-colors ${isDark ? 'border-gray-600 hover:bg-gray-800' : 'border-slate-200 hover:bg-slate-50'}`}
