@@ -59,7 +59,17 @@ export default function LiveBlogEditorPage() {
     if (ed && ed.getBody && ed.getBody()) {
       ed.getBody().classList.toggle('pt-writing-view', isWritingMode);
       const box = ed.getContainer && ed.getContainer();
-      if (box) box.style.height = isWritingMode ? 'calc(100vh - 220px)' : '';
+      if (box) {
+      // Remember the editor's own height and put it back on the way out;
+      // clearing it would leave the text area with no height at all.
+      if (isWritingMode) {
+        if (box.dataset.normalHeight === undefined) box.dataset.normalHeight = box.style.height || '';
+        box.style.height = 'calc(100vh - 220px)';
+      } else if (box.dataset.normalHeight !== undefined) {
+        box.style.height = box.dataset.normalHeight;
+        delete box.dataset.normalHeight;
+      }
+    }
     }
     return () => document.body.classList.remove('editor-focus-mode');
   }, [isWritingMode]);
