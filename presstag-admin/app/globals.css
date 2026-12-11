@@ -99,3 +99,21 @@ body.editor-focus-mode .admin-top-navbar,
 body.editor-focus-mode .admin-sidebar {
   display: none;
 }
+
+/* Writing View: no box around the editor, white page, like a plain sheet. */
+html:not(.dark) body.editor-focus-mode main {
+  background-color: #ffffff;
+}
+.pt-writing-frame .tox.tox-tinymce {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.pt-writing-frame .tox .tox-editor-header {
+  box-shadow: none;
+  border-bottom: 1px solid rgb(229 231 235);
+  padding: 0;
+}
+.pt-writing-frame .tox .tox-statusbar {
+  border-top: 0;
+}

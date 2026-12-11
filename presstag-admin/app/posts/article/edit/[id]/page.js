@@ -1093,10 +1093,10 @@ export default function ArticleEditorPage() {
   const tinyMceScriptSrc = `https://cdn.tiny.cloud/1/${tinyMceApiKey}/tinymce/7/tinymce.min.js`;
   const panel = `rounded-xl shadow-sm transition-colors duration-200 ${isDark ? 'bg-gray-900 border border-white/10' : 'bg-white border border-gray-200'}`;
   const contentShell = isImmersiveCanvas
-    ? 'max-w-4xl mx-auto space-y-4'
+    ? 'max-w-6xl mx-auto space-y-4'
     : `${panel} p-6 space-y-6`;
   const editorFrame = isImmersiveCanvas
-    ? `overflow-hidden rounded-xl border shadow-sm ${isDark ? 'border-white/10' : 'border-gray-200'}`
+    ? 'pt-writing-frame'
     : `rounded-lg overflow-hidden border ${isDark ? "border-gray-600" : "border-gray-200"}`;
   const editorInit = {
     height: isImmersiveCanvas ? 1120 : isExpandedCanvas ? 880 : 720,
@@ -1123,7 +1123,7 @@ export default function ArticleEditorPage() {
     ],
     block_formats: 'Paragraph=p;Heading 1=h1;Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5',
     content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.6; } h1 { font-size: 2em; } ' +
-      'body.pt-writing-view { font-family: Georgia, Cambria, "Times New Roman", Times, serif; font-size: 20px; line-height: 1.8; max-width: 720px; margin: 0 auto; padding: 40px 32px 200px; } body.pt-writing-view h1, body.pt-writing-view h2, body.pt-writing-view h3, body.pt-writing-view h4 { line-height: 1.2; margin: 1.4em 0 0.5em; } body.pt-writing-view img { max-width: 100%; height: auto; } body.pt-writing-view figure, body.pt-writing-view figure.image { display: block; max-width: 100%; margin: 1.4em 0; text-align: center; } body.pt-writing-view figure figcaption { font-size: 0.85em; font-style: italic; color: #6b7280; margin-top: 0.5em; }',
+      'body.pt-writing-view { font-family: Georgia, Cambria, "Times New Roman", Times, serif; font-size: 20px; line-height: 1.8; max-width: 860px; margin: 0 auto; padding: 24px 32px 200px; } body.pt-writing-view h1, body.pt-writing-view h2, body.pt-writing-view h3, body.pt-writing-view h4 { line-height: 1.2; margin: 1.4em 0 0.5em; } body.pt-writing-view img { max-width: 100%; height: auto; } body.pt-writing-view figure, body.pt-writing-view figure.image { display: block; max-width: 100%; margin: 1.4em 0; text-align: center; } body.pt-writing-view figure figcaption { font-size: 0.85em; font-style: italic; color: #6b7280; margin-top: 0.5em; }',
     image_caption: true,
     image_title: true,
     browser_spellcheck: true,
@@ -1145,7 +1145,7 @@ export default function ArticleEditorPage() {
     <div className={`min-h-screen overflow-x-hidden transition-colors duration-200 ${isImmersiveCanvas ? 'p-3 md:p-4' : ''}`}>
       
       {/* Top bar */}
-      <div className={`flex flex-wrap items-center justify-between gap-3 ${isImmersiveCanvas ? 'sticky top-0 z-30 mb-6 max-w-4xl mx-auto px-3 py-2' : 'mb-6 p-4'} ${panel}`}>
+      <div className={`flex flex-wrap items-center justify-between gap-3 ${isImmersiveCanvas ? `sticky top-0 z-30 mb-6 max-w-6xl mx-auto px-3 py-2 border-b ${isDark ? 'bg-gray-950 border-white/10' : 'bg-white border-gray-200'}` : `mb-6 p-4 ${panel}`}`}>
         <div className="flex items-center gap-3 md:gap-4">
           <button 
             onClick={() => router.back()}
@@ -1392,7 +1392,7 @@ export default function ArticleEditorPage() {
                   <textarea
                     aria-label="Title"
                     rows={2}
-                    className={`block w-full resize-none bg-transparent px-1 pt-2 font-serif text-[2.6rem] font-normal leading-tight tracking-tight focus:outline-none [field-sizing:content] ${isDark ? 'text-white placeholder-gray-600' : 'text-gray-900 placeholder-gray-300'}`}
+                    className={`block w-full max-w-[860px] mx-auto resize-none bg-transparent pt-2 font-serif text-[2.6rem] font-normal leading-tight tracking-tight focus:outline-none [field-sizing:content] ${isDark ? 'text-white placeholder-gray-600' : 'text-gray-900 placeholder-gray-300'}`}
                     placeholder="Add title"
                     value={title}
                     onChange={(e) => setTitle(e.target.value.replace(/\n/g, ' '))}

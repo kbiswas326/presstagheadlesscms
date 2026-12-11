@@ -1044,7 +1044,7 @@ const sortedUpdates = [...updates].sort(
       )}
 
       <div className="grid grid-cols-12 gap-6">
-        <div className={isWritingMode ? 'col-span-12 w-full max-w-4xl mx-auto' : 'col-span-8'}>
+        <div className={isWritingMode ? 'col-span-12 w-full max-w-6xl mx-auto' : 'col-span-8'}>
           <div className={isWritingMode ? 'space-y-6' : `${panel} p-6 space-y-6`}>
             <div className={`flex items-center justify-between border-b pb-4 ${isWritingMode ? 'hidden' : ''}`}>
               <div className="flex items-center gap-6">
@@ -1075,7 +1075,7 @@ const sortedUpdates = [...updates].sort(
                   <textarea
                     aria-label="Title"
                     rows={2}
-                    className={`block w-full resize-none bg-transparent px-1 pt-2 font-serif text-[2.6rem] font-normal leading-tight tracking-tight focus:outline-none [field-sizing:content] ${isDark ? 'text-white placeholder-gray-600' : 'text-gray-900 placeholder-gray-300'}`}
+                    className={`block w-full max-w-[860px] mx-auto resize-none bg-transparent pt-2 font-serif text-[2.6rem] font-normal leading-tight tracking-tight focus:outline-none [field-sizing:content] ${isDark ? 'text-white placeholder-gray-600' : 'text-gray-900 placeholder-gray-300'}`}
                     placeholder="Add title"
                     value={title}
                     onChange={(e) => setTitle(e.target.value.replace(/\n/g, ' '))}
@@ -1208,7 +1208,7 @@ const sortedUpdates = [...updates].sort(
                     </svg>
                   </button>
                   <div className={`${isContentExpanded ? 'block' : 'hidden'}`}>
-                    <div className={isWritingMode ? '' : 'p-4 border-t'}>
+                    <div className={isWritingMode ? 'pt-writing-frame' : 'p-4 border-t'}>
                       <Editor
                         apiKey={process.env.NEXT_PUBLIC_TINYMCE_API_KEY}
                         value={content}
@@ -1245,7 +1245,7 @@ const sortedUpdates = [...updates].sort(
                           }
                         },
                           content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.6; } h1 { font-size: 2em; } ' +
-                            'body.pt-writing-view { font-family: Georgia, Cambria, "Times New Roman", Times, serif; font-size: 20px; line-height: 1.8; max-width: 720px; margin: 0 auto; padding: 40px 32px 120px; } body.pt-writing-view h1, body.pt-writing-view h2, body.pt-writing-view h3, body.pt-writing-view h4 { line-height: 1.2; margin: 1.4em 0 0.5em; } body.pt-writing-view img { max-width: 100%; height: auto; } body.pt-writing-view figure, body.pt-writing-view figure.image { display: block; max-width: 100%; margin: 1.4em 0; text-align: center; } body.pt-writing-view figure figcaption { font-size: 0.85em; font-style: italic; color: #6b7280; margin-top: 0.5em; }',
+                            'body.pt-writing-view { font-family: Georgia, Cambria, "Times New Roman", Times, serif; font-size: 20px; line-height: 1.8; max-width: 860px; margin: 0 auto; padding: 24px 32px 120px; } body.pt-writing-view h1, body.pt-writing-view h2, body.pt-writing-view h3, body.pt-writing-view h4 { line-height: 1.2; margin: 1.4em 0 0.5em; } body.pt-writing-view img { max-width: 100%; height: auto; } body.pt-writing-view figure, body.pt-writing-view figure.image { display: block; max-width: 100%; margin: 1.4em 0; text-align: center; } body.pt-writing-view figure figcaption { font-size: 0.85em; font-style: italic; color: #6b7280; margin-top: 0.5em; }',
                         }}
                       />
                     </div>
