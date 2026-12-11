@@ -5,6 +5,8 @@ import { useRouter, useParams } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { ArrowLeft, ChevronDown, CheckCircle2, XCircle, AlertCircle, X, Wand2, Upload, Maximize2, Minimize2 } from 'lucide-react';
+import PhoneEditorBar from '../../../../../components/phone/PhoneEditorBar';
+import { withPhoneEditor } from '../../../../../lib/useIsPhone';
 import { getTenantId, posts } from '../../../../../lib/api';
 import { useUser } from '../../../../context/UserContext';
 import { useTheme } from '../../../../context/ThemeContext';
@@ -1098,7 +1100,7 @@ export default function ArticleEditorPage() {
   const editorFrame = isImmersiveCanvas
     ? 'pt-writing-frame'
     : `rounded-lg overflow-hidden border ${isDark ? "border-gray-600" : "border-gray-200"}`;
-  const editorInit = {
+  const editorInit = withPhoneEditor({
     height: isImmersiveCanvas ? 1120 : isExpandedCanvas ? 880 : 720,
     min_height: isImmersiveCanvas ? 1120 : isExpandedCanvas ? 880 : 720,
     resize: isImmersiveCanvas ? false : 'vertical',
@@ -1139,13 +1141,14 @@ export default function ArticleEditorPage() {
       }
     },
     setup: (editor) => setupCaptionEnter(editor),
-  };
+  });
 
   return (
-    <div className={`min-h-screen overflow-x-hidden transition-colors duration-200 ${isImmersiveCanvas ? 'p-3 md:p-4' : ''}`}>
+    <div className={`min-h-screen overflow-x-hidden transition-colors duration-200 max-md:pb-28 ${isImmersiveCanvas ? 'p-3 md:p-4' : ''}`}>
+      {!isImmersiveCanvas && <PhoneEditorBar postId={postId} published={postStatus === 'published'} />}
       
       {/* Top bar */}
-      <div className={`flex flex-wrap items-center justify-between gap-3 ${isImmersiveCanvas ? `sticky top-0 z-30 mb-6 max-w-6xl mx-auto px-3 py-2 border-b ${isDark ? 'bg-gray-950 border-white/10' : 'bg-white border-gray-200'}` : `mb-6 p-4 ${panel}`}`}>
+      <div className={`flex flex-wrap items-center justify-between gap-3 ${isImmersiveCanvas ? `sticky top-0 z-30 mb-6 max-w-6xl mx-auto px-3 py-2 border-b ${isDark ? 'bg-gray-950 border-white/10' : 'bg-white border-gray-200'}` : `mb-6 p-4 max-md:mb-3 max-md:p-2 ${panel}`}`}>
         <div className="flex items-center gap-3 md:gap-4">
           <button 
             onClick={() => router.back()}
@@ -1166,9 +1169,9 @@ export default function ArticleEditorPage() {
           </div>
         </div>
 
-        <div className={`flex flex-wrap items-center ${isImmersiveCanvas ? 'gap-2' : 'gap-3'}`}>
+        <div data-phone-actions className={`flex flex-wrap items-center max-md:hidden ${isImmersiveCanvas ? 'gap-2' : 'gap-3'}`}>
           {(lastSaved || isAutoSaving) && (
-            <span className={`mr-2 hidden md:inline-block transition-opacity duration-300 ${isImmersiveCanvas ? 'text-[11px] uppercase tracking-[0.16em]' : 'text-xs'} ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+            <span data-pa="status" className={`mr-2 hidden md:inline-block transition-opacity duration-300 ${isImmersiveCanvas ? 'text-[11px] uppercase tracking-[0.16em]' : 'text-xs'} ${isDark ? "text-gray-400" : "text-gray-500"}`}>
               {isAutoSaving ? 'Saving...' : `Saved ${lastSaved?.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`}
             </span>
           )}
@@ -1184,6 +1187,7 @@ export default function ArticleEditorPage() {
               </button>
 
               <button
+                data-pa="preview"
                 onClick={() => setShowPreview(true)}
                 className={`rounded-lg border shadow-sm transition-colors px-4 py-2 text-sm font-semibold whitespace-nowrap ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-700" : "hover:bg-gray-50 text-gray-700"}`}
               >
@@ -1191,6 +1195,7 @@ export default function ArticleEditorPage() {
               </button>
 
               <button
+                data-pa="save"
                 onClick={handleSaveDraft}
                 disabled={isLoading}
                 className={`flex items-center gap-2 rounded-lg text-sm font-semibold whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed transition-colors px-4 py-2 ${isDark ? "bg-gray-700 text-gray-200 hover:bg-gray-600" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}
@@ -1202,6 +1207,7 @@ export default function ArticleEditorPage() {
 
           {!isImmersiveCanvas && (
             <button
+              data-pa="approval"
               onClick={handleSendForApproval}
               disabled={isLoading}
               className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm border whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
@@ -1220,6 +1226,7 @@ export default function ArticleEditorPage() {
               {!isImmersiveCanvas && postId && postId !== 'new' && postStatus === 'published' && (
                 <button
                   type="button"
+                  data-pa="distribute"
                   onClick={() => setShowDistribute(true)}
                   className={`px-4 py-2 rounded-full border text-sm ${isDark ? 'border-gray-600 text-gray-200 hover:bg-gray-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}
                   title="Send a push notification, email the newsletter or share on social media"
@@ -1229,6 +1236,7 @@ export default function ArticleEditorPage() {
               )}
               {!isImmersiveCanvas && postId && postId !== 'new' && (
                 <button
+                  data-pa="update"
                   onClick={handleUpdate}
                   disabled={isLoading}
                   className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm border whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
@@ -1244,6 +1252,7 @@ export default function ArticleEditorPage() {
 
               {!isImmersiveCanvas && (
                 <button
+                  data-pa="publish"
                   onClick={handlePublish}
                   disabled={isLoading}
                   className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"

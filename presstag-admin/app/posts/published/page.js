@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { MoreVertical, TrendingUp, Eye, Loader, BarChart3, FileText, Film, Image as ImageIcon, Smartphone, CircleDot } from "lucide-react";
+import { MoreVertical, TrendingUp, Eye, Loader, BarChart3, FileText, Film, Image as ImageIcon, Smartphone, CircleDot, Pencil, Link2, Send, Undo2, Trash2 } from "lucide-react";
 import { useRouter } from 'next/navigation';
 import { getEditPath } from '@/utils/getEditPath';
 import { buildPostUrl } from '@/utils/buildPostUrl';
@@ -11,6 +11,7 @@ import { useUser } from "../../context/UserContext";
 import { getCategories, getLayoutConfig, getTenantId, getUsers, posts as postsAPI } from "../../../lib/api";
 import { canDeletePost, canEditPost, canPublishPost, normalizeRole } from "../../../utils/permissions";
 import DistributeModal from "../../../components/DistributeModal";
+import { PhonePostList, copyWithToast, phoneDate } from "../../../components/phone/PhoneUI";
 
 const LIMIT = 20;
 
@@ -351,6 +352,21 @@ export default function PublishedPosts() {
     window.open(full, '_blank', 'noopener,noreferrer');
   };
 
+  const phoneActions = (post) => [
+    { label: 'Edit', icon: Pencil, tone: 'primary', onClick: () => handleEdit(post), hidden: !canEditPost(role, post, user?._id) },
+    { label: 'View on site', icon: Eye, onClick: () => handleView(post) },
+    {
+      label: 'Copy link', icon: Link2, onClick: () => {
+        const origin = String(publicOrigin || '').trim();
+        const url = getPublicUrl(post);
+        copyWithToast(/^https?:\/\//i.test(String(url || '')) ? url : (origin ? `${origin}${url}` : url));
+      },
+    },
+    { label: 'Push, email & social', icon: Send, onClick: () => setDistributePost(post), hidden: !canPublishPost(role) },
+    { label: 'Unpublish', icon: Undo2, tone: 'warn', onClick: () => handleUnpublish(post), hidden: !canDeletePost(role), confirm: 'Move this post back to drafts? It disappears from the site.', confirmLabel: 'Unpublish' },
+    { label: 'Delete', icon: Trash2, tone: 'danger', onClick: () => handleDelete(post), hidden: !canDeletePost(role), confirm: 'Delete this post for good?', confirmLabel: 'Delete' },
+  ];
+
   // Pagination buttons — show max 7 page numbers around current
   const getPageNumbers = () => {
     const pages = [];
@@ -363,10 +379,10 @@ export default function PublishedPosts() {
 
   return (
     <div className="pb-8">
-      <div className="pt-2 pb-8">
+      <div className="pt-2 pb-8 max-md:pt-0">
 
         {/* Breadcrumb */}
-        <nav className="text-[13px] text-gray-500 dark:text-gray-400 mb-4">
+        <nav className="text-[13px] text-gray-500 dark:text-gray-400 mb-4 max-md:hidden">
           <ol className="flex items-center space-x-2">
             <li><a href="/" className="text-blue-600 hover:text-blue-700 dark:text-blue-400 font-medium">Home</a></li>
             <li className="text-gray-400">/</li>
@@ -396,7 +412,7 @@ export default function PublishedPosts() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 mb-6 max-md:grid-cols-3 max-md:gap-2 max-md:mb-4">
           <StatCard label="Total Published" value={totalPublished.toLocaleString()} icon={<BarChart3 size={16} />} bgColor="bg-gray-100 dark:bg-gray-800" textColor="text-gray-700 dark:text-gray-300" iconClass="p-2 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-sm" />
           <StatCard label="Articles" value={publishedTypeTotals.article.toLocaleString()} icon={<FileText size={16} />} bgColor="bg-green-50 dark:bg-green-900/20" textColor="text-green-700 dark:text-green-400" iconClass="p-2 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-sm" />
           <StatCard label="Videos" value={publishedTypeTotals.video.toLocaleString()} icon={<Film size={16} />} bgColor="bg-purple-50 dark:bg-purple-900/20" textColor="text-purple-700 dark:text-purple-400" iconClass="p-2 rounded-lg bg-gradient-to-br from-purple-500 to-violet-600 text-white shadow-sm" />
@@ -406,9 +422,9 @@ export default function PublishedPosts() {
         </div>
 
         {/* Filters */}
-        <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-white/10 p-4 mb-4">
-          <div className="flex flex-wrap gap-4">
-            <div className="flex-1 min-w-64">
+        <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-white/10 p-4 mb-4 max-md:p-3">
+          <div className="flex flex-wrap gap-4 max-md:grid max-md:grid-cols-2 max-md:gap-2">
+            <div className="flex-1 min-w-64 max-md:col-span-2 max-md:min-w-0">
               <input
                 className="w-full px-3 py-2 text-sm bg-white dark:bg-gray-800 border border-gray-300 dark:border-white/10 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 dark:text-white"
                 placeholder="Search in current page..."
@@ -450,7 +466,16 @@ export default function PublishedPosts() {
               <span className="ml-3 text-gray-600 dark:text-gray-400">Loading page {currentPage}...</span>
             </div>
           ) : (
-            <table className="w-full">
+            <>
+            <PhonePostList
+              posts={filtered}
+              onOpen={(post) => (canEditPost(role, post, user?._id) ? handleEdit(post) : handleView(post))}
+              getActions={phoneActions}
+              badge={(post) => <span className={`px-1.5 py-0.5 rounded text-[11px] font-medium ${tagClass(post.type)}`}>{post.type || 'article'}</span>}
+              meta={(post) => [getCategoryLabel(post), phoneDate(post.publishedAt)].filter(Boolean).join(' · ')}
+              emptyText="No posts on this page match your search"
+            />
+            <table className="w-full max-md:hidden">
               <thead>
                 <tr className="bg-gray-50 dark:bg-white/[0.03] border-b border-gray-200 dark:border-white/10">
                   <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Title</th>
@@ -529,6 +554,7 @@ export default function PublishedPosts() {
                 )}
               </tbody>
             </table>
+            </>
           )}
         </div>
 
@@ -591,12 +617,12 @@ function seoClass(score) {
 
 function StatCard({ label, value, icon, bgColor, textColor, iconClass }) {
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 border border-gray-200 dark:border-white/10 shadow-sm">
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-sm font-medium text-gray-500 dark:text-gray-400">{label}</span>
-        <div className={`${iconClass}`}>{icon}</div>
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 max-md:p-2.5 border border-gray-200 dark:border-white/10 shadow-sm">
+      <div className="flex items-center justify-between mb-3 max-md:mb-1">
+        <span className="text-sm max-md:text-[11px] max-md:leading-tight font-medium text-gray-500 dark:text-gray-400">{label}</span>
+        <div className={`${iconClass} max-md:hidden`}>{icon}</div>
       </div>
-      <span className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white tabular-nums">{value}</span>
+      <span className="text-2xl max-md:text-lg font-semibold tracking-tight text-gray-900 dark:text-white tabular-nums">{value}</span>
     </div>
   );
 }

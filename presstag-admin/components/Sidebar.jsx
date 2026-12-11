@@ -10,6 +10,7 @@ import { useUser } from "../app/context/UserContext";
 import { getTenantId } from "../lib/api";
 import { getImageUrl } from "../lib/imageHelper";
 import { normalizeRole, canAccessSettings } from "../utils/permissions";
+import useIsPhone, { OPEN_MENU_EVENT } from "../lib/useIsPhone";
 
 const {
   Menu,
@@ -39,7 +40,19 @@ const {
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsedState, setCollapsed] = useState(false);
+  // Phones: the menu is a drawer that slides over the page. It is never folded to a rail.
+  const isPhone = useIsPhone();
+  const [phoneOpen, setPhoneOpen] = useState(false);
+  const collapsed = collapsedState && !isPhone;
+  useEffect(() => {
+    const open = () => setPhoneOpen(true);
+    window.addEventListener(OPEN_MENU_EVENT, open);
+    return () => window.removeEventListener(OPEN_MENU_EVENT, open);
+  }, []);
+  useEffect(() => {
+    setPhoneOpen(false);
+  }, [pathname]);
   const [openMenus, setOpenMenus] = useState({});
   const { isDark, toggleTheme } = useTheme();
   const { user, logout } = useUser();
@@ -224,9 +237,15 @@ export default function Sidebar() {
   }, [logoSrc]);
 
   return (
+    <>
+    {isPhone && phoneOpen && (
+      <div className="md:hidden fixed inset-0 z-40 bg-black/40" onClick={() => setPhoneOpen(false)} aria-hidden="true" />
+    )}
     <aside
       className={`admin-sidebar ${theme.bg} ${theme.text} h-full flex flex-col flex-shrink-0 transition-all duration-300 ease-in-out border-r ${theme.border} ${
         collapsed ? "w-16" : "w-64"
+      } max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 max-md:w-[min(18rem,85vw)] max-md:shadow-2xl ${
+        phoneOpen ? "" : "max-md:-translate-x-full max-md:shadow-none"
       }`}
     >
       {/* Header */}
@@ -256,7 +275,7 @@ export default function Sidebar() {
         )}
 
         <button
-          onClick={() => setCollapsed(!collapsed)}
+          onClick={() => (isPhone ? setPhoneOpen(false) : setCollapsed(!collapsedState))}
           className={`p-1.5 rounded-md ${theme.toggleIcon} ${theme.toggleHover} transition-colors`}
           aria-label="Toggle sidebar"
         >
@@ -281,7 +300,7 @@ export default function Sidebar() {
                     toggleSubmenu(item.label);
                   }
                 }}
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
+                className={`w-full flex items-center gap-3 px-3 py-2 max-md:py-3 rounded-lg transition-colors ${
                   isItemActive
                     ? hasSub
                       ? `${theme.parentActive} font-semibold`
@@ -309,7 +328,7 @@ export default function Sidebar() {
                     <Link
                       key={sub.href}
                       href={sub.href}
-                      className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-md transition-colors ${
+                      className={`w-full flex items-center gap-2.5 px-3 py-1.5 max-md:py-2.5 rounded-md transition-colors ${
                         isActive(sub.href)
                           ? `${theme.activeBg} ${theme.activeText} font-medium`
                           : theme.hoverBg
@@ -376,5 +395,6 @@ export default function Sidebar() {
         </button>
       </div>
     </aside>
+    </>
   );
 }

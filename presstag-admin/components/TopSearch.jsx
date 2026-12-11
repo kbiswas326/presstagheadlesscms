@@ -138,9 +138,9 @@ export default function TopSearch({ theme, isDark }) {
         aria-expanded={showPanel}
         aria-controls="top-search-results"
         autoComplete="off"
-        className={`w-full pl-9 pr-16 h-9 ${theme.inputBg} border ${theme.inputBorder} ${theme.inputText} ${theme.inputPlaceholder} rounded-lg text-sm focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition-colors [&::-webkit-search-cancel-button]:hidden`}
+        className={`w-full pl-9 pr-16 max-md:pr-3 h-9 max-md:h-10 ${theme.inputBg} border ${theme.inputBorder} ${theme.inputText} ${theme.inputPlaceholder} rounded-lg text-sm focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition-colors [&::-webkit-search-cancel-button]:hidden`}
       />
-      <kbd className={`hidden sm:flex absolute right-2.5 top-1/2 -translate-y-1/2 items-center px-1.5 h-5 rounded border text-[11px] font-medium pointer-events-none ${isDark ? "border-white/10 text-gray-500" : "border-gray-200 text-gray-400 bg-white"}`}>
+      <kbd className={`hidden md:flex absolute right-2.5 top-1/2 -translate-y-1/2 items-center px-1.5 h-5 rounded border text-[11px] font-medium pointer-events-none ${isDark ? "border-white/10 text-gray-500" : "border-gray-200 text-gray-400 bg-white"}`}>
         Ctrl K
       </kbd>
 

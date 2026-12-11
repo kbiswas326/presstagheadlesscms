@@ -21,6 +21,8 @@ import {
   Maximize2,
   Minimize2
 } from 'lucide-react';
+import PhoneEditorBar from '../../../../../components/phone/PhoneEditorBar';
+import { withPhoneEditor } from '../../../../../lib/useIsPhone';
 import MediaImagesSelector from '../../../../media/MediaImagesSelector';
 import { posts, getTenantId } from '../../../../../lib/api';
 import { useParams } from "next/navigation";
@@ -112,6 +114,8 @@ export default function LiveBlogEditorPage() {
   const [liveStatus, setLiveStatus] = useState('stopped'); // 'live' | 'stopped' | 'paused'
 
   const [hasEverBeenPublished, setHasEverBeenPublished] = useState(false);
+  // Saved status of this post. Save Draft reads it: it used to be missing, so Save Draft failed on every saved live blog.
+  const [postStatus, setPostStatus] = useState('draft');
 
 
   // updates
@@ -258,6 +262,7 @@ useEffect(() => {
       setKeyword(post.seo?.focusKeyword || "");
       setSchema(post.seo?.schema || "");
       setSeoScore(post.seoScore || 0);
+      setPostStatus(post.status || 'draft');
 
       if (post.publishedAt) {
         const d = new Date(post.publishedAt);
@@ -747,6 +752,7 @@ const handlePublish = async () => {
       setUpdates(normalizeLiveUpdates(refreshed.liveUpdates || []));
       setSuccess('Live update published successfully!');
       setHasEverBeenPublished(true);
+      setPostStatus('published');
       if (liveUpdatesRef.current) {
         try { liveUpdatesRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch {}
       }
@@ -757,6 +763,7 @@ const handlePublish = async () => {
         await posts.create({ ...payload, notifySubscribers: true, notifyType: 'post_published' });
       }
       setHasEverBeenPublished(true);
+      setPostStatus('published');
       setSuccess('Live blog published successfully!');
       setTimeout(() => router.push("/posts/live-blog"), 1500);
     }
@@ -929,8 +936,9 @@ const sortedUpdates = [...updates].sort(
         />
       )}
 
+      <PhoneEditorBar postId={postId} published={postStatus === 'published'} />
       {/* Top bar */}
-      <div className={`flex flex-wrap items-center justify-between gap-3 mb-6 p-4 ${panel}`}>
+      <div className={`flex flex-wrap items-center justify-between gap-3 mb-6 p-4 max-md:mb-3 max-md:p-2 ${panel}`}>
         <div className="flex items-center gap-4">
           <button 
   onClick={() => router.back()}
@@ -942,7 +950,7 @@ const sortedUpdates = [...updates].sort(
           <div className="text-sm text-gray-500 whitespace-nowrap">Create / Edit Live Blog</div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-3">
+        <div data-phone-actions className="flex flex-wrap items-center justify-end gap-3 max-md:w-full max-md:justify-start">
           {/* Live controls styled like article topbar */}
 <div
   className={`flex items-center gap-2 rounded-full border px-3 py-1 ${
@@ -1002,25 +1010,25 @@ const sortedUpdates = [...updates].sort(
 
 {/* Helper hint */}
 {!hasEverBeenPublished && (
-  <p className="text-xs text-gray-500 max-w-[11rem] leading-snug">
+  <p className="text-xs text-gray-500 max-w-[11rem] leading-snug max-md:hidden">
     Publish this live blog once to enable live status controls
   </p>
 )}
 
 
-          <button onClick={toggleWritingMode} className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold shadow-sm whitespace-nowrap hover:bg-gray-50">
+          <button onClick={toggleWritingMode} className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold shadow-sm whitespace-nowrap hover:bg-gray-50 max-md:hidden">
             {isWritingMode ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
             {isWritingMode ? 'Exit Writing View' : 'Writing View'}
           </button>
 
-          <button onClick={() => setShowPreview(true)} className="rounded-lg border px-4 py-2 text-sm font-semibold shadow-sm whitespace-nowrap hover:bg-gray-50">Preview</button>
+          <button data-pa="preview" onClick={() => setShowPreview(true)} className="rounded-lg border px-4 py-2 text-sm font-semibold shadow-sm whitespace-nowrap hover:bg-gray-50 max-md:hidden">Preview</button>
 
-          <button onClick={handleSaveDraft} className="flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap hover:bg-gray-200">Save Draft</button>
+          <button data-pa="save" onClick={handleSaveDraft} className="flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap hover:bg-gray-200 max-md:hidden">Save Draft</button>
 
-          <button onClick={handleSendForApproval} className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm border whitespace-nowrap" style={{ backgroundColor: 'white', color: 'rgb(24 94 253)', borderColor: 'rgb(24 94 253)' }}>Send for Approval</button>
+          <button data-pa="approval" onClick={handleSendForApproval} className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm border whitespace-nowrap max-md:hidden" style={{ backgroundColor: 'white', color: 'rgb(24 94 253)', borderColor: 'rgb(24 94 253)' }}>Send for Approval</button>
 
-          <button onClick={handleUpdate} className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm border whitespace-nowrap" style={{ backgroundColor: 'white', color: 'rgb(24 94 253)', borderColor: 'rgb(24 94 253)' }}>Update</button>
-          <button onClick={handlePublish} className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm whitespace-nowrap" style={{ backgroundColor: 'rgb(24 94 253)', color: 'white' }}>Publish</button>
+          <button data-pa="update" onClick={handleUpdate} className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm border whitespace-nowrap max-md:hidden" style={{ backgroundColor: 'white', color: 'rgb(24 94 253)', borderColor: 'rgb(24 94 253)' }}>Update</button>
+          <button data-pa="publish" onClick={handlePublish} className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm whitespace-nowrap max-md:hidden" style={{ backgroundColor: 'rgb(24 94 253)', color: 'white' }}>Publish</button>
         </div>
       </div>
 
@@ -1044,8 +1052,8 @@ const sortedUpdates = [...updates].sort(
       )}
 
       <div className="grid grid-cols-12 gap-6">
-        <div className={isWritingMode ? 'col-span-12 w-full max-w-6xl mx-auto' : 'col-span-8'}>
-          <div className={isWritingMode ? 'space-y-6' : `${panel} p-6 space-y-6`}>
+        <div className={isWritingMode ? 'col-span-12 w-full max-w-6xl mx-auto' : 'col-span-8 max-md:col-span-12'}>
+          <div className={isWritingMode ? 'space-y-6' : `${panel} p-6 max-md:p-4 space-y-6`}>
             <div className={`flex items-center justify-between border-b pb-4 ${isWritingMode ? 'hidden' : ''}`}>
               <div className="flex items-center gap-6">
                 <button onClick={() => setActiveTab('content')} className={`pb-2 ${activeTab === 'content' ? 'border-b-2 border-emerald-500 font-semibold' : 'text-gray-400'}`}>Content</button>
@@ -1214,7 +1222,7 @@ const sortedUpdates = [...updates].sort(
                         value={content}
                         onEditorChange={(newValue) => setContent(newValue)}
                         onInit={(_evt, ed) => { tinyEditorRef.current = ed; }}
-                        init={{
+                        init={withPhoneEditor({
                           height: 420,
                           menubar: true,
                           skin: isDark ? "oxide-dark" : "oxide",
@@ -1246,7 +1254,7 @@ const sortedUpdates = [...updates].sort(
                         },
                           content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.6; } h1 { font-size: 2em; } ' +
                             'body.pt-writing-view { font-family: Georgia, Cambria, "Times New Roman", Times, serif; font-size: 20px; line-height: 1.8; max-width: 860px; margin: 0 auto; padding: 24px 32px 120px; } body.pt-writing-view h1, body.pt-writing-view h2, body.pt-writing-view h3, body.pt-writing-view h4 { line-height: 1.2; margin: 1.4em 0 0.5em; } body.pt-writing-view img { max-width: 100%; height: auto; } body.pt-writing-view figure, body.pt-writing-view figure.image { display: block; max-width: 100%; margin: 1.4em 0; text-align: center; } body.pt-writing-view figure figcaption { font-size: 0.85em; font-style: italic; color: #6b7280; margin-top: 0.5em; }',
-                        }}
+                        })}
                       />
                     </div>
                   </div>
@@ -1475,7 +1483,7 @@ const sortedUpdates = [...updates].sort(
           </div>
 
           {/* Live Updates Panel styled like Article Editor */}
-          <div className={`${panel} p-6 mt-6`} ref={liveUpdatesRef}>
+          <div className={`${panel} p-6 mt-6 max-md:p-4`} ref={liveUpdatesRef}>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-semibold">Live Updates ({updates.length})</h2>
               <button
@@ -1523,7 +1531,7 @@ const sortedUpdates = [...updates].sort(
                         apiKey={process.env.NEXT_PUBLIC_TINYMCE_API_KEY}
                         value={updateContent}
                         onEditorChange={(newValue) => setUpdateContent(newValue)}
-                        init={{
+                        init={withPhoneEditor({
                           height: 200,
                           menubar: false,
                           skin: isDark ? "oxide-dark" : "oxide",
@@ -1554,7 +1562,7 @@ const sortedUpdates = [...updates].sort(
                           }
                         },
                           content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.6; } h1 { font-size: 2em; }',
-                        }}
+                        })}
                       />
                     </div>
                   </div>
@@ -1645,8 +1653,8 @@ const sortedUpdates = [...updates].sort(
 
 
         {/* SEO panel */}
-        <div className={isWritingMode ? 'hidden' : 'col-span-4'}>
-          <div className={`${panel} p-6 sticky top-6`}>
+        <div className={isWritingMode ? 'hidden' : 'col-span-4 max-md:col-span-12'}>
+          <div className={`${panel} p-6 sticky top-6 max-md:static max-md:p-4`}>
             <h2 className="font-semibold text-lg mb-4">SEO Analysis</h2>
 
             <div className="mb-4">

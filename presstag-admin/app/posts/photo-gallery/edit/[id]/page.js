@@ -5,6 +5,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { useTheme } from '../../../../context/ThemeContext';
 import { useState, useRef, useEffect } from 'react';
 import { ArrowLeft, ChevronDown, Upload, CheckCircle2, XCircle, AlertCircle, X, Image as ImageIcon } from 'lucide-react';
+import PhoneEditorBar from '../../../../../components/phone/PhoneEditorBar';
 import MediaImagesSelector from '../../../../media/MediaImagesSelector';
 import { getTenantId, posts } from '../../../../../lib/api';
 import { getUsers, getCategories, getTags } from '../../../../../lib/api';
@@ -554,9 +555,10 @@ const getSelectedTagsText = () =>
   const panel = `rounded-xl shadow-sm transition-colors duration-200 ${isDark ? 'bg-gray-900 border border-white/10' : 'bg-white border border-gray-200'}`;
 
   return (
-    <div className={`min-h-screen transition-colors duration-200`}>
+    <div className={`min-h-screen transition-colors duration-200 max-md:pb-28`}>
+      <PhoneEditorBar postId={postId} published={postStatus === 'published'} />
       {/* Top bar */}
-      <div className={`flex items-center justify-between mb-6 p-4 ${panel}`}>
+      <div className={`flex items-center justify-between mb-6 p-4 max-md:mb-3 max-md:p-2 ${panel}`}>
         <div className="flex items-center gap-4">
           <button 
   onClick={() => router.back()}
@@ -567,14 +569,16 @@ const getSelectedTagsText = () =>
 </button>
           <div className="text-sm text-gray-500">Create / Edit Photo Gallery</div>
         </div>
-        <div className="flex items-center gap-3">
+        <div data-phone-actions className="flex items-center gap-3 max-md:hidden">
           <button
+            data-pa="preview"
             onClick={() => setShowPreview(true)}
             className={`rounded-lg border px-4 py-2 text-sm font-semibold shadow-sm whitespace-nowrap transition-colors ${isDark ? "border-gray-600 text-white hover:bg-gray-700" : "hover:bg-gray-50 text-gray-700"}`}
           >
             Preview
           </button>
           <button
+  data-pa="save"
   onClick={async () => {
     try {
       setIsLoadingAction(true);
@@ -623,6 +627,7 @@ const getSelectedTagsText = () =>
 </button>
 
           <button
+  data-pa="approval"
   onClick={async () => {
     try {
       setIsLoadingAction(true);
@@ -657,6 +662,7 @@ const getSelectedTagsText = () =>
           {canPublish ? (
             <>
               <button
+                data-pa="update"
                 onClick={async () => {
                   try {
                     if (!postId || postId === 'new') {
@@ -689,6 +695,7 @@ const getSelectedTagsText = () =>
                 Update
               </button>
               <button
+                data-pa="publish"
                 onClick={async () => {
                   try {
                     setIsLoadingAction(true);
@@ -764,9 +771,9 @@ const getSelectedTagsText = () =>
         <button onClick={() => setActiveTab('properties')} className={`pb-2 ${activeTab === 'properties' ? 'border-b-2 border-emerald-500 font-semibold ' + (isDark ? 'text-white' : 'text-gray-900') : (isDark ? 'text-gray-300' : 'text-gray-400')}`}>Properties</button>
       </div>
 
-      <div className="grid grid-cols-12 gap-6">
-        <div className="col-span-8">
-          <div className={`${panel} p-6 space-y-6`}>
+      <div className="grid grid-cols-12 gap-6 max-md:gap-4">
+        <div className="col-span-8 max-md:col-span-12">
+          <div className={`${panel} p-6 max-md:p-4 space-y-6`}>
             {activeTab === 'content' && (
               <>
                 {/* Featured Image Section */}
@@ -1107,7 +1114,7 @@ const getSelectedTagsText = () =>
           </div>
         </div>
         {/* Right: Placeholder for SEO/Settings if needed */}
-        <div className="col-span-4">
+        <div className="col-span-4 max-md:col-span-12">
           <div className={`${panel} p-6 sticky top-6`}>
             <h2 className={`font-semibold text-lg mb-4 ${isDark ? "text-white" : ""}`}>SEO Analysis</h2>
             <div className="mb-4">

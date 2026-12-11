@@ -76,7 +76,7 @@ export default function RootLayout({ children }) {
         <link rel="shortcut icon" href="/favicon.ico?v=presstag" type="image/png" />
         <link rel="apple-touch-icon" href="/favicon.ico?v=presstag" />
       </head>
-      <body className="font-sans antialiased text-gray-900 bg-gray-50 dark:bg-gray-950 h-screen overflow-hidden flex transition-colors duration-300">
+      <body className="font-sans antialiased text-gray-900 bg-gray-50 dark:bg-gray-950 h-screen max-md:h-[100dvh] overflow-hidden flex transition-colors duration-300">
         <ThemeProvider>
           <UserProvider>
             <LayoutContent>{children}</LayoutContent>

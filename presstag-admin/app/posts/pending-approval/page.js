@@ -2,12 +2,13 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { MoreVertical, Clock, Eye, Loader, CheckCircle, BarChart3, Film, Image as ImageIcon, Smartphone, CircleDot, FileText } from "lucide-react";
+import { MoreVertical, Clock, Eye, Loader, CheckCircle, BarChart3, Film, Image as ImageIcon, Smartphone, CircleDot, FileText, Pencil, Trash2 } from "lucide-react";
 import { getTenantId, getUsers, posts as postsAPI } from "../../../lib/api";
 import { useRouter } from 'next/navigation';
 import { getEditPath } from '@/utils/getEditPath';
 import { buildPostUrl } from '@/utils/buildPostUrl';
 import { useTheme } from "../../context/ThemeContext";
+import { PhonePostList, phoneDate } from "../../../components/phone/PhoneUI";
 import { useUser } from "../../context/UserContext";
 import { canDeletePost, canEditPost, canPublishPost, normalizeRole } from "../../../utils/permissions";
 
@@ -346,6 +347,12 @@ export default function PendingPosts() {
     }
   };
 
+  const phoneActions = (post) => [
+    { label: 'Open and edit', icon: Pencil, tone: 'primary', onClick: () => handleEdit(post), hidden: !canEditPost(role, post, user?._id) },
+    { label: 'Approve and publish', icon: CheckCircle, onClick: () => handleApprove(post), hidden: !canPublishPost(role) },
+    { label: 'Delete', icon: Trash2, tone: 'danger', onClick: () => handleDelete(post._id), hidden: !canDeletePost(role), confirm: 'Delete this post for good?', confirmLabel: 'Delete' },
+  ];
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 transition-colors">
@@ -359,9 +366,9 @@ export default function PendingPosts() {
 
   return (
     <div className="pb-8">
-      <div className="pt-2 pb-8">
+      <div className="pt-2 pb-8 max-md:pt-0">
         {/* Breadcrumb */}
-        <nav className="text-sm text-gray-600 dark:text-gray-400 mb-8" aria-label="Breadcrumb">
+        <nav className="text-sm text-gray-600 dark:text-gray-400 mb-8 max-md:hidden" aria-label="Breadcrumb">
           <ol className="flex items-center space-x-2">
             <li><a href="/" className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium transition">Home</a></li>
             <li className="text-gray-400 dark:text-gray-600">/</li>
@@ -390,7 +397,7 @@ export default function PendingPosts() {
         )}
 
         {/* Stats Section */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 mb-6 max-md:grid-cols-3 max-md:gap-2 max-md:mb-4">
           <StatCard label="Total Pending" value={totalPending.toLocaleString()} icon={<BarChart3 size={16} />} bgColor="bg-gray-100 dark:bg-gray-800" textColor="text-gray-700 dark:text-gray-300" iconClass="p-2 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-sm" />
           <StatCard label="Articles" value={countByType("article")} icon={<FileText size={16} />} bgColor="bg-green-50 dark:bg-green-900/20" textColor="text-green-700 dark:text-green-400" iconClass="p-2 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-sm" />
           <StatCard label="Videos" value={countByType("video")} icon={<Film size={16} />} bgColor="bg-purple-50 dark:bg-purple-900/20" textColor="text-purple-700 dark:text-purple-400" iconClass="p-2 rounded-lg bg-gradient-to-br from-purple-500 to-violet-600 text-white shadow-sm" />
@@ -401,8 +408,8 @@ export default function PendingPosts() {
 
         {/* Filters */}
         <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-white/10 p-4 mb-4 transition-colors">
-          <div className="flex flex-wrap gap-4">
-            <div className="flex-1 min-w-64">
+          <div className="flex flex-wrap gap-4 max-md:grid max-md:grid-cols-2 max-md:gap-2">
+            <div className="flex-1 min-w-64 max-md:col-span-2 max-md:min-w-0">
               <input
                 className="w-full px-3 py-2 text-sm bg-white dark:bg-gray-800 border border-gray-300 dark:border-white/10 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white dark:focus:bg-gray-700 transition text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
                 placeholder="Search pending posts..."
@@ -450,7 +457,15 @@ export default function PendingPosts() {
 
         {/* Table */}
         <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-white/10 overflow-hidden transition-colors">
-          <table className="w-full">
+          <PhonePostList
+            posts={paginated}
+            onOpen={(post) => handleEdit(post)}
+            getActions={phoneActions}
+            badge={(post) => <span className={`px-1.5 py-0.5 rounded text-[11px] font-medium ${tagClass(post.type)}`}>{post.type || 'article'}</span>}
+            meta={(post) => [getCategoryLabel(post), (post.author && typeof post.author === 'object' ? post.author.name : post.authorName), phoneDate(post.updatedAt || post.createdAt)].filter(Boolean).join(' · ')}
+            emptyText={posts.length === 0 ? 'No pending posts' : 'No posts match your filters'}
+          />
+          <table className="w-full max-md:hidden">
             <thead>
               <tr className="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 border-b border-gray-200 dark:border-gray-700">
                 <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Title</th>
@@ -611,7 +626,7 @@ export default function PendingPosts() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex justify-center items-center gap-2 mt-10">
+          <div className="flex justify-center items-center gap-2 mt-10 max-md:mt-6 max-md:flex-wrap">
             <button
               disabled={currentPage === 1}
               onClick={() => setCurrentPage((p) => p - 1)}
@@ -652,12 +667,12 @@ export default function PendingPosts() {
 
 function StatCard({ label, value, icon, bgColor, textColor, iconClass }) {
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 border border-gray-200 dark:border-white/10 shadow-sm">
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-sm font-medium text-gray-500 dark:text-gray-400">{label}</span>
-        <div className={`${iconClass}`}>{icon}</div>
+    <div className="bg-white dark:bg-gray-900 rounded-xl p-4 max-md:p-2.5 border border-gray-200 dark:border-white/10 shadow-sm">
+      <div className="flex items-center justify-between mb-3 max-md:mb-1">
+        <span className="text-sm max-md:text-[11px] max-md:leading-tight font-medium text-gray-500 dark:text-gray-400">{label}</span>
+        <div className={`${iconClass} max-md:hidden`}>{icon}</div>
       </div>
-      <span className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white tabular-nums">{value}</span>
+      <span className="text-2xl max-md:text-lg font-semibold tracking-tight text-gray-900 dark:text-white tabular-nums">{value}</span>
     </div>
   );
 }

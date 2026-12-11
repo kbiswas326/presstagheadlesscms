@@ -117,3 +117,12 @@ html:not(.dark) body.editor-focus-mode main {
 .pt-writing-frame .tox .tox-statusbar {
   border-top: 0;
 }
+
+/* Phones: 16px fields so iOS does not zoom the page when a field gets focus. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}

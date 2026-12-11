@@ -6,6 +6,8 @@ import { useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import MediaImagesSelector from '../../../../media/MediaImagesSelector';
 import { ArrowLeft, ChevronDown, CheckCircle2, XCircle, AlertCircle, X } from 'lucide-react';
+import PhoneEditorBar from '../../../../../components/phone/PhoneEditorBar';
+import { withPhoneEditor } from '../../../../../lib/useIsPhone';
 import { getTenantId, posts } from '../../../../../lib/api';
 import { useUser } from '../../../../context/UserContext';
 import { useTheme } from '../../../../context/ThemeContext';
@@ -1047,10 +1049,10 @@ export default function VideoEditorPage() {
   const panel = `rounded-xl shadow-sm transition-colors duration-200 ${isDark ? 'bg-gray-900 border border-white/10' : 'bg-white border border-gray-200'}`;
 
   return (
-    <div className={`min-h-screen transition-colors duration-200`}>
-      
+    <div className={`min-h-screen transition-colors duration-200 max-md:pb-28`}>
+      <PhoneEditorBar postId={postId} published={postStatus === 'published'} />
       {/* Top bar */}
-      <div className={`flex items-center justify-between mb-6 p-4 ${panel}`}>
+      <div className={`flex items-center justify-between mb-6 p-4 max-md:mb-3 max-md:p-2 ${panel}`}>
         <div className="flex items-center gap-4">
           <button 
             onClick={() => router.back()}
@@ -1062,14 +1064,15 @@ export default function VideoEditorPage() {
           <div className={`text-sm ${isDark ? "text-gray-400" : "text-gray-500"}`}>{postId ? 'Edit' : 'Create'} Video</div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div data-phone-actions className="flex items-center gap-3 max-md:hidden">
           {(lastSaved || isAutoSaving) && (
-            <span className={`text-xs mr-2 hidden md:inline-block transition-opacity duration-300 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+            <span data-pa="status" className={`text-xs mr-2 hidden md:inline-block transition-opacity duration-300 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
               {isAutoSaving ? 'Saving...' : `Saved ${lastSaved?.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`}
             </span>
           )}
 
           <button
+            data-pa="preview"
             onClick={() => setShowPreview(true)}
             className={`rounded-lg border px-4 py-2 text-sm font-semibold shadow-sm whitespace-nowrap transition-colors ${isDark ? "border-gray-600 text-gray-300 hover:bg-gray-700" : "hover:bg-gray-50 text-gray-700"}`}
           >
@@ -1077,6 +1080,7 @@ export default function VideoEditorPage() {
           </button>
 
           <button
+            data-pa="save"
             onClick={handleSaveDraft}
             disabled={isLoading}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${isDark ? "bg-gray-700 text-gray-200 hover:bg-gray-600" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}
@@ -1085,6 +1089,7 @@ export default function VideoEditorPage() {
           </button>
 
           <button
+            data-pa="approval"
             onClick={handleSendForApproval}
             disabled={isLoading}
             className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm border whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
@@ -1101,6 +1106,7 @@ export default function VideoEditorPage() {
             <>
               {postId && postId !== 'new' && (
                 <button
+                  data-pa="update"
                   onClick={handleUpdate}
                   disabled={isLoading}
                   className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm border whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
@@ -1115,6 +1121,7 @@ export default function VideoEditorPage() {
               )}
 
               <button
+                data-pa="publish"
                 onClick={handlePublish}
                 disabled={isLoading}
                 className="px-4 py-2 rounded-lg text-sm font-semibold shadow-sm whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
@@ -1148,9 +1155,9 @@ export default function VideoEditorPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-12 gap-6">
-        <div className="col-span-8">
-          <div className={`${panel} p-6 space-y-6`}> 
+      <div className="grid grid-cols-12 gap-6 max-md:gap-4">
+        <div className="col-span-8 max-md:col-span-12">
+          <div className={`${panel} p-6 max-md:p-4 space-y-6`}> 
             <div className={`flex items-center gap-6 border-b pb-4 ${isDark ? "border-gray-700" : "border-gray-200"}`}>
               <button onClick={() => setActiveTab('content')} className={`pb-2 ${activeTab === 'content' ? 'border-b-2 border-emerald-500 font-semibold ' + (isDark ? 'text-white' : 'text-gray-900') : 'text-gray-400'}`}>Content</button>
               <button onClick={() => setActiveTab('properties')} className={`pb-2 ${activeTab === 'properties' ? 'border-b-2 border-emerald-500 font-semibold ' + (isDark ? 'text-white' : 'text-gray-900') : 'text-gray-400'}`}>Properties</button>
@@ -1227,7 +1234,7 @@ export default function VideoEditorPage() {
                       apiKey={process.env.NEXT_PUBLIC_TINYMCE_API_KEY}
                       value={content}
                       onEditorChange={(newValue) => setContent(newValue)}
-                      init={{
+                      init={withPhoneEditor({
                         height: 520,
                         menubar: true,
                         skin: isDark ? "oxide-dark" : "oxide",
@@ -1258,7 +1265,7 @@ export default function VideoEditorPage() {
                           }
                         },
                         content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.6; } h1 { font-size: 2em; }',
-                      }}
+                      })}
                     />
                   </div>
                 </div>
@@ -1453,7 +1460,7 @@ export default function VideoEditorPage() {
         </div>
 
         {/* SEO Score PANEL */}
-        <div className="col-span-4">
+        <div className="col-span-4 max-md:col-span-12">
           <div className={`${panel} p-6 sticky top-6`}>
             <h2 className={`font-semibold text-lg mb-4 ${isDark ? "text-white" : ""}`}>SEO Analysis</h2>
 

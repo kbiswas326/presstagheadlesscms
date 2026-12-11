@@ -2,7 +2,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { MoreVertical, Play, Square } from "lucide-react";
+import { MoreVertical, Play, Square, Pencil, Trash2 } from "lucide-react";
+import { PhonePostList } from "../../../components/phone/PhoneUI";
 import { posts, getUsers } from "@/lib/api";
 import { useTheme } from "../../context/ThemeContext";
 import { useUser } from "../../context/UserContext";
@@ -243,10 +244,27 @@ export default function LiveBlogs() {
   const uniqueCategories = ["All", ...new Set(liveBlogs.map(b => b.category).filter(Boolean))];
   const uniqueAuthors = ["All", ...new Set(liveBlogs.map(b => b.author).filter(Boolean))];
 
+  const phoneLiveActions = (blog) => [
+    { label: 'Open and edit', icon: Pencil, tone: 'primary', onClick: () => handleNavigation(`/posts/live-blog/edit/${blog.id}`), hidden: !canEditPost(role, blog, user?._id) },
+    blog.status === 'ongoing'
+      ? { label: 'Stop live blog', icon: Square, tone: 'warn', onClick: () => handleStopLiveBlog(blog.id), hidden: !canDeletePost(role), confirm: 'Stop this live blog?', confirmLabel: 'Yes, stop' }
+      : { label: 'Resume live blog', icon: Play, onClick: () => handleResumeLiveBlog(blog.id), hidden: !canDeletePost(role), confirm: 'Resume this live blog?', confirmLabel: 'Yes, resume' },
+    { label: 'Delete', icon: Trash2, tone: 'danger', onClick: () => handleDeleteLiveBlog(blog.id), hidden: !canDeletePost(role) || blog.status === 'ongoing', confirm: 'Delete this live blog for good?', confirmLabel: 'Delete' },
+  ];
+  const phoneLiveList = (list, emptyText) => (
+    <PhonePostList
+      posts={list.map((b) => ({ ...b, _id: b.id }))}
+      onOpen={(blog) => handleNavigation(`/posts/live-blog/edit/${blog.id}`)}
+      getActions={phoneLiveActions}
+      meta={(blog) => [blog.category, blog.author, blog.startedOn].filter(Boolean).join(' · ')}
+      emptyText={emptyText}
+    />
+  );
+
   return (
-    <div className={`pt-2 pb-8 transition-colors duration-200`}>
+    <div className={`pt-2 pb-8 max-md:pt-0 transition-colors duration-200`}>
       {/* Breadcrumb */}
-      <nav className={`text-sm mb-4 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+      <nav className={`text-sm mb-4 max-md:hidden ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
         <ol className="flex space-x-2">
           <li><a href="/" className={`hover:underline ${isDark ? 'text-blue-400' : 'text-blue-600'}`}>Home</a></li>
           <li>/</li>
@@ -257,28 +275,28 @@ export default function LiveBlogs() {
       </nav>
 
       {/* Header */}
-      <div className="flex justify-between items-start mb-6">
+      <div className="flex justify-between items-start max-md:gap-3 mb-6 max-md:mb-4">
         <div>
           <h1 className={`text-2xl font-semibold tracking-tight ${isDark ? 'text-white' : 'text-gray-900'}`}>Live Blogs</h1>
-          <p className={`mt-1 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Manage ongoing and completed live coverage.</p>
+          <p className={`mt-1 max-md:text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Manage ongoing and completed live coverage.</p>
         </div>
         <button
           onClick={() => handleNavigation("/posts/live-blog/edit/new")}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 font-medium"
+          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 font-medium max-md:shrink-0 max-md:px-3 max-md:text-sm"
         >
           + New Live Blog
         </button>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 max-md:grid-cols-3 max-md:gap-2 max-md:mb-4">
         <Stat label="Total Live Blogs" value={liveBlogs.length} isDark={isDark} />
         <Stat label="Ongoing" value={countByStatus("ongoing")} highlight="green" isDark={isDark} />
         <Stat label="Completed" value={countByStatus("completed")} highlight="gray" isDark={isDark} />
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap md:flex-row gap-4 mb-8">
+      <div className="flex flex-wrap md:flex-row gap-4 mb-8 max-md:gap-2 max-md:mb-5">
         <input
           className={`px-3 py-2 rounded-lg w-full md:w-96 shadow-sm border ${
             isDark 
@@ -307,8 +325,9 @@ export default function LiveBlogs() {
               <span className={`text-sm font-medium ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>({ongoingBlogs.length})</span>
             </div>
 
-            <div className={`shadow-sm border rounded-xl overflow-visible max-h-96 overflow-y-auto ${isDark ? 'bg-gray-900 border-white/10' : 'bg-white border-gray-200'}`}>
-              <table className={`w-full text-left divide-y ${isDark ? 'divide-gray-700' : 'divide-gray-200'}`}>
+            <div className={`shadow-sm border rounded-xl overflow-visible max-h-96 overflow-y-auto max-md:max-h-none ${isDark ? 'bg-gray-900 border-white/10' : 'bg-white border-gray-200'}`}>
+              {phoneLiveList(paginatedOngoing, 'No ongoing live blogs')}
+              <table className={`max-md:hidden w-full text-left divide-y ${isDark ? 'divide-gray-700' : 'divide-gray-200'}`}>
                 <thead className={`sticky top-0 ${isDark ? 'bg-gray-800' : 'bg-gray-50'}`}>
                   <tr>
                     <th className={`px-4 py-3 text-xs font-semibold uppercase tracking-wide ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Title</th>
@@ -481,7 +500,8 @@ export default function LiveBlogs() {
             </div>
 
             <div className={`shadow-sm border rounded-xl overflow-hidden ${isDark ? 'bg-gray-900 border-white/10' : 'bg-white border-gray-200'}`}>
-              <table className={`w-full text-left divide-y ${isDark ? 'divide-gray-700' : 'divide-gray-200'}`}>
+              {phoneLiveList(paginatedCompleted, 'No completed live blogs')}
+              <table className={`max-md:hidden w-full text-left divide-y ${isDark ? 'divide-gray-700' : 'divide-gray-200'}`}>
                 <thead className={`${isDark ? 'bg-gray-800' : 'bg-gray-50'}`}>
                   <tr>
                     <th className={`px-4 py-3 text-xs font-semibold uppercase tracking-wide ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Title</th>
@@ -726,9 +746,9 @@ function Stat({ label, value, highlight = "blue", isDark }) {
   const theme = colors[highlight] || colors.gray;
 
   return (
-    <div className={`rounded-xl p-5 border shadow-sm ${isDark ? 'bg-gray-900 border-white/10' : 'bg-white border-gray-200'}`}>
-      <span className={`text-sm font-medium flex items-center gap-2 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}><span className={`w-2 h-2 rounded-full ${({ green: 'bg-green-500', red: 'bg-red-500', blue: 'bg-blue-500' })[highlight] || 'bg-gray-400'}`}></span>{label}</span>
-      <span className={`text-2xl font-semibold tracking-tight tabular-nums mt-2 block ${isDark ? 'text-white' : 'text-gray-900'}`}>
+    <div className={`rounded-xl p-5 max-md:p-2.5 border shadow-sm ${isDark ? 'bg-gray-900 border-white/10' : 'bg-white border-gray-200'}`}>
+      <span className={`text-sm max-md:text-[11px] max-md:leading-tight font-medium flex items-center gap-2 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}><span className={`w-2 h-2 rounded-full ${({ green: 'bg-green-500', red: 'bg-red-500', blue: 'bg-blue-500' })[highlight] || 'bg-gray-400'}`}></span>{label}</span>
+      <span className={`text-2xl max-md:text-lg font-semibold tracking-tight tabular-nums mt-2 max-md:mt-1 block ${isDark ? 'text-white' : 'text-gray-900'}`}>
         {value}
       </span>
     </div>
