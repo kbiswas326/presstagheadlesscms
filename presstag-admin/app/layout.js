@@ -59,10 +59,11 @@ export async function generateMetadata() {
       template: `%s - ${suffix}`,
     },
     description: "CMS Dashboard Layout",
+    appleWebApp: { capable: true, title: `${siteTitle} Admin`, statusBarStyle: "default" },
     icons: {
       icon: [{ url: "/favicon.ico?v=presstag", type: "image/png" }],
       shortcut: [{ url: "/favicon.ico?v=presstag", type: "image/png" }],
-      apple: [{ url: "/favicon.ico?v=presstag", type: "image/png" }],
+      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
     },
   };
 }
@@ -74,7 +75,11 @@ export default function RootLayout({ children }) {
         <link rel="icon" href="/favicon.ico?v=presstag" type="image/png" sizes="32x32" />
         <link rel="icon" href="/favicon.ico?v=presstag" type="image/png" sizes="16x16" />
         <link rel="shortcut icon" href="/favicon.ico?v=presstag" type="image/png" />
-        <link rel="apple-touch-icon" href="/favicon.ico?v=presstag" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        {/* Add to Home Screen: opens full-screen like an app on phones */}
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <meta name="theme-color" content="#ffffff" />
+        <meta name="mobile-web-app-capable" content="yes" />
       </head>
       <body className="font-sans antialiased text-gray-900 bg-gray-50 dark:bg-gray-950 h-screen max-md:h-[100dvh] overflow-hidden flex transition-colors duration-300">
         <ThemeProvider>

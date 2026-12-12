@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import PhoneEditorBar from '../../../../../components/phone/PhoneEditorBar';
 import PhoneDraftGuard from '../../../../../components/phone/PhoneDraftGuard';
+import PhoneLiveDesk from '../../../../../components/phone/PhoneLiveDesk';
 import { withPhoneEditor } from '../../../../../lib/useIsPhone';
 import MediaImagesSelector from '../../../../media/MediaImagesSelector';
 import { posts, getTenantId } from '../../../../../lib/api';
@@ -335,31 +336,95 @@ useEffect(() => {
     }
   }, [title, hasEverBeenPublished]);
 
-  // Helper to auto-save updates
+  // Helper to auto-save updates.
+  // Saves run one at a time (an older list can never land after a newer one), and a
+  // failed save is kept and retried until it gets through, so an update posted on a
+  // weak signal is not lost. updateSync tells the phone live desk how it is going.
+  const updateSyncRef = useRef({ inFlight: false, pending: null });
+  const updateRetryTimerRef = useRef(null);
+  const [updateSync, setUpdateSync] = useState({ state: 'idle', failures: 0, at: 0 });
+
   const saveUpdatesToBackend = async (currentUpdates) => {
     // Only auto-save if already published and in edit mode
     if (!hasEverBeenPublished || !isEditMode || !postId) return;
 
-    try {
-      const payload = buildPayload('published');
-      
-      // Override updates with the provided latest list
-      payload.liveUpdates = currentUpdates.map(u => ({
-        _id: u._id,
-        title: u.title,
-        content: u.content,
-        timestamp: u.timestamp,
-        pinned: u.pinned || false,
-      }));
-      
-      // Preserve original published date
-      delete payload.publishedAt;
-      
-      await posts.update(postId, payload);
-      console.log('Auto-saved live updates');
-    } catch (err) {
-      console.error('Failed to auto-save live updates', err);
+    const q = updateSyncRef.current;
+    q.pending = currentUpdates;
+    clearTimeout(updateRetryTimerRef.current);
+    if (q.inFlight) return; // the running save sends this list when it finishes
+    q.inFlight = true;
+    setUpdateSync((s) => ({ ...s, state: 'saving' }));
+
+    let failed = false;
+    let blockedMsg = '';
+    while (q.pending) {
+      const sending = q.pending;
+      try {
+        const payload = buildPayload('published');
+
+        // Override updates with the provided latest list
+        payload.liveUpdates = sending.map(u => ({
+          _id: u._id,
+          title: u.title,
+          content: u.content,
+          timestamp: u.timestamp,
+          pinned: u.pinned || false,
+        }));
+
+        // Preserve original published date
+        delete payload.publishedAt;
+
+        const res = await posts.update(postId, payload);
+        // posts.update returns the server's answer even when it refused the save.
+        if (res && !res._id && (res.error || res.message)) {
+          const msg = String(res.error || res.message);
+          if (/writers|not found|unauthori|forbidden|token|permission|login/i.test(msg)) blockedMsg = msg;
+          throw new Error(msg);
+        }
+        if (q.pending === sending) q.pending = null;
+        console.log('Auto-saved live updates');
+      } catch (err) {
+        console.error('Failed to auto-save live updates', err);
+        failed = true;
+        break;
+      }
     }
+    q.inFlight = false;
+    if (failed) setUpdateSync((s) => ({ state: blockedMsg ? 'blocked' : 'failed', failures: (s.failures || 0) + 1, at: s.at, error: blockedMsg }));
+    else setUpdateSync({ state: 'saved', failures: 0, at: Date.now() });
+  };
+
+  const retryUpdateSave = () => {
+    const list = updateSyncRef.current.pending;
+    if (list) saveUpdatesToBackend(list);
+  };
+
+  // Retry a failed save: soon at first, then less often, and at once when back online.
+  useEffect(() => {
+    if (updateSync.state !== 'failed') return;
+    const delay = Math.min(60000, 5000 * 2 ** Math.max(0, (updateSync.failures || 1) - 1));
+    updateRetryTimerRef.current = setTimeout(retryUpdateSave, delay);
+    const onOnline = () => retryUpdateSave();
+    window.addEventListener('online', onOnline);
+    return () => {
+      clearTimeout(updateRetryTimerRef.current);
+      window.removeEventListener('online', onOnline);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [updateSync]);
+
+  // Phone live desk: post a quick update (same as Add Update, without the form).
+  const postQuickUpdate = ({ title: t, content: c }) => {
+    const newUpdate = {
+      _id: Date.now().toString(), // frontend-only
+      title: t || '',
+      content: c || '',
+      timestamp: new Date().toISOString(),
+      pinned: false,
+    };
+    const newUpdatesList = [newUpdate, ...updates];
+    setUpdates(newUpdatesList);
+    saveUpdatesToBackend(newUpdatesList);
   };
 
   // update CRUD
@@ -938,7 +1003,7 @@ const sortedUpdates = [...updates].sort(
       )}
 
       <PhoneEditorBar postId={postId} published={postStatus === 'published'} />
-      <PhoneDraftGuard postId={postId} data={{ title, summary, content, updateTitle, updateContent, editingUpdateId }} apply={(d) => { if (d.title != null) setTitle(d.title); if (d.summary != null) setSummary(d.summary); if (d.content != null) setContent(d.content); if (d.updateTitle || d.updateContent) { setUpdateTitle(d.updateTitle || ''); setUpdateContent(d.updateContent || ''); setEditingUpdateId(d.editingUpdateId || null); setShowAddUpdate(true); } }} label="writing (including any live update you were typing)" />
+      <PhoneDraftGuard postId={postId} data={{ title, summary, content, updateTitle, updateContent, editingUpdateId, updates: updates.map(({ _id, title: ut, content: uc, timestamp, pinned }) => ({ _id, title: ut || '', content: uc || '', timestamp: timestamp || '', pinned: Boolean(pinned) })) }} apply={(d) => { if (d.title != null) setTitle(d.title); if (d.summary != null) setSummary(d.summary); if (d.content != null) setContent(d.content); if (d.updateTitle || d.updateContent) { setUpdateTitle(d.updateTitle || ''); setUpdateContent(d.updateContent || ''); setEditingUpdateId(d.editingUpdateId || null); setShowAddUpdate(true); } if (Array.isArray(d.updates) && JSON.stringify(d.updates) !== JSON.stringify(updates.map(({ _id, title: ut, content: uc, timestamp, pinned }) => ({ _id, title: ut || '', content: uc || '', timestamp: timestamp || '', pinned: Boolean(pinned) })))) { setUpdates(d.updates); saveUpdatesToBackend(d.updates); } }} label="writing (including any live update you were typing)" />
       {/* Top bar */}
       <div className={`flex flex-wrap items-center justify-between gap-3 mb-6 p-4 max-md:mb-3 max-md:p-2 ${panel}`}>
         <div className="flex items-center gap-4">
@@ -1009,6 +1074,24 @@ const sortedUpdates = [...updates].sort(
     <RotateCcw size={16} className="text-blue-600" />
   </button>
 </div>
+
+{/* Phones: jump straight to the live desk */}
+{hasEverBeenPublished && isEditMode && (
+  <button
+    type="button"
+    onClick={() => {
+      setActiveTab("content");
+      setTimeout(() => {
+        const desk = document.querySelector('[data-live-desk]');
+        desk?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => desk?.querySelector('textarea')?.focus({ preventScroll: true }), 400);
+      }, 50);
+    }}
+    className="md:hidden h-10 px-4 rounded-full bg-blue-600 text-white text-sm font-semibold flex items-center gap-1.5"
+  >
+    <Plus size={16} /> New update
+  </button>
+)}
 
 {/* Helper hint */}
 {!hasEverBeenPublished && (
@@ -1508,6 +1591,15 @@ const sortedUpdates = [...updates].sort(
 </button>
 
             </div>
+
+            <PhoneLiveDesk
+              postId={postId}
+              published={hasEverBeenPublished && isEditMode}
+              liveStatus={liveStatus}
+              sync={updateSync}
+              onRetry={retryUpdateSave}
+              onPost={postQuickUpdate}
+            />
 
             {showAddUpdate && (
               <div className="mb-6 p-4 border-2 border-blue-200 rounded-lg bg-blue-50">

@@ -11,6 +11,7 @@ import { getTenantId } from "../lib/api";
 import { getImageUrl } from "../lib/imageHelper";
 import { normalizeRole, canAccessSettings } from "../utils/permissions";
 import useIsPhone, { OPEN_MENU_EVENT } from "../lib/useIsPhone";
+import InstallAppButton from "./phone/InstallApp";
 
 const {
   Menu,
@@ -347,6 +348,7 @@ export default function Sidebar() {
 
       {/* Theme Toggle */}
       <div className={`px-3 pb-2 border-t ${theme.border} pt-2`}>
+        {isPhone ? <InstallAppButton className={`${theme.toggleHover}`} textClass={theme.toggleIcon} /> : null}
         <button
           onClick={toggleTheme}
           className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${theme.toggleBg} ${theme.toggleHover} ${
