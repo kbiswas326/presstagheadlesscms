@@ -828,6 +828,94 @@ router.get('/insights', authMiddleware, async (req, res) => {
   }
 });
 
+/* =====================================================
+   ARCHIVED POSTS (taken off the site, kept in the database)
+   Archiving never changes publishedAt, so a restored post goes back with
+   its original date instead of looking like a new story.
+===================================================== */
+
+const canManageArchive = (req) => {
+  const role = normalizeRole(req.user?.role);
+  return role === 'admin' || role === 'editor';
+};
+
+// LIST ARCHIVED: ?search= matches title, slug or a post id; ?page= &limit=
+router.get('/archived', authMiddleware, async (req, res) => {
+  try {
+    if (!canManageArchive(req)) return res.status(403).json({ error: 'Only admins and editors can see archived posts' });
+    const db = getDB(req.tenantId);
+    const pageNum = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20));
+    const query = { status: 'archived' };
+    const search = String(req.query.search || '').trim().slice(0, 200);
+    if (search) {
+      const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const or = [
+        { title: { $regex: escaped, $options: 'i' } },
+        { slug: { $regex: escaped, $options: 'i' } },
+      ];
+      if (ObjectId.isValid(search)) or.push({ _id: new ObjectId(search) });
+      query.$or = or;
+    }
+    const [total, list] = await Promise.all([
+      db.collection('posts').countDocuments(query),
+      db.collection('posts')
+        .find(query, { projection: { title: 1, slug: 1, type: 1, publishedAt: 1, updatedAt: 1, archivedAt: 1, archivedFrom: 1, sponsored: 1, sponsoredLinkRel: 1, originalUrl: 1, authorName: 1, categories: 1 } })
+        .sort({ archivedAt: -1, publishedAt: -1, _id: -1 })
+        .skip((pageNum - 1) * limitNum)
+        .limit(limitNum)
+        .toArray(),
+    ]);
+    const catIds = [...new Set(list.map((p) => (Array.isArray(p.categories) ? p.categories[0] : null)).filter(Boolean).map(String))]
+      .filter((id) => ObjectId.isValid(id)).map((id) => new ObjectId(id));
+    const cats = catIds.length
+      ? await db.collection('categories').find({ _id: { $in: catIds } }, { projection: { name: 1, slug: 1 } }).toArray()
+      : [];
+    const catById = new Map(cats.map((c) => [String(c._id), c]));
+    res.json({
+      posts: list.map((p) => ({ ...p, categories: (Array.isArray(p.categories) ? p.categories : []).map((c) => catById.get(String(c))).filter(Boolean) })),
+      pagination: { total, page: pageNum, limit: limitNum, totalPages: Math.ceil(total / limitNum), hasNext: pageNum * limitNum < total, hasPrev: pageNum > 1 },
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// RESTORE ARCHIVED: back to its status before archiving (published) with its
+// original publishedAt. Marked sponsored with rel="sponsored" links unless
+// the body says { "sponsored": false }.
+router.post('/:id/restore', authMiddleware, async (req, res) => {
+  try {
+    if (!canManageArchive(req)) return res.status(403).json({ error: 'Only admins and editors can restore posts' });
+    if (!ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid post ID' });
+    const markSponsored = req.body?.sponsored !== false;
+    const db = getDB(req.tenantId);
+    const _id = new ObjectId(req.params.id);
+    const post = await db.collection('posts').findOne({ _id }, { projection: { status: 1, publishedAt: 1, archivedFrom: 1 } });
+    if (!post) return res.status(404).json({ error: 'Post not found' });
+    if (post.status !== 'archived') return res.status(409).json({ error: 'This post is not archived' });
+
+    const from = post.archivedFrom && typeof post.archivedFrom === 'object' ? post.archivedFrom : {};
+    const set = { status: typeof from.status === 'string' && from.status !== 'archived' ? from.status : 'published' };
+    if (from.publishedAt) set.publishedAt = from.publishedAt;
+    else if (!post.publishedAt) set.publishedAt = new Date();
+    if (markSponsored) {
+      set.sponsored = true;
+      set.sponsoredLinkRel = 'sponsored';
+    }
+    const result = await db.collection('posts').findOneAndUpdate(
+      { _id, status: 'archived' },
+      { $set: set, $unset: { archivedAt: '', archivedBy: '', archivedFrom: '' } },
+      { returnDocument: 'after', projection: { title: 1, slug: 1, status: 1, publishedAt: 1, sponsored: 1, sponsoredLinkRel: 1 } }
+    );
+    const restored = result && result.value !== undefined ? result.value : result;
+    if (!restored) return res.status(409).json({ error: 'This post is not archived' });
+    res.json(restored);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // CREATE POST
 router.post('/', authMiddleware, async (req, res) => {
   try {
@@ -948,9 +1036,12 @@ router.put('/:id', authMiddleware, async (req, res) => {
       delete updateBody.editorName;
       delete updateBody.publishedAt;
     }
+    // A post coming back from the archive keeps its original date.
+    const keepsArchivedDate = prevStatus === 'archived' && Boolean(previous?.publishedAt);
     const shouldBumpPublishedAt =
       desiredStatus === 'published' &&
-      isExplicitPublishAction;
+      isExplicitPublishAction &&
+      !keepsArchivedDate;
     if (shouldBumpPublishedAt) {
       const now = new Date();
       const ist = getIstDateParts(now);
@@ -1018,6 +1109,10 @@ router.patch('/:id/status', authMiddleware, async (req, res) => {
     const isStatusPublishTransition = prevStatus !== 'published' && nextStatus === 'published';
 
     const updateData = { status: nextStatus, updatedAt: new Date(), publishedAt: nextStatus === 'published' ? new Date() : null };
+    // Publishing an archived post again keeps its original date.
+    if (nextStatus === 'published' && prevStatus === 'archived' && previous?.publishedAt) {
+      updateData.publishedAt = previous.publishedAt;
+    }
     const updated = await Post.update(targetId, updateData, req.tenantId);
     res.json(updated);
   } catch (error) {

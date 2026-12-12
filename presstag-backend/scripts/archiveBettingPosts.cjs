@@ -63,10 +63,17 @@ async function run() {
     // Canonical EJSON keeps dates as dates, so restore puts back the exact values.
     fs.writeFileSync(backupFile, BSON.EJSON.stringify(backup, null, 2, { relaxed: false }));
 
-    const result = await posts.updateMany(
-      { _id: { $in: targets.map((p) => p._id) }, status: 'published' },
-      { $set: { status: 'archived', archivedAt: backup.archivedAt, archivedBy: 'archiveBettingPosts' } }
-    );
+    // archivedFrom keeps the pre-archive status and dates on the post itself,
+    // so the admin's Restore button can put them back without this file.
+    const result = await posts.bulkWrite(targets.map((p) => ({
+      updateOne: {
+        filter: { _id: p._id, status: 'published' },
+        update: { $set: {
+          status: 'archived', archivedAt: backup.archivedAt, archivedBy: 'archiveBettingPosts',
+          archivedFrom: { status: p.status, publishedAt: p.publishedAt ?? null, updatedAt: p.updatedAt ?? null },
+        } },
+      },
+    })));
     console.log(JSON.stringify({ ...summary, archived: result.modifiedCount, backupFile }, null, 2));
   } finally {
     await client.close();

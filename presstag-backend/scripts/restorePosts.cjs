@@ -66,7 +66,7 @@ async function run() {
       if ('updatedAt' in e) set.updatedAt = e.updatedAt;
       const r = await posts.updateOne(
         { _id: e._id, status: 'archived' },
-        { $set: set, $unset: { archivedAt: '', archivedBy: '' } }
+        { $set: set, $unset: { archivedAt: '', archivedBy: '', archivedFrom: '' } }
       );
       restored += r.modifiedCount;
     }

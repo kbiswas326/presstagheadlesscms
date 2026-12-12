@@ -105,6 +105,34 @@ export const posts = {
   },
 
   /**
+   * Archived posts (taken off the site, kept in the database).
+   * Admins and editors only. search matches title, slug or post id.
+   */
+  getArchived: async ({ page = 1, limit = 20, search = '' } = {}) => {
+    const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+    if (search) params.set('search', String(search));
+    const res = await fetch(`${API_BASE}/posts/archived?${params.toString()}`, { headers: getHeaders() });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) return { error: json.error || json.message || 'Failed to load archived posts' };
+    return json;
+  },
+
+  /**
+   * Puts an archived post back on the site with its original date.
+   * sponsored: true (default) also marks it Sponsored with rel="sponsored" links.
+   */
+  restoreArchived: async (id, { sponsored = true } = {}) => {
+    const res = await fetch(`${API_BASE}/posts/${encodeURIComponent(String(id))}/restore`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ sponsored }),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) return { error: json.error || json.message || 'Failed to restore post' };
+    return json;
+  },
+
+  /**
    * Permanently deletes a post
    */
   remove: async (id) => {

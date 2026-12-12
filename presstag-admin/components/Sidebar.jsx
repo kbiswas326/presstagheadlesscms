@@ -14,6 +14,7 @@ import useIsPhone, { OPEN_MENU_EVENT } from "../lib/useIsPhone";
 import InstallAppButton from "./phone/InstallApp";
 
 const {
+  Archive,
   Menu,
   ChevronRight,
   Home,
@@ -76,6 +77,7 @@ export default function Sidebar() {
         { label: "Pending Approval", href: "/posts/pending-approval", icon: Clock },
         { label: "Drafts", href: "/posts/drafts", icon: Edit },
         { label: "Custom Pages", href: "/posts/custom-page", icon: FileText },
+        ...(role === 'admin' || role === 'editor' ? [{ label: "Archived", href: "/posts/archived", icon: Archive }] : []),
       ],
     },
     {
