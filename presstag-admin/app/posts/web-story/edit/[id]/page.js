@@ -14,6 +14,7 @@ import { getTenantId, posts } from '../../../../../lib/api';
 import { getImageUrl } from '@/lib/imageHelper';
 import { canPublishPost, normalizeRole } from '../../../../../utils/permissions';
 import { includesNormalized, keywordDensity, slugifyForMatch } from '../../../../../utils/seoMatch';
+import { isSlugLocked, isCustomSlug, PUBLISHED_SLUG_NOTE } from '../../../../../utils/postSlug';
 import ExcludeFromHomepageToggle from '../../../../../components/ExcludeFromHomepageToggle';
 
 
@@ -45,6 +46,10 @@ const [mediaSelectorMode, setMediaSelectorMode] = useState('slide'); // 'slide' 
   // Story-level fields
   const [storyTitle, setStoryTitle] = useState('');
   const [storySlug, setStorySlug] = useState('');
+  // Live posts keep their URL; only a typed edit changes it (see utils/postSlug).
+  const [slugLocked, setSlugLocked] = useState(false);
+  const slugCustom = useRef(false);
+  const slugTyped = useRef(false);
   const [postStatus, setPostStatus] = useState('draft');
   
   // Slides: each slide { id, image (dataURL), title, paragraph, ... }
@@ -148,7 +153,7 @@ useEffect(() => {
       if (!response || response.error) return;
       setStoryTitle(response.title || '');
       setExcludeFromHomepage(response.excludeFromHomepage === true);
-      setStorySlug(response.slug || '');
+      setStorySlug(response.slug || ''); setSlugLocked(isSlugLocked(response)); slugCustom.current = isCustomSlug(response);
       setPostStatus(response.status || 'draft');
       setFeaturedImage(response.featuredImage || null);
       const incomingSlides = Array.isArray(response.stories) ? response.stories : (Array.isArray(response.slides) ? response.slides : []);
@@ -334,7 +339,7 @@ useEffect(() => {
   // Auto-generate slug (unless user edits)
   useEffect(() => {
     // Stop automation if published
-    if (postStatus === 'published') return;
+    if (slugLocked || slugCustom.current || postStatus === 'published') return;
     
     if (storyTitle) {
       const s = storyTitle
@@ -343,7 +348,7 @@ useEffect(() => {
         .replace(/^-+|-+$/g, '');
       setStorySlug(s);
     }
-  }, [storyTitle, postStatus]);
+  }, [storyTitle, postStatus, slugLocked]);
 
   // SEO scoring (aligned with article)
   useEffect(() => {
@@ -863,6 +868,7 @@ const saveSlideToLibrary = async (index) => {
 const buildPayload = (status) => ({
   title: storyTitle,
   slug: storySlug,
+  ...(slugTyped.current ? { slugManuallyEdited: true } : {}),
   type: 'web-story',
   status,
   author: author || user?._id || null,
@@ -1325,10 +1331,11 @@ const handleUpdate = async () => {
                 <label className={`block text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Story URL Slug</label>
                 <input
                   value={storySlug}
-                  onChange={(e) => setStorySlug(e.target.value)}
+                  onChange={(e) => { slugTyped.current = true; slugCustom.current = true; setStorySlug(e.target.value); }}
                   className={`w-full mt-2 p-3 rounded-xl border font-mono shadow-sm focus:outline-none focus:ring-2 focus:ring-[rgb(24_94_253)]/30 ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-200 text-gray-900"}`}
                   placeholder="story-url-slug"
                 />
+                {slugLocked && (<p className={`mt-1 text-xs ${isDark ? "text-amber-300" : "text-amber-700"}`}>{PUBLISHED_SLUG_NOTE}</p>)}
                 <p className="text-xs text-gray-500 mt-1">Only lowercase letters, numbers, and hyphens.</p>
               </div>
             </div>

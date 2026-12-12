@@ -1,6 +1,7 @@
 ///backend/models/Post.js ///
 const { ObjectId } = require('mongodb');
 const { normalizeReadAlso } = require('../utils/readAlso');
+const { resolveLiveSlug, nextPreviousSlugs } = require('../utils/postSlug');
 
 // Sponsored (paid guest) posts. Old posts have neither field, which reads as
 // not sponsored, so no migration is needed.
@@ -91,6 +92,18 @@ class Post {
     if (postData.title === 'new') postData.title = 'Untitled Post';
 
     const draftCopyOldId = postData.oldId ? toObjectId(postData.oldId) : null;
+    // A draft copy of a live post keeps the live URL unless the slug was edited by hand.
+    if (draftCopyOldId) {
+      const livePost = await db.collection('posts').findOne({ _id: draftCopyOldId }, { projection: { slug: 1, status: 1 } });
+      if (livePost && String(livePost.status || '').toLowerCase() === 'published') {
+        postData.slug = resolveLiveSlug({
+          liveSlug: livePost.slug,
+          incomingSlug: postData.slug,
+          title: postData.title,
+          manual: postData.slugManuallyEdited,
+        });
+      }
+    }
     if (draftCopyOldId && postData.status === 'draft') {
       const existingDraftCopy = await db.collection('posts').findOne({ oldId: draftCopyOldId, status: 'draft' });
       if (existingDraftCopy) {
@@ -315,15 +328,30 @@ class Post {
       updateData.editorName = null;
     }
 
-    if (updateData.slug) {
-      const existingPost = await db.collection('posts').findOne({ _id: new ObjectId(id) });
-      if (existingPost && existingPost.slug && existingPost.slug !== updateData.slug) {
-        const previousSlugs = existingPost.previousSlugs || [];
-        if (!previousSlugs.includes(existingPost.slug)) {
-          previousSlugs.push(existingPost.slug);
-        }
-        updateData.previousSlugs = previousSlugs;
-      }
+    // Live URLs stay put: a slug regenerated from a new title is dropped, only a
+    // hand-edited slug changes the address (the old one then redirects).
+    const slugManuallyEdited = updateData.slugManuallyEdited === true;
+    delete updateData.slugManuallyEdited;
+    const isLive = (doc) => Boolean(doc) && String(doc.status || '').toLowerCase() === 'published';
+    let livePost = null;
+    if (currentDoc && currentDoc.oldId) {
+      const canonical = await db.collection('posts').findOne({ _id: currentDoc.oldId }, { projection: { slug: 1, status: 1 } });
+      if (isLive(canonical)) livePost = canonical;
+    } else if (isLive(currentDoc)) {
+      livePost = currentDoc;
+    }
+    if (livePost && updateData.slug !== undefined) {
+      updateData.slug = resolveLiveSlug({
+        liveSlug: livePost.slug,
+        incomingSlug: updateData.slug,
+        title: updateData.title !== undefined ? updateData.title : currentDoc.title,
+        manual: slugManuallyEdited,
+      });
+    }
+
+    // Record the old slug only when the post was live; drafts have no public URL to keep.
+    if (updateData.slug && isLive(currentDoc) && currentDoc.slug && currentDoc.slug !== updateData.slug) {
+      updateData.previousSlugs = nextPreviousSlugs(currentDoc.previousSlugs, currentDoc.slug, updateData.slug);
     }
 
     if (isPublishingDraftCopy) {
@@ -337,9 +365,7 @@ class Post {
       canonicalUpdate.updatedAt = new Date();
 
       if (canonicalDoc && canonicalDoc.slug && canonicalUpdate.slug && canonicalDoc.slug !== canonicalUpdate.slug) {
-        const previousSlugs = Array.isArray(canonicalDoc.previousSlugs) ? canonicalDoc.previousSlugs : [];
-        if (!previousSlugs.includes(canonicalDoc.slug)) previousSlugs.push(canonicalDoc.slug);
-        canonicalUpdate.previousSlugs = previousSlugs;
+        canonicalUpdate.previousSlugs = nextPreviousSlugs(canonicalDoc.previousSlugs, canonicalDoc.slug, canonicalUpdate.slug);
       }
 
       const result = await db.collection('posts').findOneAndUpdate(

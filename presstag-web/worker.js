@@ -233,6 +233,9 @@ function cacheKeyFor(url, request) {
 
 async function fetchAndStore(request, env, ctx, cache, key, pathname) {
   const res = await openNext.fetch(request, env, ctx);
+  // The page moved or is gone (e.g. a post's URL was changed): drop the stored copy,
+  // or the old page would keep being served as STALE for up to a day.
+  if ([301, 302, 307, 308, 404, 410].includes(res.status)) ctx.waitUntil(cache.delete(key));
   if (res.status !== 200 || res.headers.has("set-cookie")) return res;
 
   const body = await res.arrayBuffer();

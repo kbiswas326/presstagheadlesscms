@@ -33,6 +33,7 @@ import { getUsers, getCategories, getTags } from '../../../../../lib/api';
 import { useTheme } from '../../../../context/ThemeContext';
 import { countInternalExternalLinks } from '../../../../../utils/linkAnalysis';
 import { includesNormalized, keywordDensity, slugifyForMatch } from '../../../../../utils/seoMatch';
+import { isSlugLocked, isCustomSlug, PUBLISHED_SLUG_NOTE } from '../../../../../utils/postSlug';
 import ExcludeFromHomepageToggle from '../../../../../components/ExcludeFromHomepageToggle';
 import setupCaptionEnter from '../../../../../lib/captionEnter';
 
@@ -92,6 +93,10 @@ export default function LiveBlogEditorPage() {
   const [summary, setSummary] = useState('');
   const [content, setContent] = useState('');
   const [slug, setSlug] = useState('');
+  // Live posts keep their URL; only a typed edit changes it (see utils/postSlug).
+  const [slugLocked, setSlugLocked] = useState(false);
+  const slugCustom = useRef(false);
+  const slugTyped = useRef(false);
   const params = useParams();
   const postId = params?.id;
   const isEditMode = Boolean(postId) && postId !== 'new';
@@ -222,7 +227,7 @@ useEffect(() => {
 
       setTitle(post.title || "");
       setExcludeFromHomepage(post.excludeFromHomepage === true);
-      setSlug(post.slug || "");
+      setSlug(post.slug || ""); setSlugLocked(isSlugLocked(post)); slugCustom.current = isCustomSlug(post);
       setSummary(post.summary || "");
       setContent(post.content || "");
 
@@ -329,13 +334,13 @@ useEffect(() => {
   // auto slug from title (allow manual override)
   useEffect(() => {
     // Stop automation if already published
-    if (hasEverBeenPublished) return;
+    if (slugLocked || slugCustom.current || hasEverBeenPublished) return;
     
     if (title) {
       const autoSlug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
       setSlug(autoSlug);
     }
-  }, [title, hasEverBeenPublished]);
+  }, [title, hasEverBeenPublished, slugLocked]);
 
   // Helper to auto-save updates.
   // Saves run one at a time (an older list can never land after a newer one), and a
@@ -522,6 +527,7 @@ useEffect(() => {
 const buildPayload = (status) => ({
   title,
   slug,
+  ...(slugTyped.current ? { slugManuallyEdited: true } : {}),
   summary,
   content,
 
@@ -1196,10 +1202,11 @@ const sortedUpdates = [...updates].sort(
                   <input
                     type="text"
                     value={slug}
-                    onChange={(e) => setSlug(e.target.value)}
+                    onChange={(e) => { slugTyped.current = true; slugCustom.current = true; setSlug(e.target.value); }}
                     placeholder="live-blog-url-slug"
                     className={`w-full mt-2 p-3 rounded-lg border font-mono text-sm shadow-inner ${isDark ? "bg-gray-800 border-white/10 text-gray-300" : "bg-gray-50 border-gray-200 text-gray-600"}`}
                   />
+                  {slugLocked && (<p className={`mt-1 text-xs ${isDark ? "text-amber-300" : "text-amber-700"}`}>{PUBLISHED_SLUG_NOTE}</p>)}
                 </div>
 
                 <div className={isWritingMode ? 'hidden' : ''}>

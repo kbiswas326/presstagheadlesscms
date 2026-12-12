@@ -16,6 +16,7 @@ import { useTheme } from '../../../../context/ThemeContext';
 import { canPublishPost, normalizeRole } from '../../../../../utils/permissions';
 import { countInternalExternalLinks } from '../../../../../utils/linkAnalysis';
 import { includesNormalized, keywordDensity, slugifyForMatch } from '../../../../../utils/seoMatch';
+import { isSlugLocked, isCustomSlug, PUBLISHED_SLUG_NOTE } from '../../../../../utils/postSlug';
 import ExcludeFromHomepageToggle from '../../../../../components/ExcludeFromHomepageToggle';
 import SponsoredPostToggle from '../../../../../components/SponsoredPostToggle';
 import ReadAlsoPicker, { nextParagraphFor } from '../../../../../components/ReadAlsoPicker';
@@ -71,6 +72,10 @@ export default function VideoEditorPage() {
   const [summary, setSummary] = useState('');
   const [content, setContent] = useState('');
   const [slug, setSlug] = useState('');
+  // Live posts keep their URL; only a typed edit changes it (see utils/postSlug).
+  const [slugLocked, setSlugLocked] = useState(false);
+  const slugCustom = useRef(false);
+  const slugTyped = useRef(false);
   const [featuredImage, setFeaturedImage] = useState(null);
 
   // YouTube video
@@ -207,7 +212,7 @@ export default function VideoEditorPage() {
             setReadAlso(Array.isArray(response.readAlso) ? response.readAlso : []);
             setSummary(response.summary || response.excerpt || '');
             setContent(response.content || '');
-            setSlug(response.slug || '');
+            setSlug(response.slug || ''); setSlugLocked(isSlugLocked(response)); slugCustom.current = isCustomSlug(response);
             
             // Video specific
             if (response.video) {
@@ -407,7 +412,7 @@ export default function VideoEditorPage() {
 
   // Auto-generate slug from title
   useEffect(() => {
-    if (postStatus === 'published') return;
+    if (slugLocked || slugCustom.current || postStatus === 'published') return;
 
     if (title) {
       const autoSlug = title
@@ -416,7 +421,7 @@ export default function VideoEditorPage() {
         .replace(/^-+|-+$/g, '');
       setSlug(autoSlug);
     }
-  }, [title, postStatus]);
+  }, [title, postStatus, slugLocked]);
 
   // Helper: Strip HTML tags
   const stripHtml = (html) => {
@@ -680,6 +685,7 @@ export default function VideoEditorPage() {
       const postData = {
         title,
         slug,
+        ...(slugTyped.current ? { slugManuallyEdited: true } : {}),
         summary,
         content,
         type: 'video',
@@ -769,6 +775,7 @@ export default function VideoEditorPage() {
       const postData = {
         title,
         slug,
+        ...(slugTyped.current ? { slugManuallyEdited: true } : {}),
         summary,
         content,
         type: 'video',
@@ -835,6 +842,7 @@ export default function VideoEditorPage() {
       const postData = {
         title,
         slug,
+        ...(slugTyped.current ? { slugManuallyEdited: true } : {}),
         summary,
         content,
         type: 'video',
@@ -914,6 +922,7 @@ export default function VideoEditorPage() {
       const postData = {
         title,
         slug,
+        ...(slugTyped.current ? { slugManuallyEdited: true } : {}),
         summary,
         content,
         type: 'video',
@@ -1201,8 +1210,9 @@ export default function VideoEditorPage() {
                     className={`w-full mt-2 p-3 rounded-lg border font-mono text-sm shadow-inner ${isDark ? "bg-gray-800 border-white/10 text-gray-300" : "bg-white border-gray-100 text-gray-900"}`}
                     placeholder="video-url-slug"
                     value={slug}
-                    onChange={(e) => setSlug(e.target.value)}
+                    onChange={(e) => { slugTyped.current = true; slugCustom.current = true; setSlug(e.target.value); }}
                   />
+                  {slugLocked && (<p className={`mt-1 text-xs ${isDark ? "text-amber-300" : "text-amber-700"}`}>{PUBLISHED_SLUG_NOTE}</p>)}
                 </div>
 
                 <div>

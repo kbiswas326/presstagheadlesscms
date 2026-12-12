@@ -14,6 +14,7 @@ import { getUsers, getCategories, getTags } from '../../../../../lib/api';
 import { useUser } from '../../../../context/UserContext';
 import { canPublishPost, normalizeRole } from '../../../../../utils/permissions';
 import { includesNormalized, keywordDensity, slugifyForMatch } from '../../../../../utils/seoMatch';
+import { isSlugLocked, isCustomSlug, PUBLISHED_SLUG_NOTE } from '../../../../../utils/postSlug';
 import ExcludeFromHomepageToggle from '../../../../../components/ExcludeFromHomepageToggle';
 
 
@@ -164,6 +165,10 @@ const getSelectedTagsText = () =>
   const [activeTab, setActiveTab] = useState('content');
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
+  // Live posts keep their URL; only a typed edit changes it (see utils/postSlug).
+  const [slugLocked, setSlugLocked] = useState(false);
+  const slugCustom = useRef(false);
+  const slugTyped = useRef(false);
   const [postStatus, setPostStatus] = useState('draft');
   const [summary, setSummary] = useState('');
   const [images, setImages] = useState([]); // [{url, description, file, altText}]
@@ -373,7 +378,7 @@ const getSelectedTagsText = () =>
         if (!response || response.error) return;
         setTitle(response.title || '');
         setExcludeFromHomepage(response.excludeFromHomepage === true);
-        setSlug(response.slug || '');
+        setSlug(response.slug || ''); setSlugLocked(isSlugLocked(response)); slugCustom.current = isCustomSlug(response);
         setPostStatus(response.status || 'draft');
         setSummary(response.summary || response.excerpt || '');
         setFeaturedImage(response.featuredImage || null);
@@ -443,7 +448,7 @@ const getSelectedTagsText = () =>
 
   useEffect(() => {
     // Stop automation if published
-    if (postStatus === 'published') return;
+    if (slugLocked || slugCustom.current || postStatus === 'published') return;
     
     if (title) {
       const autoSlug = title
@@ -452,7 +457,7 @@ const getSelectedTagsText = () =>
         .replace(/^-+|-+$/g, '');
       setSlug(autoSlug);
     }
-  }, [title, postStatus]);
+  }, [title, postStatus, slugLocked]);
 
   const buildGalleryPayload = (status) => {
   return {
@@ -460,6 +465,7 @@ const getSelectedTagsText = () =>
 
     title,
     slug,
+    ...(slugTyped.current ? { slugManuallyEdited: true } : {}),
     summary,
 
     images: images.map(img => ({
@@ -857,8 +863,9 @@ const getSelectedTagsText = () =>
                     className={`w-full mt-2 p-3 rounded-lg border font-mono text-sm shadow-inner ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-400" : "border-gray-100"}`}
                     placeholder="gallery-url-slug"
                     value={slug}
-                    onChange={e => setSlug(e.target.value)}
+                    onChange={(e) => { slugTyped.current = true; slugCustom.current = true; setSlug(e.target.value); }}
                   />
+                  {slugLocked && (<p className={`mt-1 text-xs ${isDark ? "text-amber-300" : "text-amber-700"}`}>{PUBLISHED_SLUG_NOTE}</p>)}
                 </div>
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Summary</label>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { getPostById } from '../../../lib/api';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import WebStoryViewer from '../../../components/WebStoryViewer';
 import { fetchWithTenant } from '../../../lib/fetchWithTenant';
 import { buildOpenGraphImage, resolveSiteAssetUrl } from '../../../lib/seo';
@@ -55,11 +55,28 @@ export async function generateMetadata({ params }) {
   };
 }
 
+// A story whose URL was changed: find it by its old slug.
+async function getStoryByPreviousSlug(slug) {
+  try {
+    const res = await fetchWithTenant(`/posts?status=published&limit=1&previousSlug=${encodeURIComponent(String(slug))}&lite=1`, { next: { revalidate: 300 } });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const list = Array.isArray(data) ? data : (data.posts || []);
+    return list[0] || null;
+  } catch {
+    return null;
+  }
+}
+
 export default async function WebStoryPage({ params }) {
   const resolvedParams = await params;
   const post = await getPostById(resolvedParams.slug);
 
   if (!post) {
+    const moved = await getStoryByPreviousSlug(resolvedParams.slug);
+    if (moved?.slug && moved.slug !== resolvedParams.slug) {
+      permanentRedirect(`/web-stories/${encodeURIComponent(String(moved.slug))}`);
+    }
     notFound();
   }
 
