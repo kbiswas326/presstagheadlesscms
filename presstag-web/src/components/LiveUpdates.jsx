@@ -9,9 +9,10 @@ import { FaMapPin, FaSync } from 'react-icons/fa';
 import AdSpot from './AdSpot';
 import { fetchWithTenant } from '@/lib/fetchWithTenant';
 import repairFigures from '@/lib/repairFigures';
+import cleanPastedHtml from '@/lib/cleanPastedHtml';
 import wrapTables from '@/lib/wrapTables';
 
-const fixHtml = (html) => wrapTables(repairFigures(String(html || '').replace(/http:\/\/localhost:5000/g, 'http://localhost:5001')));
+const fixHtml = (html) => wrapTables(repairFigures(cleanPastedHtml(String(html || '').replace(/http:\/\/localhost:5000/g, 'http://localhost:5001'))));
 
 const formatInTimeZone = (date, timeZone) => {
   try {

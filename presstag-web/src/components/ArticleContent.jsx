@@ -4,6 +4,7 @@ import React, { useEffect } from 'react';
 import AdSpot from './AdSpot';
 import ReadAlso from './ReadAlso';
 import repairFigures from '../lib/repairFigures';
+import cleanPastedHtml from '../lib/cleanPastedHtml';
 import wrapTables from '../lib/wrapTables';
 import { useAds } from '../context/AdContext';
 
@@ -127,10 +128,12 @@ export default function ArticleContent({ content, readAlso = [] }) {
   // Fix image URLs: replace port 5000 with 5001 (for backward compatibility)
   // repairFigures fixes picture boxes the editor saved broken (text typed
   // inside an empty caption box), which hid the paragraph's last line.
+  // cleanPastedHtml drops layout classes pasted in from chat apps and other
+  // sites (a nested "prose" made the rest of the article narrow and small).
   // wrapTables puts each table in a box that scrolls sideways on phones.
-  const fixedContent = wrapTables(optimizeInlineImages(repairFigures(
+  const fixedContent = wrapTables(optimizeInlineImages(repairFigures(cleanPastedHtml(
     safeContent.replace(/http:\/\/localhost:5000/g, 'http://localhost:5001')
-  )));
+  ))));
 
   useEffect(() => {
     if (!safeContent) return;

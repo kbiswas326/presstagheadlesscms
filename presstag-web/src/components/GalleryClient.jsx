@@ -13,6 +13,7 @@ import ArticleGridCard from './ArticleGridCard';
 import { fetchWithTenant } from '@/lib/fetchWithTenant';
 import StickyRail from '../themes/StickyRail';
 import wrapTables from '@/lib/wrapTables';
+import cleanPastedHtml from '@/lib/cleanPastedHtml';
 
 const GalleryClient = ({ post, templateId = 'classic' }) => {
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
@@ -348,7 +349,7 @@ const GalleryClient = ({ post, templateId = 'classic' }) => {
                             <AdSpot position="article_bottom" />
 
                             {post.content && (
-                                <div className={`mt-16 prose prose-lg max-w-none`} dangerouslySetInnerHTML={{ __html: wrapTables(galleryText) }} />
+                                <div className={`mt-16 prose prose-lg max-w-none`} dangerouslySetInnerHTML={{ __html: wrapTables(cleanPastedHtml(galleryText)) }} />
                             )}
 
                             {readMorePosts.length > 0 ? (
