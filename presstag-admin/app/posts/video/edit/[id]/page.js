@@ -9,6 +9,7 @@ import { ArrowLeft, ChevronDown, CheckCircle2, XCircle, AlertCircle, X } from 'l
 import PhoneEditorBar from '../../../../../components/phone/PhoneEditorBar';
 import PhoneDraftGuard from '../../../../../components/phone/PhoneDraftGuard';
 import { withPhoneEditor } from '../../../../../lib/useIsPhone';
+import { EDITOR_MEDIA_STYLE } from '../../../../../lib/editorContentStyle';
 import { getTenantId, posts } from '../../../../../lib/api';
 import { useUser } from '../../../../context/UserContext';
 import { useTheme } from '../../../../context/ThemeContext';
@@ -1281,7 +1282,7 @@ export default function VideoEditorPage() {
                             setShowMediaSelector(true);
                           }
                         },
-                        content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.6; } h1 { font-size: 2em; }',
+                        content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.6; } h1 { font-size: 2em; }' + EDITOR_MEDIA_STYLE,
                       })}
                     />
                   </div>

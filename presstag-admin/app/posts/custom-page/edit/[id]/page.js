@@ -8,6 +8,7 @@ import { useTheme } from '../../../../context/ThemeContext';
 import MediaImagesSelector from '../../../../media/MediaImagesSelector';
 import ExcludeFromHomepageToggle from '../../../../../components/ExcludeFromHomepageToggle';
 import setupCaptionEnter from '../../../../../lib/captionEnter';
+import { EDITOR_MEDIA_STYLE } from '../../../../../lib/editorContentStyle';
 
 const Editor = dynamic(() => import('@tinymce/tinymce-react').then((mod) => mod.Editor), { ssr: false });
 
@@ -269,6 +270,7 @@ export default function CustomPageEditor() {
                       { title: 'Sponsored', text: 'Sponsored', value: 'sponsored' },
                     ],
                     browser_spellcheck: true,
+                    content_style: EDITOR_MEDIA_STYLE,
 
                     setup: setupCaptionEnter,
                     file_picker_callback: function (callback, value, meta) {

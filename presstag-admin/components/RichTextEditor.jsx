@@ -10,6 +10,7 @@ const Editor = dynamic(
 
 import ImageGalleryPopup from './ImageGalleryPopup';
 import setupCaptionEnter from '../lib/captionEnter';
+import { EDITOR_MEDIA_STYLE } from '../lib/editorContentStyle';
 
 const RichTextEditor = ({ content, htmlContentGrab }) => {
   const editorRef = useRef(null);
@@ -123,7 +124,7 @@ const RichTextEditor = ({ content, htmlContentGrab }) => {
             figure img { max-width: 100%; height: auto; }
             figure figcaption { font-style: italic; color: #666; margin-top: 0.5em; font-size: 0.9em; }
             .img-fluid { max-width: 100%; height: auto; }
-          `
+          ` + EDITOR_MEDIA_STYLE
         }}
       />
       {isGalleryOpen && (

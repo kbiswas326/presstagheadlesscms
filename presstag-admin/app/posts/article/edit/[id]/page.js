@@ -8,6 +8,7 @@ import { ArrowLeft, ChevronDown, CheckCircle2, XCircle, AlertCircle, X, Wand2, U
 import PhoneEditorBar from '../../../../../components/phone/PhoneEditorBar';
 import PhoneDraftGuard from '../../../../../components/phone/PhoneDraftGuard';
 import { withPhoneEditor } from '../../../../../lib/useIsPhone';
+import { EDITOR_MEDIA_STYLE } from '../../../../../lib/editorContentStyle';
 import { getTenantId, posts } from '../../../../../lib/api';
 import { useUser } from '../../../../context/UserContext';
 import { useTheme } from '../../../../context/ThemeContext';
@@ -1126,7 +1127,7 @@ export default function ArticleEditorPage() {
     ],
     block_formats: 'Paragraph=p;Heading 1=h1;Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5',
     content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.6; } h1 { font-size: 2em; } ' +
-      'body.pt-writing-view { font-family: Georgia, Cambria, "Times New Roman", Times, serif; font-size: 20px; line-height: 1.8; max-width: 860px; margin: 0 auto; padding: 24px 32px 200px; } body.pt-writing-view h1, body.pt-writing-view h2, body.pt-writing-view h3, body.pt-writing-view h4 { line-height: 1.2; margin: 1.4em 0 0.5em; } body.pt-writing-view img { max-width: 100%; height: auto; } body.pt-writing-view figure, body.pt-writing-view figure.image { display: block; max-width: 100%; margin: 1.4em 0; text-align: center; } body.pt-writing-view figure figcaption { font-size: 0.85em; font-style: italic; color: #6b7280; margin-top: 0.5em; }',
+      'body.pt-writing-view { font-family: Georgia, Cambria, "Times New Roman", Times, serif; font-size: 20px; line-height: 1.8; max-width: 860px; margin: 0 auto; padding: 24px 32px 200px; } body.pt-writing-view h1, body.pt-writing-view h2, body.pt-writing-view h3, body.pt-writing-view h4 { line-height: 1.2; margin: 1.4em 0 0.5em; } body.pt-writing-view img { max-width: 100%; height: auto; } body.pt-writing-view figure, body.pt-writing-view figure.image { display: block; max-width: 100%; margin: 1.4em 0; text-align: center; } body.pt-writing-view figure figcaption { font-size: 0.85em; font-style: italic; color: #6b7280; margin-top: 0.5em; }' + EDITOR_MEDIA_STYLE,
     image_caption: true,
     image_title: true,
     browser_spellcheck: true,

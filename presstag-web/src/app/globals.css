@@ -238,6 +238,22 @@ a {
   }
 }
 
+/* Article tables: each one sits in a box that scrolls sideways (added by
+   lib/wrapTables.js), so on a phone a wide table can be swiped instead of
+   having its right-hand columns cut off. Narrow tables still fill the width. */
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  margin: 1.5em 0;
+}
+.table-scroll > table {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  min-width: 100%;
+}
+
 /* Fix for embeds showing as quotes */
 .prose blockquote.twitter-tweet,
 .prose blockquote.instagram-media {

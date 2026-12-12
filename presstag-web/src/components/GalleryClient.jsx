@@ -12,6 +12,7 @@ import { formatPublishDateTime } from '../util/timeFormat';
 import ArticleGridCard from './ArticleGridCard';
 import { fetchWithTenant } from '@/lib/fetchWithTenant';
 import StickyRail from '../themes/StickyRail';
+import wrapTables from '@/lib/wrapTables';
 
 const GalleryClient = ({ post, templateId = 'classic' }) => {
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
@@ -347,7 +348,7 @@ const GalleryClient = ({ post, templateId = 'classic' }) => {
                             <AdSpot position="article_bottom" />
 
                             {post.content && (
-                                <div className={`mt-16 prose prose-lg max-w-none`} dangerouslySetInnerHTML={{ __html: galleryText }} />
+                                <div className={`mt-16 prose prose-lg max-w-none`} dangerouslySetInnerHTML={{ __html: wrapTables(galleryText) }} />
                             )}
 
                             {readMorePosts.length > 0 ? (

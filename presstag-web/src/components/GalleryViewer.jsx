@@ -8,6 +8,7 @@ import Image from 'next/image';
 import { FaTimes, FaChevronLeft, FaChevronRight, FaSearchPlus, FaTh } from 'react-icons/fa';
 import AdSpot from './AdSpot';
 import { getImageUrl } from '@/lib/imageHelper';
+import wrapTables from '@/lib/wrapTables';
 
 export default function GalleryViewer({ images: rawImages, content = '', proseClass = '' }) {
   const images = Array.isArray(rawImages) ? rawImages : [];
@@ -86,7 +87,7 @@ export default function GalleryViewer({ images: rawImages, content = '', proseCl
 
       <AdSpot position="article_bottom" />
 
-      {content ? <div className={`mt-12 ${proseClass}`} dangerouslySetInnerHTML={{ __html: content }} /> : null}
+      {content ? <div className={`mt-12 ${proseClass}`} dangerouslySetInnerHTML={{ __html: wrapTables(content) }} /> : null}
 
       {open && current ? (
         <div className="fixed inset-0 z-[1000] bg-black/95 flex items-center justify-center" onClick={() => setOpen(false)} role="dialog" aria-modal="true" aria-label="Gallery">
