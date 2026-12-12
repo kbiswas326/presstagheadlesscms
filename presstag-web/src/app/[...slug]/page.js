@@ -25,7 +25,8 @@ import { formatPublishDateTime } from '../../util/timeFormat';
 import { resolveTemplateId } from '@/lib/templates';
 import { buildPageUrl, buildPageUrlByStructure, buildPostUrl, buildPostUrlByStructure, extractSlugFromUrl } from '@/lib/urlBuilder';
 import StickyRail from '../../themes/StickyRail';
-import SponsoredLabel, { SponsoredBylineNote } from '../../components/SponsoredLabel';
+import SponsoredLabel from '../../components/SponsoredLabel';
+import { publisherLogoOf } from '@/lib/organization';
 import { markSponsoredLinks, sponsoredInternalHosts, SITE_MEDIA_HOSTS } from '@/lib/sponsoredLinks';
 import FollowNewsletter from '../../themes/FollowNewsletter';
 
@@ -538,7 +539,7 @@ if (!post) {
         canonicalPath={canonicalPath}
         siteName={layoutConfig?.branding?.siteTitle || 'PressTag'}
         siteUrl={siteUrl}
-        publisherLogo={layoutConfig?.branding?.logo || layoutConfig?.branding?.favicon}
+        publisherLogo={publisherLogoOf(layoutConfig)}
       />
     )
     : null;
@@ -562,10 +563,17 @@ if (!post) {
 
   const mainImage = resolvePostImage(post) || getImageUrl(post.featuredImage) || getImageUrl(post.banner_image) || getImageUrl(post.coverImage) || getImageUrl(Array.isArray(post.images) ? post.images[0] : null);
 
-  const authorsList = Array.isArray(post.authors) && post.authors.length > 0
-    ? post.authors.filter(isUserObject)
-    : (isUserObject(post.author) ? [post.author] : []);
-  const primaryAuthor = authorsList[0] || post.author || null;
+  // Sponsored (partner) posts are not credited to a staff writer: the byline
+  // reads "Partner content" and there is no author box. The stored author is
+  // unchanged, so the admin still shows who handled the post.
+  const isPartnerContent = post?.sponsored === true;
+  if (isPartnerContent) post = { ...post, authorName: 'Partner content', authorImage: null };
+  const authorsList = isPartnerContent
+    ? []
+    : (Array.isArray(post.authors) && post.authors.length > 0
+      ? post.authors.filter(isUserObject)
+      : (isUserObject(post.author) ? [post.author] : []));
+  const primaryAuthor = isPartnerContent ? null : (authorsList[0] || post.author || null);
   const editorUser = isUserObject(post.editor) ? post.editor : null;
   const editorDisplayName = (editorUser?.name || (typeof post.editorName === 'string' ? post.editorName : '')).trim();
   const editorId = editorUser?._id ? String(editorUser._id) : (typeof post.editor === 'string' ? post.editor : '');
@@ -728,7 +736,6 @@ if (!post) {
                   </span>
                   <span className="text-xs text-gray-500">
                     {formattedDate} • {readTime} min read
-                    <SponsoredBylineNote post={post} />
                     {showEditor && (
                       <>
                         {' '}• Edited by{' '}

@@ -11,6 +11,12 @@ import { buildOpenGraphImage, fillTemplate, resolveSiteAssetUrl } from '@/lib/se
 import { resolveTemplateId } from '@/lib/templates';
 import { headers } from 'next/headers';
 import FollowNewsletter from '@/themes/FollowNewsletter';
+import { notFound } from 'next/navigation';
+import { jsonLdString, organizationId, siteOriginOf } from '@/lib/organization';
+
+// What the author does here, from their admin role.
+const ROLE_LABELS = { admin: 'Editor', editor: 'Editor', author: 'Writer', writer: 'Writer', contributor: 'Contributor' };
+const roleLabelOf = (author) => ROLE_LABELS[String(author?.role || '').toLowerCase().trim()] || 'Writer';
 
 export const revalidate = 60;
 
@@ -97,7 +103,9 @@ export async function generateMetadata({ params }) {
     const ogImage = resolveSiteAssetUrl(author?.image || config?.seo?.defaultOgImage || config?.branding?.fallbackImage || config?.branding?.logo || '/favicon.ico');
 
     return {
-        title,
+        // Absolute: the title template already ends with the site name, and the
+        // root layout's "%s | site" would add it a second time.
+        title: { absolute: title },
         description,
         alternates: slug
             ? { canonical: `/author/${encodeURIComponent(String(slug))}` }
@@ -118,6 +126,13 @@ export async function generateMetadata({ params }) {
     };
 }
 
+// The stored image can be missing or the text "None".
+function authorImageSrcOf(author) {
+    const raw = String(author?.image || '').trim();
+    if (!raw || raw.toLowerCase() === 'none' || raw === 'null') return null;
+    return getImageUrl(raw);
+}
+
 export default async function AuthorPage({ params, searchParams }) {
     const resolvedParams = await params;
     const resolvedSearchParams = await searchParams;
@@ -132,19 +147,38 @@ export default async function AuthorPage({ params, searchParams }) {
     const primaryColor = config?.branding?.primaryColor || '#006356';
     const urlStructure = config?.seo?.postUrlStructure || '/{category}/{slug}';
 
-    if (!author) {
-        return (
-            <div className="container mx-auto px-4 py-20 text-center">
-                <h1 className="text-2xl font-bold text-gray-900">Author Not Found</h1>
-            </div>
-        );
-    }
+    // A real 404, so search engines don't index empty author pages.
+    if (!author) notFound();
+
+    const siteTitle = config?.branding?.siteTitle || 'PressTag';
+    const roleLabel = roleLabelOf(author);
+    const origin = siteOriginOf(config, (() => {
+        const host = String(h.get('x-forwarded-host') || h.get('host') || '').trim();
+        return host ? `https://${host}` : '';
+    })());
+    const profileUrl = origin ? `${origin}/author/${encodeURIComponent(String(author.slug || authorSlug))}` : '';
+    const profileImage = authorImageSrcOf(author);
+    const profileJsonLd = origin ? jsonLdString({
+        '@context': 'https://schema.org',
+        '@type': 'ProfilePage',
+        url: profileUrl,
+        mainEntity: {
+            '@type': 'Person',
+            '@id': `${profileUrl}#person`,
+            name: author.name,
+            url: profileUrl,
+            jobTitle: roleLabel,
+            ...(author.bio ? { description: String(author.bio).slice(0, 500) } : {}),
+            ...(profileImage && /^https?:\/\//i.test(profileImage) ? { image: profileImage } : {}),
+            worksFor: { '@type': 'NewsMediaOrganization', '@id': organizationId(origin), name: siteTitle, url: `${origin}/` },
+        },
+    }) : null;
 
     // Now fetch posts using the Author ID we got from the author object
     const { articles, totalPages } = await getAuthorPosts(author._id, page);
 
     // Image logic
-    const authorImageSrc = getImageUrl(author.image);
+    const authorImageSrc = authorImageSrcOf(author);
 
     const isBold = false;
     const isNews = templateId === 'news';
@@ -153,6 +187,7 @@ export default async function AuthorPage({ params, searchParams }) {
 
     return (
         <div className={`${isBold ? 'bg-slate-950 text-white' : 'bg-white'} min-h-screen pb-16`}>
+            {profileJsonLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: profileJsonLd }} /> : null}
             <div className={`${isBold ? 'bg-slate-950' : 'bg-gray-50'} border-b ${isBold ? 'border-white/10' : 'border-gray-200'}`}>
                 <div className="container mx-auto px-4 py-12 flex flex-col items-center text-center">
                     <div className="w-32 h-32 rounded-full overflow-hidden relative mb-6 border-4 border-white shadow-md bg-gray-200">
@@ -172,6 +207,7 @@ export default async function AuthorPage({ params, searchParams }) {
                         )}
                     </div>
                     <h1 className={`text-3xl font-bold mb-2 ${isBold ? 'text-white' : 'text-gray-900'}`}>{author.name}</h1>
+                    <p className={`mb-4 text-sm font-medium uppercase tracking-wider ${isBold ? 'text-white/60' : 'text-gray-500'}`}>{roleLabel}, {siteTitle}</p>
                     {author.bio && (
                         <p className={`${isBold ? 'text-white/70' : 'text-gray-600'} max-w-2xl mx-auto mb-6 text-lg leading-relaxed`}>
                             {author.bio}

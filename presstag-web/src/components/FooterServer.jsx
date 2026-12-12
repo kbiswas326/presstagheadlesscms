@@ -6,6 +6,7 @@ import { buildPostUrl } from '@/lib/urlBuilder';
 import { resolveTemplateId } from '@/lib/templates';
 import ThemeFooter from '../themes/ThemeFooter';
 import { SocialIcon as AnySocialIcon, socialLinksOf } from '../themes/FollowNewsletter';
+import { getPolicyLinks } from '../lib/organization';
 
 const Icon = ({ title, children }) => (
   <svg
@@ -110,9 +111,17 @@ export default async function FooterServer({ config, templateId: templateIdProp 
     { text: "Sports Guest Post", href: "/sports-guest-post" },
   ];
 
-  const quickLinks = footerConfig.quickLinks && footerConfig.quickLinks.length > 0
+  const configuredLinks = footerConfig.quickLinks && footerConfig.quickLinks.length > 0
     ? footerConfig.quickLinks
     : defaultQuickLinks;
+  // Policy pages (editorial, corrections, ownership, privacy, terms...) are
+  // added on their own once they are published as custom pages.
+  const normalizeHref = (href) => String(href || '').trim().replace(/\/+$/, '').toLowerCase();
+  const configuredHrefs = new Set(configuredLinks.map((l) => normalizeHref(l?.href)));
+  const policyLinks = (await getPolicyLinks(config))
+    .filter((l) => !configuredHrefs.has(normalizeHref(l.href)))
+    .map((l) => ({ text: l.label, href: l.href }));
+  const quickLinks = [...configuredLinks, ...policyLinks];
 
   const sections = footerConfig.sections || ['Quick Links', 'Company Info', 'Social Media', 'Contact Info'];
   const showQuickLinks = sections.includes('Quick Links');

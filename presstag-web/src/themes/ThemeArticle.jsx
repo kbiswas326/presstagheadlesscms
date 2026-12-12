@@ -19,7 +19,7 @@ import GalleryViewer from '../components/GalleryViewer';
 import { galleryOf } from '@/lib/galleryImages';
 import { getImageUrl } from '../lib/imageHelper';
 import { Pic, LABELS, postHref, postKey, categoryLabel, shortDate, authorName } from './kit';
-import SponsoredLabel, { SponsoredBylineNote } from '../components/SponsoredLabel';
+import SponsoredLabel from '../components/SponsoredLabel';
 
 const catName = (cat) => String(cat?.name || cat?.title || cat?.slug || '').replace(/Ã—/g, '').replace(/×/g, '').trim();
 const catHref = (cat) => `/category/${cat?.slug || cat?.name || cat?.title || ''}`;
@@ -162,7 +162,6 @@ export default function ThemeArticle(props) {
           <div className="mt-0.5 text-[13px] text-[#6b6b6b]">
             <time dateTime={post.publishedAt || post.createdAt || undefined}>{formattedDate}</time>
             {readTime ? ` • ${readTime} ${LABELS.minRead}` : ''}
-            <SponsoredBylineNote post={post} />
             {showEditor ? (
               <>
                 {` • ${LABELS.editedBy} `}

@@ -1,4 +1,5 @@
 import { resolveSiteAssetUrl } from '../lib/seo';
+import { jsonLdString, organizationId } from '../lib/organization';
 
 function toIsoDate(value) {
   if (!value) return undefined;
@@ -16,7 +17,8 @@ function toAbsoluteUrl(value, origin) {
   }
 }
 
-function getAuthorNames(post) {
+// Authors as schema.org Person, each linked to their author page.
+function getAuthors(post, origin) {
   const authors = Array.isArray(post.authors) && post.authors.length > 0
     ? post.authors
     : [post.author];
@@ -25,12 +27,15 @@ function getAuthorNames(post) {
     .map(author => {
       if (typeof author === 'string') {
         const name = author.trim();
-        return /^[a-f\d]{24}$/i.test(name) ? '' : name;
+        return /^[a-f\d]{24}$/i.test(name) ? null : { name };
       }
-      return String(author?.name || '').trim();
+      const name = String(author?.name || '').trim();
+      if (!name) return null;
+      const slug = String(author?.slug || '').trim();
+      return { name, url: slug ? new URL(`/author/${encodeURIComponent(slug)}`, origin).toString() : undefined };
     })
     .filter(Boolean)
-    .map(name => ({ '@type': 'Person', name }));
+    .map(({ name, url }) => ({ '@type': 'Person', name, ...(url ? { url } : {}) }));
 }
 
 export default function ArticleStructuredData({ post, canonicalPath, siteName, siteUrl, publisherLogo }) {
@@ -72,8 +77,19 @@ export default function ArticleStructuredData({ post, canonicalPath, siteName, s
     .slice(0, 500);
   const publishedAt = toIsoDate(post?.publishedAt || post?.publishDate || post?.createdAt);
   const modifiedAt = toIsoDate(post?.updatedAt || post?.publishedAt || post?.publishDate || post?.createdAt);
-  const authors = getAuthorNames(post);
   const logo = toAbsoluteUrl(publisherLogo, origin);
+  const publisher = {
+    '@type': 'NewsMediaOrganization',
+    '@id': organizationId(origin),
+    name: siteName,
+    url: `${origin}/`,
+    ...(logo ? { logo: { '@type': 'ImageObject', url: logo } } : {}),
+  };
+  // Sponsored (partner) posts are credited to the publication, not to a
+  // staff writer: the byline on the page says "Partner content" too.
+  const authors = post?.sponsored === true
+    ? [{ '@type': 'NewsMediaOrganization', '@id': organizationId(origin), name: siteName, url: `${origin}/` }]
+    : getAuthors(post, origin);
   const category = Array.isArray(post?.categories) ? post.categories[0] : null;
   const categoryName = typeof category === 'string'
     ? category
@@ -105,11 +121,7 @@ export default function ArticleStructuredData({ post, canonicalPath, siteName, s
       ...(publishedAt ? { datePublished: publishedAt } : {}),
       ...(modifiedAt ? { dateModified: modifiedAt } : {}),
       ...(authors.length > 0 ? { author: authors } : {}),
-      publisher: {
-        '@type': 'Organization',
-        name: siteName,
-        ...(logo ? { logo: { '@type': 'ImageObject', url: logo } } : {}),
-      },
+      publisher,
     },
     {
       '@type': 'BreadcrumbList',
@@ -122,10 +134,7 @@ export default function ArticleStructuredData({ post, canonicalPath, siteName, s
     },
   ];
 
-  const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
-    .replace(/</g, '\\u003c')
-    .replace(/>/g, '\\u003e')
-    .replace(/&/g, '\\u0026');
+  const jsonLd = jsonLdString({ '@context': 'https://schema.org', '@graph': graph });
 
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />;
 }

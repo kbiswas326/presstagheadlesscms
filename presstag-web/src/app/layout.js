@@ -13,6 +13,8 @@ import { fetchWithTenant, fetchLayoutConfig } from '../lib/fetchWithTenant';
 import { buildOpenGraphImage, resolveSiteAssetUrl } from '../lib/seo';
 import { renderHtmlInjection } from '../lib/htmlInjections';
 import { resolveTemplateId } from '../lib/templates';
+import { buildOrganization, getPolicyLinks, jsonLdString, siteOriginOf } from '../lib/organization';
+import { socialLinksOf } from '../themes/FollowNewsletter';
 
 
 export async function generateMetadata() {
@@ -181,6 +183,12 @@ export default async function RootLayout({ children }) {
     !['XX', 'T1'].includes(countryHeader.toUpperCase())
     ? countryHeader.toUpperCase()
     : '';
+  // Who publishes the site (name, company, contact, policies), on every page.
+  const requestHost = String(h.get('x-forwarded-host') || h.get('host') || '').trim();
+  const siteOrigin = siteOriginOf(config, requestHost ? `https://${requestHost}` : '');
+  const organization = config
+    ? buildOrganization(config, siteOrigin, await getPolicyLinks(config), socialLinksOf(config))
+    : null;
   const ageCookie = (await cookies()).get('pt-verified-age')?.value || '';
   const visitorAge = ageCookie ? Number(ageCookie) : NaN;
   const audienceAds = filterAdsForAudience(ads, {
@@ -211,6 +219,9 @@ export default async function RootLayout({ children }) {
       </head>
       <body className="flex flex-col min-h-screen">
         {renderHtmlInjection(htmlInjections?.bodyStart)}
+        {organization ? (
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString({ '@context': 'https://schema.org', ...organization }) }} />
+        ) : null}
         <ScrollToTop />
         <AdProvider ads={audienceAds}>
             <LayoutClient config={pageConfig} templateId={templateId}>

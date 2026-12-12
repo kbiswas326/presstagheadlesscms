@@ -89,6 +89,8 @@ export default function CustomizationPage() {
   primaryColor: '#185EFD',
   siteTitle: 'SportzPoint',
   siteTagline: '',
+  legalName: '',
+  founders: '',
   siteUrl: '',
   templateId: 'classic',
   logoDisplayMode: 'both',
@@ -594,6 +596,28 @@ export default function CustomizationPage() {
                       className={inputClass} 
                       placeholder="e.g. Latest Sports News"
                     />
+                  </div>
+                  <div>
+                    <label className={label}>Company legal name (Optional)</label>
+                    <input
+                      type="text"
+                      value={settings.branding.legalName || ''}
+                      onChange={(e) => setSettings(prev => ({ ...prev, branding: { ...prev.branding, legalName: e.target.value } }))}
+                      className={inputClass}
+                      placeholder="e.g. Skeptic Sports Feed Private Limited"
+                    />
+                    <p className="mt-1 text-xs text-gray-500">The registered company that publishes the site. Shown to search engines as the publisher.</p>
+                  </div>
+                  <div>
+                    <label className={label}>Founders (Optional)</label>
+                    <input
+                      type="text"
+                      value={settings.branding.founders || ''}
+                      onChange={(e) => setSettings(prev => ({ ...prev, branding: { ...prev.branding, founders: e.target.value } }))}
+                      className={inputClass}
+                      placeholder="e.g. Koushik Biswas, Debjyoti Biswas"
+                    />
+                    <p className="mt-1 text-xs text-gray-500">Separate names with commas. Shown to search engines as the founders of the publisher.</p>
                   </div>
                   <div>
                     <label className={label}>Site Template</label>
