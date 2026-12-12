@@ -1211,6 +1211,21 @@ export default function VideoEditorPage() {
                     value={youtubeUrl}
                     onChange={(e) => handleYouTubeUrlChange(e.target.value)}
                   />
+                  {/* Phones: paste the YouTube link copied from the YouTube app in one tap */}
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        const text = (await navigator.clipboard.readText()).trim();
+                        if (text) handleYouTubeUrlChange(text);
+                      } catch {
+                        alert('Your phone did not allow pasting here. Long-press the box and choose Paste.');
+                      }
+                    }}
+                    className="md:hidden mt-2 h-11 w-full rounded-xl border border-gray-200 dark:border-white/10 text-sm font-semibold text-gray-800 dark:text-gray-100"
+                  >
+                    Paste YouTube link
+                  </button>
                   {videoError && <p className="text-red-500 text-sm mt-1">{videoError}</p>}
                   {videoId && (
                     <div className={`mt-4 rounded-xl overflow-hidden shadow-sm border ${isDark ? "border-gray-700 bg-gray-800" : "border-gray-100 bg-gray-50"}`}>

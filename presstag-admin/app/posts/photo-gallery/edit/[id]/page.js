@@ -4,9 +4,10 @@
 import { useRouter, useParams } from 'next/navigation';
 import { useTheme } from '../../../../context/ThemeContext';
 import { useState, useRef, useEffect } from 'react';
-import { ArrowLeft, ChevronDown, Upload, CheckCircle2, XCircle, AlertCircle, X, Image as ImageIcon } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, Upload, CheckCircle2, XCircle, AlertCircle, X, Image as ImageIcon } from 'lucide-react';
 import PhoneEditorBar from '../../../../../components/phone/PhoneEditorBar';
 import PhoneDraftGuard from '../../../../../components/phone/PhoneDraftGuard';
+import PhoneGalleryAdder from '../../../../../components/phone/PhoneGalleryAdder';
 import MediaImagesSelector from '../../../../media/MediaImagesSelector';
 import { getTenantId, posts } from '../../../../../lib/api';
 import { getUsers, getCategories, getTags } from '../../../../../lib/api';
@@ -869,12 +870,13 @@ const getSelectedTagsText = () =>
                   />
                 </div>
                 <div>
-                  <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"} block mb-2`}>Gallery Images</label>
+                  <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"} block mb-2`}>Gallery Images{images.length ? <span className="md:hidden font-normal text-gray-500"> ({images.length})</span> : null}</label>
+                  <PhoneGalleryAdder galleryTitle={title} onAdd={(img) => setImages(prev => [...prev, img])} />
                   <button
                     onClick={() => setShowGalleryMediaSelector(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-md shadow border transition-all bg-[rgb(24_94_253)] text-white border-[rgb(24_94_253)] hover:bg-white hover:text-[rgb(24_94_253)]"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-md shadow border transition-all bg-[rgb(24_94_253)] text-white border-[rgb(24_94_253)] hover:bg-white hover:text-[rgb(24_94_253)] max-md:mt-2 max-md:w-full max-md:justify-center max-md:h-11 max-md:shadow-none max-md:bg-white max-md:text-[rgb(24_94_253)]"
                   >
-                    <Upload size={16} /> Upload Images
+                    <Upload size={16} /> <span className="md:hidden">Choose from media library</span><span className="max-md:hidden">Upload Images</span>
                   </button>
                   <div className="mt-4 flex flex-col gap-4">
                     {images.map((img, idx) => (
@@ -889,6 +891,12 @@ const getSelectedTagsText = () =>
                           draggedOverIndex === idx && draggedIndex !== idx ? 'ring-2 ring-emerald-500 bg-emerald-50' : 'ring-1 ring-gray-100'
                         } ${draggedIndex === idx ? 'opacity-60' : ''}`}
                       >
+                        {/* Phones: drag does not work with a finger, so move photos with buttons */}
+                        <div className="md:hidden flex items-center gap-1 mb-3 pr-10">
+                          <span className="text-xs font-semibold text-gray-500 mr-auto">Photo {idx + 1} of {images.length}</span>
+                          <button type="button" aria-label="Move up" disabled={idx === 0} onClick={() => setImages(prev => { const a = [...prev]; [a[idx - 1], a[idx]] = [a[idx], a[idx - 1]]; return a; })} className="w-10 h-10 rounded-lg border border-gray-200 dark:border-white/10 flex items-center justify-center disabled:opacity-30"><ChevronUp size={18} /></button>
+                          <button type="button" aria-label="Move down" disabled={idx === images.length - 1} onClick={() => setImages(prev => { const a = [...prev]; [a[idx + 1], a[idx]] = [a[idx], a[idx + 1]]; return a; })} className="w-10 h-10 rounded-lg border border-gray-200 dark:border-white/10 flex items-center justify-center disabled:opacity-30"><ChevronDown size={18} /></button>
+                        </div>
                         <div className="flex flex-col md:flex-row gap-4">
                           <img src={img.url} alt={img.altText || 'gallery'} className="w-full md:w-72 h-56 md:h-48 object-cover rounded-lg flex-shrink-0" />
                           <div className="flex-1 min-w-0">
@@ -905,7 +913,7 @@ const getSelectedTagsText = () =>
                               onChange={e => updateImage(idx, { caption: e.target.value })}
                             />
                             <textarea
-                              className={`w-full p-3 rounded border text-base mb-3 resize-y min-h-48 ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-400" : "border-gray-200"}`}
+                              className={`w-full p-3 rounded border text-base mb-3 resize-y min-h-48 max-md:min-h-24 ${isDark ? "bg-gray-800 border-white/10 text-white placeholder-gray-400" : "border-gray-200"}`}
                               placeholder="Description (this will show under the photo on the website)..."
                               value={img.description}
                               onChange={e => updateImage(idx, { description: e.target.value })}
@@ -918,7 +926,7 @@ const getSelectedTagsText = () =>
                             />
                           </div>
                         </div>
-                        <button onClick={() => removeImage(idx)} className="absolute top-2 right-2 bg-red-600 text-white rounded-full p-1 shadow hover:bg-red-700"><X size={16} /></button>
+                        <button onClick={() => { if (typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches && !window.confirm('Remove this photo from the gallery?')) return; removeImage(idx); }} aria-label="Remove photo" className="absolute top-2 right-2 bg-red-600 text-white rounded-full p-1 shadow hover:bg-red-700 max-md:p-2"><X size={16} /></button>
                       </div>
                     ))}
                   </div>
