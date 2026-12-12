@@ -6,6 +6,7 @@ import { ThemeProvider } from "./context/ThemeContext";
 import LayoutContent from "./LayoutContent";
 import { headers } from "next/headers";
 import { Inter } from "next/font/google";
+import { getAppName } from "../lib/siteTitle.server";
 
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
 
@@ -52,6 +53,8 @@ export async function generateMetadata() {
   const tenantId = resolveTenantIdFromHost(host);
   const siteTitle = (await getTenantSiteTitle(tenantId)) || tenantId;
   const suffix = `${siteTitle} | PressTag`;
+  const proto = h.get("x-forwarded-proto") || "https";
+  const { name: appName } = await getAppName(`${proto}://${host || "localhost"}`, host);
 
   return {
     title: {
@@ -59,7 +62,7 @@ export async function generateMetadata() {
       template: `%s - ${suffix}`,
     },
     description: "CMS Dashboard Layout",
-    appleWebApp: { capable: true, title: `${siteTitle} Admin`, statusBarStyle: "default" },
+    appleWebApp: { capable: true, title: appName, statusBarStyle: "default" },
     icons: {
       icon: [{ url: "/favicon.ico?v=presstag", type: "image/png" }],
       shortcut: [{ url: "/favicon.ico?v=presstag", type: "image/png" }],

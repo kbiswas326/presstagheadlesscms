@@ -1,20 +1,14 @@
 // The admin's app manifest, so it can be added to a phone's home screen and open
-// full-screen like an app. Named after the site whose admin this is.
+// full-screen like an app. Named "<site name> admin", from the site's own settings.
+import { getAppName } from "../../lib/siteTitle.server";
 export const dynamic = "force-dynamic";
 
-function siteName(host) {
-  const envTenant = String(process.env.NEXT_PUBLIC_TENANT_ID || "").trim().toLowerCase();
-  const h = String(host || "").toLowerCase();
-  if (envTenant === "sportzpoint" || h.includes("sportzpoint")) return "Sportz Point";
-  return "PressTag";
-}
-
-export function GET(request) {
-  const name = siteName(request.headers.get("host"));
+export async function GET(request) {
+  const { name, fromSettings } = await getAppName(request.url, request.headers.get("host"));
   const body = {
-    name: `${name} Admin`,
-    short_name: `${name} Admin`,
-    description: `Write, edit and publish on ${name}`,
+    name,
+    short_name: name,
+    description: name,
     start_url: "/posts/published",
     scope: "/",
     display: "standalone",
@@ -27,6 +21,6 @@ export function GET(request) {
     ],
   };
   return new Response(JSON.stringify(body), {
-    headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=3600" },
+    headers: { "content-type": "application/manifest+json", "cache-control": fromSettings ? "public, max-age=300" : "no-store" },
   });
 }
