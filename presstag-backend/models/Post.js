@@ -2,6 +2,13 @@
 const { ObjectId } = require('mongodb');
 const { normalizeReadAlso } = require('../utils/readAlso');
 
+// Sponsored (paid guest) posts. Old posts have neither field, which reads as
+// not sponsored, so no migration is needed.
+const SPONSORED_LINK_RELS = ['sponsored', 'none'];
+function normalizeSponsoredLinkRel(value) {
+  return SPONSORED_LINK_RELS.includes(value) ? value : 'sponsored';
+}
+
 class Post {
   /* ============================
      CREATE POST
@@ -137,6 +144,8 @@ class Post {
       },
       status: postData.status || 'draft',
       excludeFromHomepage: postData.excludeFromHomepage === true,
+      sponsored: postData.sponsored === true,
+      sponsoredLinkRel: normalizeSponsoredLinkRel(postData.sponsoredLinkRel),
       readAlso: normalizeReadAlso(postData.readAlso),
       publishedAt: publishedAt,
       publishDate: postData.publishDate || null,
@@ -283,6 +292,13 @@ class Post {
       updateData.readAlso = normalizeReadAlso(updateData.readAlso);
     }
 
+    if (updateData.sponsored !== undefined) {
+      updateData.sponsored = updateData.sponsored === true;
+    }
+    if (updateData.sponsoredLinkRel !== undefined) {
+      updateData.sponsoredLinkRel = normalizeSponsoredLinkRel(updateData.sponsoredLinkRel);
+    }
+
     if (updateData.oldId !== undefined) {
       updateData.oldId = toObjectId(updateData.oldId);
     }
@@ -376,3 +392,4 @@ class Post {
 }
 
 module.exports = Post;
+module.exports.SPONSORED_LINK_RELS = SPONSORED_LINK_RELS;

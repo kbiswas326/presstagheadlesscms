@@ -81,7 +81,7 @@ export async function GET(request) {
   const requestUrl = new URL(request.url);
   const [config, firstPage, categoryData, tagData] = await Promise.all([
     fetchJson('/layout-config'),
-    fetchJson(`/posts?status=published&page=1&limit=${PAGE_LIMIT}&lite=1`),
+    fetchJson(`/posts?status=published&page=1&limit=${PAGE_LIMIT}&lite=1&excludeSponsored=1`),
     fetchJson('/categories'),
     fetchJson('/tags'),
   ]);
@@ -155,7 +155,7 @@ export async function GET(request) {
     const batch = pageNumbers.slice(index, index + 5);
     pageData.push(...await Promise.all(batch.map(async pageNumber => {
       if (pageNumber === 1) return firstPage;
-      return fetchJson(`/posts?status=published&page=${pageNumber}&limit=${PAGE_LIMIT}&lite=1`);
+      return fetchJson(`/posts?status=published&page=${pageNumber}&limit=${PAGE_LIMIT}&lite=1&excludeSponsored=1`);
     })));
   }
   const urls = new Map();

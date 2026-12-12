@@ -73,7 +73,7 @@ const TrendingWidget = ({ widget, currentPostId, excludePostKeys, urlStructure, 
 
         if (isHomeSidebar) {
           const recentRes = await fetchWithTenant(
-            `/posts?status=published&excludeType=custompage&limit=${desiredCount * 10}${homepageQuery}&lite=1`,
+            `/posts?status=published&excludeType=custompage&limit=${desiredCount * 10}${homepageQuery}&lite=1&excludeSponsored=1`,
             { cache: 'no-store' }
           );
           if (recentRes.ok) {
@@ -88,7 +88,7 @@ const TrendingWidget = ({ widget, currentPostId, excludePostKeys, urlStructure, 
         }
 
         const res = await fetchWithTenant(
-          `/posts?sort=trending&status=published&excludeType=custompage&limit=${desiredCount * 3}${homepageQuery}&lite=1`,
+          `/posts?sort=trending&status=published&excludeType=custompage&limit=${desiredCount * 3}${homepageQuery}&lite=1&excludeSponsored=1`,
           { cache: 'no-store' }
         );
         if (res.ok) {
@@ -102,7 +102,7 @@ const TrendingWidget = ({ widget, currentPostId, excludePostKeys, urlStructure, 
         }
 
         const fallbackRes = await fetchWithTenant(
-          `/posts?status=published&excludeType=custompage&limit=${desiredCount * 10}${homepageQuery}&lite=1`,
+          `/posts?status=published&excludeType=custompage&limit=${desiredCount * 10}${homepageQuery}&lite=1&excludeSponsored=1`,
           { cache: 'no-store' }
         );
         if (fallbackRes.ok) {

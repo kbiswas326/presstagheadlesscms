@@ -11,6 +11,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { PhonePostList, phoneDate } from "../../../components/phone/PhoneUI";
 import { useUser } from "../../context/UserContext";
 import { canDeletePost, canEditPost, canPublishPost, normalizeRole } from "../../../utils/permissions";
+import SponsoredBadge from '../../../components/SponsoredBadge';
 
 export default function PendingPosts() {
   const router = useRouter();
@@ -481,7 +482,7 @@ export default function PendingPosts() {
             <tbody className="divide-y divide-gray-200 dark:divide-white/[0.06]">
               {paginated.map((post) => (
                 <tr key={post._id} className="hover:bg-gray-50 dark:hover:bg-white/[0.03] transition-colors">
-                  <td className="px-6 py-3.5 font-semibold text-gray-900 dark:text-white min-w-[16rem]">{post.title}</td>
+                  <td className="px-6 py-3.5 font-semibold text-gray-900 dark:text-white min-w-[16rem]">{post.title} <SponsoredBadge post={post} className="ml-1" /></td>
 
                   <td className="px-6 py-3.5">
                     <span className={`px-2 py-0.5 rounded-md text-xs font-medium inline-block ${tagClass(post.type)}`}>

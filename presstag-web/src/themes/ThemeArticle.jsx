@@ -19,6 +19,7 @@ import GalleryViewer from '../components/GalleryViewer';
 import { galleryOf } from '@/lib/galleryImages';
 import { getImageUrl } from '../lib/imageHelper';
 import { Pic, LABELS, postHref, postKey, categoryLabel, shortDate, authorName } from './kit';
+import SponsoredLabel, { SponsoredBylineNote } from '../components/SponsoredLabel';
 
 const catName = (cat) => String(cat?.name || cat?.title || cat?.slug || '').replace(/Ã—/g, '').replace(/×/g, '').trim();
 const catHref = (cat) => `/category/${cat?.slug || cat?.name || cat?.title || ''}`;
@@ -161,6 +162,7 @@ export default function ThemeArticle(props) {
           <div className="mt-0.5 text-[13px] text-[#6b6b6b]">
             <time dateTime={post.publishedAt || post.createdAt || undefined}>{formattedDate}</time>
             {readTime ? ` • ${readTime} ${LABELS.minRead}` : ''}
+            <SponsoredBylineNote post={post} />
             {showEditor ? (
               <>
                 {` • ${LABELS.editedBy} `}
@@ -199,6 +201,7 @@ export default function ThemeArticle(props) {
         <span className={`truncate min-w-0 text-gray-400 ${centered ? '' : 'flex-1'}`}>{post.title}</span>
       </nav>
       {categories ? <div className="mb-4">{categories}</div> : null}
+      <SponsoredLabel post={post} />
       <h1 className={s.h1}>{post.title}</h1>
       {dek ? <p className={`mt-4 ${s.dek}`}>{dek}</p> : null}
       {bylineUnder ? null : <div className="mt-6">{byline}</div>}

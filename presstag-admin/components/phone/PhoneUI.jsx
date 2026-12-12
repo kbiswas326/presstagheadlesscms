@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { MoreHorizontal, X } from "lucide-react";
 import toast from "react-hot-toast";
+import SponsoredBadge from '../SponsoredBadge';
 
 // Copy text and say so: phones give no other sign that a copy worked.
 export async function copyWithToast(text, okMessage = "Link copied") {
@@ -136,6 +137,7 @@ export function PhonePostList({ posts = [], onOpen, getActions, meta, badge, emp
                   {post.title || "Untitled"}
                 </span>
                 <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+                  <SponsoredBadge post={post} />
                   {badge ? badge(post) : null}
                   {meta ? <span>{meta(post)}</span> : null}
                 </span>

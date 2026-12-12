@@ -23,6 +23,21 @@ function stripHtmlToText(input) {
     .trim();
 }
 
+// Rejects a malformed sponsored / sponsoredLinkRel in a create or update body.
+// Returns an error message, or null when the body is fine.
+function validateSponsoredFields(body) {
+  if (!body || typeof body !== 'object') return null;
+  if (body.sponsored !== undefined && typeof body.sponsored !== 'boolean') {
+    return 'sponsored must be true or false';
+  }
+  if (body.sponsoredLinkRel !== undefined && !Post.SPONSORED_LINK_RELS.includes(body.sponsoredLinkRel)) {
+    return `sponsoredLinkRel must be one of: ${Post.SPONSORED_LINK_RELS.join(', ')}`;
+  }
+  return null;
+}
+
+const truthyParam = (value) => ['1', 'true', 'yes'].includes(String(value || '').toLowerCase().trim());
+
 function isPostOwnedByUser(post, userId) {
   const uid = String(userId || '');
   if (!uid) return false;
@@ -330,7 +345,8 @@ router.get('/', async (req, res) => {
   try {
     const { 
       status, type, author, category, tag, 
-      page = 1, limit = 20, sort, search, previousSlug, lite, excludeType, homepage
+      page = 1, limit = 20, sort, search, previousSlug, lite, excludeType, homepage,
+      excludeSponsored, includeSponsored
     } = req.query;
 
     const db = getDB(req.tenantId);
@@ -341,8 +357,18 @@ router.get('/', async (req, res) => {
 
     const query = {};
     const and = [];
-    if (['1', 'true', 'yes'].includes(String(homepage || '').toLowerCase().trim())) {
+    const isHomepageList = truthyParam(homepage);
+    if (isHomepageList) {
       query.excludeFromHomepage = { $ne: true };
+    }
+    // Sponsored posts stay out of the homepage and Trending unless the caller
+    // asks for them (includeSponsored=1); any other list can drop them with
+    // excludeSponsored=1 (feed, sitemap, sitewide widgets). Plain lists, such
+    // as the admin's and category pages, still include them.
+    const dropSponsored = truthyParam(excludeSponsored) ||
+      ((isHomepageList || sort === 'trending') && !truthyParam(includeSponsored));
+    if (dropSponsored) {
+      query.sponsored = { $ne: true };
     }
     if (status && status !== 'All') query.status = status;
     if (type && type !== 'All') {
@@ -828,6 +854,8 @@ router.post('/', authMiddleware, async (req, res) => {
       delete payload.editor;
       delete payload.editorName;
     }
+    const sponsoredError = validateSponsoredFields(payload);
+    if (sponsoredError) return res.status(400).json({ error: sponsoredError });
     const post = await Post.create(payload, req.tenantId);
     const db = getDB(req.tenantId);
     let enrichedPost = await populatePost(post, db);
@@ -894,6 +922,8 @@ router.put('/:id', authMiddleware, async (req, res) => {
       notifySubscribers === true &&
       (notifyType === 'post_published' || notifyType === 'live_update');
 
+    const sponsoredError = validateSponsoredFields(restBody);
+    if (sponsoredError) return res.status(400).json({ error: sponsoredError });
     const updateBody = { ...restBody };
     const previousPublishParts = previous?.publishedAt
       ? getIstDateParts(previous.publishedAt)

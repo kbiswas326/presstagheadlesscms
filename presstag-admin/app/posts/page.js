@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { getEditPath } from '@/utils/getEditPath';
 import { useTheme } from '../context/ThemeContext';
 import { getTenantId, posts as postsAPI } from "../../lib/api";
+import SponsoredBadge from '../../components/SponsoredBadge';
 
 const LIMIT = 20;
 
@@ -279,7 +280,7 @@ export default function PostsPage() {
             <tbody className="divide-y divide-slate-200 dark:divide-gray-700">
               {filtered.map((post) => (
                 <tr key={post._id} className="hover:bg-slate-50 dark:hover:bg-gray-700/50 transition-colors">
-                  <td className="px-6 py-4 font-semibold text-slate-900 dark:text-white max-w-xs truncate">{post.title}</td>
+                  <td className="px-6 py-4 font-semibold text-slate-900 dark:text-white max-w-xs truncate">{post.title} <SponsoredBadge post={post} className="ml-1" /></td>
                   <td className="px-6 py-4">
                     <span className={`px-3 py-1.5 rounded-full text-xs font-semibold inline-block ${tagClass(post.type)}`}>
                       {post.type || 'Article'}

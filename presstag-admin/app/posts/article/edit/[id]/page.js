@@ -17,6 +17,7 @@ import MediaImagesSelector from '../../../../media/MediaImagesSelector'; // Ensu
 import { countInternalExternalLinks } from '../../../../../utils/linkAnalysis';
 import { includesNormalized, keywordDensity, slugifyForMatch } from '../../../../../utils/seoMatch';
 import ExcludeFromHomepageToggle from '../../../../../components/ExcludeFromHomepageToggle';
+import SponsoredPostToggle from '../../../../../components/SponsoredPostToggle';
 import ReadAlsoPicker, { nextParagraphFor } from '../../../../../components/ReadAlsoPicker';
 import LinkSuggestions from '../../../../../components/LinkSuggestions';
 import { toReadAlsoItem } from '../../../../../lib/linkTools';
@@ -83,6 +84,8 @@ export default function ArticleEditorPage() {
   const [publishDate, setPublishDate] = useState('');
   const [publishTime, setPublishTime] = useState('');
   const [excludeFromHomepage, setExcludeFromHomepage] = useState(false);
+  const [sponsored, setSponsored] = useState(false);
+  const [sponsoredLinkRel, setSponsoredLinkRel] = useState('sponsored');
   const [readAlso, setReadAlso] = useState([]);
 
   // Preview modal
@@ -252,6 +255,8 @@ export default function ArticleEditorPage() {
           if (response && !response.error) {
             setTitle(response.title || '');
             setExcludeFromHomepage(response.excludeFromHomepage === true);
+            setSponsored(response.sponsored === true);
+            setSponsoredLinkRel(response.sponsoredLinkRel === 'none' ? 'none' : 'sponsored');
             setReadAlso(Array.isArray(response.readAlso) ? response.readAlso : []);
             setSummary(response.summary || response.excerpt || '');
             setContent(response.content || '');
@@ -391,7 +396,7 @@ export default function ArticleEditorPage() {
       }
     }
     setHasUnsavedChanges(true);
-  }, [title, summary, content, slug, featuredImage, publishDate, publishTime, excludeFromHomepage, readAlso, author, categories, tags, metaTitle, metaDescription, keyword, schema]);
+  }, [title, summary, content, slug, featuredImage, publishDate, publishTime, excludeFromHomepage, sponsored, sponsoredLinkRel, readAlso, author, categories, tags, metaTitle, metaDescription, keyword, schema]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -731,6 +736,8 @@ export default function ArticleEditorPage() {
         publishDate,
         publishTime,
         excludeFromHomepage,
+        sponsored,
+        sponsoredLinkRel,
         readAlso,
         ...(shouldCreateDraftCopy ? { oldId: postId } : {}),
         seo: {
@@ -821,6 +828,8 @@ export default function ArticleEditorPage() {
         publishDate,
         publishTime,
         excludeFromHomepage,
+        sponsored,
+        sponsoredLinkRel,
         readAlso,
         seo: {
           metaTitle: metaTitle || title,
@@ -879,6 +888,8 @@ export default function ArticleEditorPage() {
         seoScore,
         featuredImage,
         excludeFromHomepage,
+        sponsored,
+        sponsoredLinkRel,
         readAlso,
         publishDate: currentDate,
         publishTime: currentTime,
@@ -951,6 +962,8 @@ export default function ArticleEditorPage() {
         publishDate,
         publishTime,
         excludeFromHomepage,
+        sponsored,
+        sponsoredLinkRel,
         readAlso,
         // IMPORTANT: Only include publishedAt if it existed before (preserve original publish date)
         ...(preservedPublishedAt && { publishedAt: preservedPublishedAt }),
@@ -1436,6 +1449,7 @@ export default function ArticleEditorPage() {
             {activeTab === 'properties' && (
               <div className="space-y-6">
                 <ExcludeFromHomepageToggle checked={excludeFromHomepage} onChange={setExcludeFromHomepage} isDark={isDark} />
+                <SponsoredPostToggle sponsored={sponsored} onSponsoredChange={setSponsored} linkRel={sponsoredLinkRel} onLinkRelChange={setSponsoredLinkRel} isDark={isDark} />
                 <ReadAlsoPicker value={readAlso} onChange={setReadAlso} isDark={isDark} postId={postId} tags={tags} content={content} />
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Publish Date</label>

@@ -39,7 +39,7 @@ function rfc822(value) {
 export async function GET(request) {
   const [config, data] = await Promise.all([
     fetchJson('/layout-config'),
-    fetchJson(`/posts?status=published&excludeType=custompage&page=1&limit=${LIMIT}&lite=1`),
+    fetchJson(`/posts?status=published&excludeType=custompage&page=1&limit=${LIMIT}&lite=1&excludeSponsored=1`),
   ]);
   const baseUrl = resolveBaseUrl(config, request.url);
   const siteTitle = config?.branding?.siteTitle || 'PressTag';

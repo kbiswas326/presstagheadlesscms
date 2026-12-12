@@ -25,6 +25,8 @@ import { formatPublishDateTime } from '../../util/timeFormat';
 import { resolveTemplateId } from '@/lib/templates';
 import { buildPageUrl, buildPageUrlByStructure, buildPostUrl, buildPostUrlByStructure, extractSlugFromUrl } from '@/lib/urlBuilder';
 import StickyRail from '../../themes/StickyRail';
+import SponsoredLabel, { SponsoredBylineNote } from '../../components/SponsoredLabel';
+import { markSponsoredLinks, sponsoredInternalHosts, SITE_MEDIA_HOSTS } from '@/lib/sponsoredLinks';
 import FollowNewsletter from '../../themes/FollowNewsletter';
 
 export const revalidate = 60;
@@ -462,7 +464,7 @@ if (!post) {
 
     if (byCategory.length >= 6) return byCategory.slice(0, 6);
 
-    const latest = await fetchList('/posts?status=published&excludeType=custompage&limit=12&lite=1');
+    const latest = await fetchList('/posts?status=published&excludeType=custompage&limit=12&lite=1&excludeSponsored=1');
     const merged = [...byCategory, ...latest].reduce((acc, p) => {
       const key = String(p?.slug || p?._id || '');
       if (!key) return acc;
@@ -518,6 +520,17 @@ if (!post) {
       const host = String(h.get('x-forwarded-host') || h.get('host') || '').trim();
       return host ? `${String(h.get('x-forwarded-proto') || 'https').trim()}://${host}` : '';
     })();
+  // Sponsored posts: outbound links get rel="sponsored" unless an admin chose
+  // normal links for this post. Done here, on the server, so crawlers see it.
+  if (post?.sponsored === true && post?.sponsoredLinkRel !== 'none') {
+    const ownHosts = sponsoredInternalHosts(siteUrl, [
+      String(h.get('x-forwarded-host') || h.get('host') || ''),
+      process.env.NEXT_PUBLIC_API_URL,
+      process.env.NEXT_PUBLIC_IMAGE_RESIZE_ORIGIN,
+      ...SITE_MEDIA_HOSTS,
+    ]);
+    post = { ...post, content: markSponsoredLinks(post.content, ownHosts) };
+  }
   const articleStructuredData = !isVideo
     ? (
       <ArticleStructuredData
@@ -656,6 +669,7 @@ if (!post) {
               ))}
             </div>
 
+            <SponsoredLabel post={post} />
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-black text-gray-900 leading-tight tracking-tight mb-4">
               {post.title}
             </h1>
@@ -714,6 +728,7 @@ if (!post) {
                   </span>
                   <span className="text-xs text-gray-500">
                     {formattedDate} • {readTime} min read
+                    <SponsoredBylineNote post={post} />
                     {showEditor && (
                       <>
                         {' '}• Edited by{' '}
