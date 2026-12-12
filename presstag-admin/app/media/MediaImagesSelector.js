@@ -2,8 +2,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { X, Image, Upload, Library, Search, Filter } from "lucide-react";
-import { uploadMedia, getMediaLibrary, auth } from "../../lib/api";
+import { X, Image, Upload, Library, Search, Filter, Camera } from "lucide-react";
+import { uploadMedia, uploadMediaWithProgress, getMediaLibrary, auth } from "../../lib/api";
+import useIsPhone, { isPhoneNow } from "../../lib/useIsPhone";
+import { shrinkImage, formatBytes } from "../../lib/shrinkImage";
 import { getImageUrl } from '@/lib/imageHelper';
 
 export default function MediaImagesSelector({ onSelect, onClose }) {
@@ -28,6 +30,11 @@ export default function MediaImagesSelector({ onSelect, onClose }) {
   });
 
   const [errors, setErrors] = useState({});
+
+  // Phones only: photo shrunk before upload, and upload progress.
+  const isPhone = useIsPhone();
+  const [shrinkInfo, setShrinkInfo] = useState(null); // { before, after, busy }
+  const [uploadPct, setUploadPct] = useState(null);
 
   /* ===============================
      FETCH USER
@@ -159,9 +166,17 @@ export default function MediaImagesSelector({ onSelect, onClose }) {
   /* ===============================
      FILE UPLOAD
   =============================== */
-  const handleFileChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleFileChange = async (e) => {
+    const picked = e.target.files?.[0];
+    if (!picked) return;
+    let file = picked;
+    setShrinkInfo(null);
+    if (isPhoneNow()) {
+      setShrinkInfo({ busy: true, before: picked.size });
+      const r = await shrinkImage(picked).catch(() => null);
+      if (r?.changed) file = r.file;
+      setShrinkInfo({ busy: false, before: picked.size, after: file.size, changed: Boolean(r?.changed) });
+    }
 
     setUploadPreview({
       file,
@@ -235,12 +250,23 @@ export default function MediaImagesSelector({ onSelect, onClose }) {
       // FROM UPLOAD
       if (activeTab === "upload" && uploadPreview) {
         // Pass metadata to uploadMedia function
-        const saved = await uploadMedia(uploadPreview.file, {
+        const meta = {
           altText: imageMetadata.altText,
           title: imageMetadata.title,
           caption: imageMetadata.caption,
           credits: imageMetadata.credits,
-        });
+        };
+        let saved;
+        if (isPhoneNow()) {
+          setUploadPct(0);
+          try {
+            saved = await uploadMediaWithProgress(uploadPreview.file, meta, setUploadPct);
+          } finally {
+            setUploadPct(null);
+          }
+        } else {
+          saved = await uploadMedia(uploadPreview.file, meta);
+        }
         
         const fullUrl = resolveImageUrl(saved.url);
 
@@ -273,8 +299,8 @@ export default function MediaImagesSelector({ onSelect, onClose }) {
      UI
   =============================== */
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white p-6 rounded-xl shadow-xl w-[650px] max-h-[90vh] overflow-y-auto relative">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 max-md:items-end max-md:p-0">
+      <div className="bg-white p-6 rounded-xl shadow-xl w-[650px] max-h-[90vh] overflow-y-auto relative max-md:w-full max-md:max-h-[92dvh] max-md:rounded-b-none max-md:rounded-t-2xl max-md:p-4 max-md:pb-0">
 
         {/* Close Button */}
         <button 
@@ -314,7 +340,21 @@ export default function MediaImagesSelector({ onSelect, onClose }) {
         {/* UPLOAD TAB */}
         {activeTab === "upload" && (
           <>
-            {!uploadPreview ? (
+            {!uploadPreview && isPhone ? (
+              <div className="grid grid-cols-2 gap-3">
+                <label className="h-28 rounded-xl border-2 border-dashed border-gray-300 flex flex-col items-center justify-center gap-2 text-gray-700 active:bg-gray-50">
+                  <Camera size={28} className="text-blue-600" />
+                  <span className="text-sm font-medium">Take photo</span>
+                  <input type="file" accept="image/*" capture="environment" hidden onChange={handleFileChange} />
+                </label>
+                <label className="h-28 rounded-xl border-2 border-dashed border-gray-300 flex flex-col items-center justify-center gap-2 text-gray-700 active:bg-gray-50">
+                  <Image size={28} className="text-blue-600" />
+                  <span className="text-sm font-medium">From phone</span>
+                  <input type="file" accept="image/*" hidden onChange={handleFileChange} />
+                </label>
+                {shrinkInfo?.busy ? <p className="col-span-2 text-sm text-gray-500 text-center">Preparing photo…</p> : null}
+              </div>
+            ) : !uploadPreview ? (
               <label className="border-2 border-dashed border-gray-300 h-48 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors">
                 <Image size={48} className="text-gray-400 mb-2" />
                 <span className="text-sm text-gray-600 font-medium">Click to upload image</span>
@@ -326,7 +366,7 @@ export default function MediaImagesSelector({ onSelect, onClose }) {
                 <div className="relative">
                   <img 
                     src={uploadPreview.previewUrl} 
-                    className="w-full h-64 object-cover rounded-lg border border-gray-200" 
+                    className="w-full h-64 object-cover rounded-lg border border-gray-200 max-md:h-48 max-md:object-contain max-md:bg-gray-50" 
                     alt="Preview"
                   />
                   <label className="absolute inset-0 bg-black/50 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer rounded-lg">
@@ -336,6 +376,18 @@ export default function MediaImagesSelector({ onSelect, onClose }) {
                     <input type="file" accept="image/*" hidden onChange={handleFileChange} />
                   </label>
                 </div>
+                {isPhone && shrinkInfo && !shrinkInfo.busy ? (
+                  <p className="md:hidden mt-2 text-xs text-gray-500">
+                    {shrinkInfo.changed
+                      ? `Shrunk for upload: ${formatBytes(shrinkInfo.before)} → ${formatBytes(shrinkInfo.after)}`
+                      : `Size: ${formatBytes(shrinkInfo.after)}`}
+                    {" · "}
+                    <label className="text-blue-600 font-medium">
+                      Change photo
+                      <input type="file" accept="image/*" hidden onChange={handleFileChange} />
+                    </label>
+                  </p>
+                ) : null}
               </div>
             )}
           </>
@@ -435,7 +487,7 @@ export default function MediaImagesSelector({ onSelect, onClose }) {
         <div className="border-t pt-4 mt-4">
           <h3 className="text-sm font-semibold text-gray-700 mb-3">Image Details</h3>
           
-          <div className="grid grid-cols-2 gap-3 mb-3">
+          <div className="grid grid-cols-2 gap-3 mb-3 max-md:grid-cols-1">
             {/* File Name */}
             <div>
               <label className="text-xs font-medium text-gray-600 block mb-1">File Name</label>
@@ -532,13 +584,23 @@ export default function MediaImagesSelector({ onSelect, onClose }) {
         </div>
 
         {/* INSERT BUTTON */}
+        <div className="max-md:sticky max-md:bottom-0 max-md:-mx-4 max-md:px-4 max-md:pt-3 max-md:pb-[max(12px,env(safe-area-inset-bottom))] max-md:bg-white max-md:border-t max-md:border-gray-100">
+        {uploadPct !== null ? (
+          <div className="mb-2 md:hidden" aria-live="polite">
+            <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
+              <div className="h-full bg-blue-600 transition-all" style={{ width: `${uploadPct}%` }} />
+            </div>
+            <p className="text-xs text-gray-500 mt-1">Uploading… {uploadPct}%</p>
+          </div>
+        ) : null}
         <button
           onClick={handleInsert}
-          disabled={!imageMetadata.altText.trim() || (!uploadPreview && !selectedImage)}
+          disabled={!imageMetadata.altText.trim() || (!uploadPreview && !selectedImage) || uploadPct !== null}
           className="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
         >
           {activeTab === "upload" ? "Upload & Insert Image" : "Insert Selected Image"}
         </button>
+        </div>
       </div>
     </div>
   );

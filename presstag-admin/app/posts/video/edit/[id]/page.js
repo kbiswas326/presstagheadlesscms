@@ -7,6 +7,7 @@ import dynamic from 'next/dynamic';
 import MediaImagesSelector from '../../../../media/MediaImagesSelector';
 import { ArrowLeft, ChevronDown, CheckCircle2, XCircle, AlertCircle, X } from 'lucide-react';
 import PhoneEditorBar from '../../../../../components/phone/PhoneEditorBar';
+import PhoneDraftGuard from '../../../../../components/phone/PhoneDraftGuard';
 import { withPhoneEditor } from '../../../../../lib/useIsPhone';
 import { getTenantId, posts } from '../../../../../lib/api';
 import { useUser } from '../../../../context/UserContext';
@@ -1051,6 +1052,7 @@ export default function VideoEditorPage() {
   return (
     <div className={`min-h-screen transition-colors duration-200 max-md:pb-28`}>
       <PhoneEditorBar postId={postId} published={postStatus === 'published'} />
+      <PhoneDraftGuard postId={postId} data={{ title, summary, content, youtubeUrl }} apply={(d) => { if (d.title != null) setTitle(d.title); if (d.summary != null) setSummary(d.summary); if (d.content != null) setContent(d.content); if (d.youtubeUrl != null) setYoutubeUrl(d.youtubeUrl); }} label="writing" />
       {/* Top bar */}
       <div className={`flex items-center justify-between mb-6 p-4 max-md:mb-3 max-md:p-2 ${panel}`}>
         <div className="flex items-center gap-4">

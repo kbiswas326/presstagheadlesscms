@@ -6,6 +6,7 @@ import { useTheme } from '../../../../context/ThemeContext';
 import { useState, useRef, useEffect } from 'react';
 import { ArrowLeft, ChevronDown, Upload, CheckCircle2, XCircle, AlertCircle, X, Image as ImageIcon } from 'lucide-react';
 import PhoneEditorBar from '../../../../../components/phone/PhoneEditorBar';
+import PhoneDraftGuard from '../../../../../components/phone/PhoneDraftGuard';
 import MediaImagesSelector from '../../../../media/MediaImagesSelector';
 import { getTenantId, posts } from '../../../../../lib/api';
 import { getUsers, getCategories, getTags } from '../../../../../lib/api';
@@ -557,6 +558,7 @@ const getSelectedTagsText = () =>
   return (
     <div className={`min-h-screen transition-colors duration-200 max-md:pb-28`}>
       <PhoneEditorBar postId={postId} published={postStatus === 'published'} />
+      <PhoneDraftGuard postId={postId} data={{ title, summary, images: images.filter((im) => !String(im.url || '').startsWith('blob:')).map(({ file, ...rest }) => rest) }} apply={(d) => { if (d.title != null) setTitle(d.title); if (d.summary != null) setSummary(d.summary); if (Array.isArray(d.images) && d.images.length) setImages(d.images); }} label="gallery changes" />
       {/* Top bar */}
       <div className={`flex items-center justify-between mb-6 p-4 max-md:mb-3 max-md:p-2 ${panel}`}>
         <div className="flex items-center gap-4">

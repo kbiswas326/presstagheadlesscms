@@ -22,6 +22,7 @@ import {
   Minimize2
 } from 'lucide-react';
 import PhoneEditorBar from '../../../../../components/phone/PhoneEditorBar';
+import PhoneDraftGuard from '../../../../../components/phone/PhoneDraftGuard';
 import { withPhoneEditor } from '../../../../../lib/useIsPhone';
 import MediaImagesSelector from '../../../../media/MediaImagesSelector';
 import { posts, getTenantId } from '../../../../../lib/api';
@@ -937,6 +938,7 @@ const sortedUpdates = [...updates].sort(
       )}
 
       <PhoneEditorBar postId={postId} published={postStatus === 'published'} />
+      <PhoneDraftGuard postId={postId} data={{ title, summary, content, updateTitle, updateContent, editingUpdateId }} apply={(d) => { if (d.title != null) setTitle(d.title); if (d.summary != null) setSummary(d.summary); if (d.content != null) setContent(d.content); if (d.updateTitle || d.updateContent) { setUpdateTitle(d.updateTitle || ''); setUpdateContent(d.updateContent || ''); setEditingUpdateId(d.editingUpdateId || null); setShowAddUpdate(true); } }} label="writing (including any live update you were typing)" />
       {/* Top bar */}
       <div className={`flex flex-wrap items-center justify-between gap-3 mb-6 p-4 max-md:mb-3 max-md:p-2 ${panel}`}>
         <div className="flex items-center gap-4">

@@ -333,3 +333,35 @@ export const uploadMedia = async (file, metadata = {}) => {
   if (!res.ok) throw new Error(json.error || json.message || 'Failed to upload media');
   return json;
 };
+
+// Same upload as uploadMedia, but reports progress (0-100) as it sends. Used on phones.
+export const uploadMediaWithProgress = (file, metadata = {}, onProgress) =>
+  new Promise((resolve, reject) => {
+    const token = getToken();
+    if (!token) {
+      reject(new Error('Session expired - Please login again'));
+      return;
+    }
+    const formData = new FormData();
+    formData.append('file', file);
+    if (metadata.altText) formData.append('altText', metadata.altText);
+    if (metadata.title) formData.append('title', metadata.title);
+    if (metadata.caption) formData.append('caption', metadata.caption);
+    if (metadata.credits) formData.append('credits', metadata.credits);
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API_BASE}/media/upload`);
+    xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    xhr.setRequestHeader('x-tenant-id', resolveTenantId());
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100));
+    };
+    xhr.onload = () => {
+      let json = {};
+      try { json = JSON.parse(xhr.responseText || '{}'); } catch {}
+      if (xhr.status >= 200 && xhr.status < 300) resolve(json);
+      else reject(new Error(json.error || json.message || 'Failed to upload media'));
+    };
+    xhr.onerror = () => reject(new Error('Upload failed. Check your connection and try again.'));
+    xhr.send(formData);
+  });

@@ -6,6 +6,7 @@ import { useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { ArrowLeft, ChevronDown, CheckCircle2, XCircle, AlertCircle, X, Wand2, Upload, Maximize2, Minimize2 } from 'lucide-react';
 import PhoneEditorBar from '../../../../../components/phone/PhoneEditorBar';
+import PhoneDraftGuard from '../../../../../components/phone/PhoneDraftGuard';
 import { withPhoneEditor } from '../../../../../lib/useIsPhone';
 import { getTenantId, posts } from '../../../../../lib/api';
 import { useUser } from '../../../../context/UserContext';
@@ -1146,6 +1147,7 @@ export default function ArticleEditorPage() {
   return (
     <div className={`min-h-screen overflow-x-hidden transition-colors duration-200 max-md:pb-28 ${isImmersiveCanvas ? 'p-3 md:p-4' : ''}`}>
       {!isImmersiveCanvas && <PhoneEditorBar postId={postId} published={postStatus === 'published'} />}
+      {!isImmersiveCanvas && <PhoneDraftGuard postId={postId} data={{ title, summary, content }} apply={(d) => { if (d.title != null) setTitle(d.title); if (d.summary != null) setSummary(d.summary); if (d.content != null) setContent(d.content); }} label="writing" />}
       
       {/* Top bar */}
       <div className={`flex flex-wrap items-center justify-between gap-3 ${isImmersiveCanvas ? `sticky top-0 z-30 mb-6 max-w-6xl mx-auto px-3 py-2 border-b ${isDark ? 'bg-gray-950 border-white/10' : 'bg-white border-gray-200'}` : `mb-6 p-4 max-md:mb-3 max-md:p-2 ${panel}`}`}>
