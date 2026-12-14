@@ -90,6 +90,7 @@ export default function CustomizationPage() {
   siteTitle: 'SportzPoint',
   siteTagline: '',
   legalName: '',
+  companyId: '',
   founders: '',
   siteUrl: '',
   templateId: 'classic',
@@ -607,6 +608,17 @@ export default function CustomizationPage() {
                       placeholder="e.g. Skeptic Sports Feed Private Limited"
                     />
                     <p className="mt-1 text-xs text-gray-500">The registered company that publishes the site. Shown to search engines as the publisher.</p>
+                  </div>
+                  <div>
+                    <label className={label}>Company registration number (CIN) (Optional)</label>
+                    <input
+                      type="text"
+                      value={settings.branding.companyId || ''}
+                      onChange={(e) => setSettings(prev => ({ ...prev, branding: { ...prev.branding, companyId: e.target.value } }))}
+                      className={inputClass}
+                      placeholder="e.g. U22219WB2022PTC256637"
+                    />
+                    <p className="mt-1 text-xs text-gray-500">The company's official registration number. Shown to search engines with the publisher.</p>
                   </div>
                   <div>
                     <label className={label}>Founders (Optional)</label>

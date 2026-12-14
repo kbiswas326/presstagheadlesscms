@@ -86,6 +86,8 @@ export function buildOrganization(config, origin, policyLinks = [], socialLinks 
   const f = config?.footer || {};
   const name = String(b.siteTitle || '').trim() || 'PressTag';
   const legalName = String(b.legalName || '').trim();
+  // Company registration number (in India, the CIN) from Admin > Customization > Branding.
+  const companyId = String(b.companyId || '').trim();
   // "Name, Name" or a list, from Admin > Customization > Branding.
   const founders = (Array.isArray(b.founders) ? b.founders : String(b.founders || '').split(/[,;\n]/))
     .map((n) => String(n || '').trim())
@@ -105,6 +107,7 @@ export function buildOrganization(config, origin, policyLinks = [], socialLinks 
     '@id': organizationId(origin),
     name,
     ...(legalName ? { legalName } : {}),
+    ...(companyId ? { identifier: { '@type': 'PropertyValue', propertyID: /^[LU]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}$/.test(companyId) ? 'CIN' : 'Company registration number', value: companyId } } : {}),
     ...(founders.length ? { founder: founders } : {}),
     url: `${origin}/`,
     ...(logo ? { logo: { '@type': 'ImageObject', url: logo } } : {}),
