@@ -8,6 +8,14 @@ const { getDB } = require('../config/db');
 const { ObjectId } = require('mongodb');
 const { normalizeRole } = require('../middleware/requireRole');
 const { generateKeyTakeaways, generateImageCaption } = require('../utils/ai');
+const indexNow = require('../utils/indexNow');
+
+// Tell IndexNow search engines about a saved post after answering the editor
+// (off unless INDEXNOW_KEY is set; never fails the save).
+const pingIndexNow = (db, tenantId, postId, options) => {
+  if (!indexNow.indexNowKey()) return;
+  setImmediate(() => { indexNow.notifyPost(db, tenantId, postId, options).catch(() => {}); });
+};
 
 /* =====================================================
    HELPERS
@@ -911,6 +919,7 @@ router.post('/:id/restore', authMiddleware, async (req, res) => {
     const restored = result && result.value !== undefined ? result.value : result;
     if (!restored) return res.status(409).json({ error: 'This post is not archived' });
     res.json(restored);
+    pingIndexNow(db, req.tenantId, _id);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -963,6 +972,7 @@ router.post('/', authMiddleware, async (req, res) => {
       }
     } catch {}
     res.status(201).json(enrichedPost || post);
+    if (String(payload.status || '').toLowerCase() === 'published') pingIndexNow(db, req.tenantId, post._id);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -998,6 +1008,7 @@ router.put('/:id', authMiddleware, async (req, res) => {
       return res.status(403).json({ error: 'Writers can only edit their own posts' });
     }
     const prevStatus = String(previous?.status || '').toLowerCase();
+    const indexNowPreviousUrl = await indexNow.currentUrl(db, req.tenantId, targetId);
     const prevUpdatesCount = Array.isArray(previous?.liveUpdates) ? previous.liveUpdates.length : 0;
 
     const { notifySubscribers, notifyType, notifyTitle, notifyBody, notifyImage, notifyUrl, ...restBody } = (req.body && typeof req.body === 'object') ? req.body : {};
@@ -1085,6 +1096,7 @@ router.put('/:id', authMiddleware, async (req, res) => {
       String(next?.type || '').toLowerCase().includes('live');
 
     res.json(enrichedPost || post);
+    pingIndexNow(db, req.tenantId, targetId, { wasPublished: prevStatus === 'published', previousUrl: indexNowPreviousUrl });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -1115,6 +1127,7 @@ router.patch('/:id/status', authMiddleware, async (req, res) => {
     }
     const updated = await Post.update(targetId, updateData, req.tenantId);
     res.json(updated);
+    pingIndexNow(db, req.tenantId, targetId, { wasPublished: prevStatus === 'published' });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -1132,8 +1145,10 @@ router.delete('/:id', authMiddleware, async (req, res) => {
       if (!found) return res.status(404).json({ error: 'Post not found' });
       targetId = found._id.toString();
     }
+    const indexNowGoneUrl = await indexNow.currentUrl(db, req.tenantId, targetId);
     await Post.delete(targetId, req.tenantId);
     res.json({ message: 'Post deleted successfully' });
+    if (indexNowGoneUrl) setImmediate(() => { indexNow.submitUrls([indexNowGoneUrl]).catch(() => {}); });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

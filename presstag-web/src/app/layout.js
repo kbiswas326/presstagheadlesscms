@@ -73,6 +73,16 @@ export async function generateMetadata() {
     verification: {
       google: googleSiteVerification || undefined,
     },
+    // Let Google show large pictures (needed for Discover), full snippets and
+    // video previews. Pages that set their own robots (search, unsubscribe,
+    // paged tag lists) replace this.
+    robots: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
     openGraph: {
       title,
       description,

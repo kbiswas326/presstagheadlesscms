@@ -18,6 +18,7 @@ import HorizontalCard from '../../components/HorizontalCard';
 import { getImageUrl, resolvePostImage } from '@/lib/imageHelper';
 import { fetchWithTenant } from '@/lib/fetchWithTenant';
 import { buildOpenGraphImage, resolveSiteAssetUrl } from '@/lib/seo';
+import { discoverImage } from '@/lib/discoverImage';
 import ArticleStructuredData from '../../components/ArticleStructuredData';
 import SidebarDeferredClient from '../../components/SidebarDeferredClient';
 import ThemeArticle from '../../themes/ThemeArticle';
@@ -298,6 +299,14 @@ export async function generateMetadata({ params }) {
       return String(canonicalPath || '/');
     }
   })();
+  // The article's own picture at 1200x675 (Discover's large-image size).
+  const articleImage = discoverImage(
+    post?.seo?.ogImage ||
+    post?.featuredImage?.url ||
+    post?.featuredImage ||
+    post?.banner_image ||
+    post?.coverImage
+  );
   const ogImage = resolveSiteAssetUrl(
     post?.seo?.ogImage ||
     post?.featuredImage?.url ||
@@ -338,14 +347,14 @@ export async function generateMetadata({ params }) {
       description,
       siteName: siteTitle,
       url: canonicalUrl,
-      images: buildOpenGraphImage(ogImage),
+      images: articleImage ? [articleImage] : buildOpenGraphImage(ogImage),
       type: 'article',
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: ogImage ? [ogImage] : undefined,
+      images: articleImage ? [articleImage.url] : (ogImage ? [ogImage] : undefined),
     }
   };
 }

@@ -25,6 +25,7 @@ export async function GET(request) {
     'Disallow: /admin/',
     '',
     `Sitemap: ${origin}/sitemap.xml`,
+    `Sitemap: ${origin}/news-sitemap.xml`,
     '',
   ].join('\n');
 

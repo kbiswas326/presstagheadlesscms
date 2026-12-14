@@ -4,7 +4,7 @@ const normalizeSrc = (src) => {
   return src;
 };
 
-const APPROVED_IMAGE_HOSTS = new Set([
+export const APPROVED_IMAGE_HOSTS = new Set([
   'pub-fc6b0668ad0242ec8180d92255407043.r2.dev',
   'dmpsza32x691.cloudfront.net',
   'images.sportzpoint.com',

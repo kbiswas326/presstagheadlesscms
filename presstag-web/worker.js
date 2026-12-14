@@ -58,6 +58,8 @@ function scannerNotFound() {
 // Addresses from the old site (Publive/WordPress style) that have a new home.
 // Returns a path to redirect to, or "" when nothing applies.
 function legacyRedirect(pathname) {
+  // The Google News sitemap is a page of its own (src/app/news-sitemap.xml).
+  if (pathname === "/news-sitemap.xml") return "";
   // Old sitemap names -> the one sitemap
   if (/^\/(sitemap[-_]index|news[-_]sitemap|sitemap[-_][a-z0-9_-]+|[a-z0-9_-]+[-_]sitemap\d*)\.xml(\.gz)?$/i.test(pathname)) return "/sitemap.xml";
   if (/^\/sitemaps?\//i.test(pathname)) return "/sitemap.xml";

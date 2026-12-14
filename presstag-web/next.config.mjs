@@ -6,6 +6,12 @@ const nextConfig = {
   // Put the site's CSS straight into the page instead of separate files the
   // browser must download before it can show anything (faster first paint/LCP).
   experimental: { inlineCss: true },
+  // Put the title, description, canonical and og: tags in the <head> for every
+  // visitor, instead of streaming them into the <body> after the page starts.
+  // Crawlers (Googlebot, Bingbot, social previews) then always find them where
+  // they look. Pages are cached at the edge, so the wait is rarely felt, and one
+  // setting for everyone keeps one cached copy per page.
+  htmlLimitedBots: /.*/,
   images: {
     loader: 'custom',
     loaderFile: './src/lib/cloudflareImageLoader.js',

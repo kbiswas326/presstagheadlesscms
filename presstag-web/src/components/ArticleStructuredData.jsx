@@ -1,4 +1,5 @@
 import { resolveSiteAssetUrl } from '../lib/seo';
+import { discoverImage, DISCOVER_SIZES } from '../lib/discoverImage';
 import { jsonLdString, organizationId } from '../lib/organization';
 
 function toIsoDate(value) {
@@ -54,14 +55,18 @@ export default function ArticleStructuredData({ post, canonicalPath, siteName, s
     return null;
   }
 
-  const image = toAbsoluteUrl(
+  const imageSource =
     post?.seo?.ogImage ||
     post?.featuredImage?.url ||
     post?.featuredImage ||
     post?.banner_image ||
-    post?.coverImage,
-    origin
-  );
+    post?.coverImage;
+  const image = toAbsoluteUrl(imageSource, origin);
+  // Google asks for 16:9, 4:3 and 1:1 versions, each at least 1200px wide.
+  const sizedImages = Object.keys(DISCOVER_SIZES)
+    .map((ratio) => discoverImage(imageSource, ratio, origin))
+    .filter(Boolean)
+    .map(({ url, width, height }) => ({ '@type': 'ImageObject', url, width, height }));
   const description = String(
     post?.seo?.metaDescription ||
     post?.summary ||
@@ -117,7 +122,7 @@ export default function ArticleStructuredData({ post, canonicalPath, siteName, s
       url: articleUrl,
       ...(categoryName ? { articleSection: categoryName } : {}),
       ...(description ? { description } : {}),
-      ...(image ? { image: [image] } : {}),
+      ...(sizedImages.length ? { image: sizedImages } : (image ? { image: [image] } : {})),
       ...(publishedAt ? { datePublished: publishedAt } : {}),
       ...(modifiedAt ? { dateModified: modifiedAt } : {}),
       ...(authors.length > 0 ? { author: authors } : {}),
