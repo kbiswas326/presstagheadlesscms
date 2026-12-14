@@ -300,12 +300,16 @@ export async function generateMetadata({ params }) {
     }
   })();
   // The article's own picture at 1200x675 (Discover's large-image size).
+  // Absolute address: Next.js would squash the "//" of the source address
+  // inside a relative one.
   const articleImage = discoverImage(
     post?.seo?.ogImage ||
     post?.featuredImage?.url ||
     post?.featuredImage ||
     post?.banner_image ||
-    post?.coverImage
+    post?.coverImage,
+    '16x9',
+    metadataBase ? metadataBase.origin : ''
   );
   const ogImage = resolveSiteAssetUrl(
     post?.seo?.ogImage ||
