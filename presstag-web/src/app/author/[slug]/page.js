@@ -126,9 +126,12 @@ export async function generateMetadata({ params }) {
     };
 }
 
-// The stored image can be missing or the text "None".
+// The stored image is a media object ({ url, ... }) when picked from the
+// media library, a plain address, or missing / the text "None".
 function authorImageSrcOf(author) {
-    const raw = String(author?.image || '').trim();
+    const image = author?.image;
+    if (image && typeof image === 'object') return getImageUrl(image);
+    const raw = String(image || '').trim();
     if (!raw || raw.toLowerCase() === 'none' || raw === 'null') return null;
     return getImageUrl(raw);
 }
