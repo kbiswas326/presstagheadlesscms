@@ -1,5 +1,6 @@
 import openNext from "./.open-next/worker.js";
 import { TAG_REDIRECTS_BY_TENANT } from "./tenant-redirects.js";
+import { hasBadPercentEncoding } from "./bad-path.js";
 
 // Site settings come from this Worker's variables (see wrangler.jsonc), so the
 // same code can serve any PressTag tenant:
@@ -317,6 +318,14 @@ export default {
 
     // Scanner bots: plain 404 without rendering anything
     if (SCANNER.test(url.pathname)) return scannerNotFound();
+
+    // Broken percent-encoding ("/abc%"): "not found", not a server error
+    if (hasBadPercentEncoding(url.pathname)) {
+      return new Response("Not found", {
+        status: 404,
+        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600", "x-edge-cache": "BAD-URL" },
+      });
+    }
 
     // Old-site addresses with a new home
     if (request.method === "GET" || request.method === "HEAD") {
