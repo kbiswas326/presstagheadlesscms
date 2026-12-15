@@ -4,7 +4,7 @@ import { paragraphCount, paragraphEnds } from './paragraphs.js';
 import { readFileSync } from 'node:fs';
 
 // The admin's copy lives in a browser-only module; take just its counting code.
-const adminSrc = readFileSync(new URL('../../../presstag-admin/lib/linkTools.js', import.meta.url), 'utf8');
+const adminSrc = readFileSync(new URL('../../../presstag-admin/lib/linkTools.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const adminCode = adminSrc.slice(adminSrc.indexOf('const PARA_CONTAINERS'), adminSrc.indexOf('return count;\n}') + 16)
   .replace('export function', 'function');
 const adminCount = new Function(`${adminCode}; return paragraphCount;`)();
