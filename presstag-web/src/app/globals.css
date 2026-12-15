@@ -36,7 +36,9 @@ html:not([data-template="classic"]) body { overflow-x: clip; background: #ffffff
 html[data-template="magazine"] body { background: #f6f1e8; color: #1d1b17; }
 
 /* Article reading text: Classic's size, spacing and colour everywhere. */
-.theme-prose p, .theme-prose li { text-wrap: pretty; }
+/* Plain wrapping: Safari's text-wrap: pretty rebalances whole paragraphs and
+   leaves a ragged right edge with early line breaks on iPhones. */
+.theme-prose p, .theme-prose li { text-wrap: wrap; }
 .theme-prose a { text-decoration-color: var(--primary-color); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
 .theme-prose blockquote:not(.twitter-tweet):not(.instagram-media) { border-left-color: var(--primary-color); }
 html[data-template="magazine"] .theme-prose p,
