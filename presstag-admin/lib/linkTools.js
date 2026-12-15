@@ -210,6 +210,36 @@ export function linkPhraseInHtml(html, phrase, href) {
   return null;
 }
 
+// Paragraphs of the article's own text, as "After paragraph n" counts them:
+// a <p> inside a table cell, a list, a quote or embed (<blockquote>) or a
+// picture box (<figure>) is not one, and neither is an empty one. The website
+// places Read Also links and paragraph ads by the same rule
+// (presstag-web/src/lib/paragraphs.js), so keep the two the same.
+const PARA_CONTAINERS = ['table', 'ul', 'ol', 'blockquote', 'figure'];
+const PARA_TAG = /<(\/?)(p|table|ul|ol|blockquote|figure)\b[^>]*>/gi;
+
 export function paragraphCount(html) {
-  return (String(html || '').match(/<\/p>/gi) || []).length;
+  const src = String(html || '');
+  const depth = {};
+  let openAt = -1;
+  let count = 0;
+  let m;
+  PARA_TAG.lastIndex = 0;
+  while ((m = PARA_TAG.exec(src))) {
+    const closing = m[1] === '/';
+    const tag = m[2].toLowerCase();
+    if (tag === 'p') {
+      if (PARA_CONTAINERS.some((t) => depth[t] > 0)) continue;
+      if (!closing) openAt = m.index + m[0].length;
+      else if (openAt >= 0) {
+        const inner = src.slice(openAt, m.index);
+        if (/<(img|iframe|video|embed|object|svg)\b/i.test(inner)
+          || inner.replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;|\u00a0/gi, '').trim() !== '') count += 1;
+        openAt = -1;
+      }
+    } else {
+      depth[tag] = Math.max(0, (depth[tag] || 0) + (closing ? -1 : 1));
+    }
+  }
+  return count;
 }

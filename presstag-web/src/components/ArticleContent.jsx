@@ -6,6 +6,7 @@ import ReadAlso from './ReadAlso';
 import repairFigures from '../lib/repairFigures';
 import cleanPastedHtml from '../lib/cleanPastedHtml';
 import wrapTables from '../lib/wrapTables';
+import { paragraphEnds } from '../lib/paragraphs';
 import { useAds } from '../context/AdContext';
 
 // Block tags that must be closed before an ad can go between two pieces of the
@@ -197,9 +198,14 @@ export default function ArticleContent({ content, readAlso = [] }) {
     if (!cuts.has(at)) cuts.set(at, []);
     cuts.get(at).push(spot);
   };
-  const paraCount = (fixedContent.match(/<\/p>/gi) || []).length;
+  // Paragraphs counted as the editor sees them: a <p> inside a table cell,
+  // list, quote or picture box is not one (a table whose cells are <p>s put
+  // every Read Also link set after paragraph 6, 12 and 17 under the table).
+  const paraEnds = paragraphEnds(fixedContent);
+  const paraCount = paraEnds.length;
+  const afterPara = (n) => paraEnds[n - 1] ?? -1;
   insertionNumbers(ads, 'article_paragraph').forEach((n) => {
-    if (n <= paraCount) addCut(nthEnd(fixedContent, /<\/p>/, n), { position: 'article_paragraph', index: n, order: 1 });
+    if (n <= paraCount) addCut(afterPara(n), { position: 'article_paragraph', index: n, order: 1 });
   });
   insertionNumbers(ads, 'article_image').forEach((n) => {
     addCut(afterImage(fixedContent, n), { position: 'article_image', index: n, order: 0 });
@@ -214,9 +220,9 @@ export default function ArticleContent({ content, readAlso = [] }) {
     readAlsoGroups.get(n).push(item);
   });
   readAlsoGroups.forEach((items, n) => {
-    addCut(n > 0 ? nthEnd(fixedContent, /<\/p>/, n) : fixedContent.length, { position: 'read_also', index: n, order: -1, items });
+    addCut(n > 0 ? afterPara(n) : fixedContent.length, { position: 'read_also', index: n, order: -1, items });
   });
-  addCut(paraCount >= 6 ? nthEnd(fixedContent, /<\/p>/, 6) : fixedContent.length, { position: 'article_middle', order: 2 });
+  addCut(paraCount >= 6 ? afterPara(6) : fixedContent.length, { position: 'article_middle', order: 2 });
 
   const points = [...cuts.keys()].sort((a, b) => a - b);
   const pieces = [];
