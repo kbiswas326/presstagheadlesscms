@@ -16,6 +16,25 @@ function oldImageUrl(src) {
   return OLD_IMAGE_BASE + path.replace(/^\/+/, '').replace(/^sportzpoint\/media\//, '');
 }
 
+// Slide titles and text are often saved as HTML ("<h2>Name</h2>", "<p>..</p>").
+// The viewer shows plain text, so drop the tags and decode the common entities.
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'", rsquo: '\u2019', lsquo: '\u2018', rdquo: '\u201d', ldquo: '\u201c', ndash: '\u2013', mdash: '\u2014', hellip: '\u2026' };
+
+function plainText(value) {
+  return String(value || '')
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<\/(p|div|h[1-6]|li)>/gi, ' ')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+\d*);/gi, (m, code) => {
+      const key = code.toLowerCase();
+      if (key.startsWith('#x')) return String.fromCodePoint(parseInt(key.slice(2), 16));
+      if (key.startsWith('#') && key !== '#39') return String.fromCodePoint(parseInt(key.slice(1), 10));
+      return ENTITIES[key] ?? m;
+    })
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function oldSlidesOf(content) {
   const text = String(content || '').trim();
   if (!text.startsWith('{') || !text.includes('"web_story"')) return [];
@@ -27,10 +46,10 @@ function oldSlidesOf(content) {
       .filter((s) => s && s.img_src && (!s.type || s.type === 'image'))
       .map((s) => ({
         url: oldImageUrl(s.img_src),
-        caption: String(s.title || '').trim(),
-        description: String(s.desc || '').trim(),
+        caption: plainText(s.title),
+        description: plainText(s.desc),
         ctaLink: s.cta_link || '',
-        ctaText: s.cta_text || '',
+        ctaText: plainText(s.cta_text),
       }));
   } catch {
     return [];
@@ -43,10 +62,10 @@ export function webStorySlidesOf(post) {
       .filter((s) => s && s.image)
       .map((s) => ({
         url: s.image,
-        caption: s.title || '',
-        description: s.paragraph || '',
+        caption: plainText(s.title),
+        description: plainText(s.paragraph),
         ctaLink: s.ctaLink || s.cta_link || '',
-        ctaText: s.ctaText || s.cta_text || '',
+        ctaText: plainText(s.ctaText || s.cta_text),
       }));
   }
   if (Array.isArray(post?.images) && post.images.length) return post.images;
