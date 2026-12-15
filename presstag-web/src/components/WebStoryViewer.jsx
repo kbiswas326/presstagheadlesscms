@@ -118,6 +118,9 @@ const WebStoryViewer = ({ images = [], postTitle = '', author = null, date = nul
   const currentImageUrl = getImageUrl(currentImage);
   const currentCaption = typeof currentImage === 'string' ? '' : currentImage.caption;
   const currentDescription = typeof currentImage === 'string' ? '' : currentImage.description;
+  const currentCtaLink = typeof currentImage === 'string' ? '' : String(currentImage.ctaLink || '');
+  const currentCtaText = typeof currentImage === 'string' ? '' : String(currentImage.ctaText || 'Read Full Story');
+  const ctaHref = /^\/(?!\/)/.test(currentCtaLink) || /^https?:\/\//i.test(currentCtaLink) ? currentCtaLink : '';
 
   return (
     <div className="fixed inset-0 z-[9999] bg-black text-white flex items-center justify-center overflow-hidden">
@@ -217,6 +220,18 @@ const WebStoryViewer = ({ images = [], postTitle = '', author = null, date = nul
                         <p className="text-sm md:text-base text-gray-100 line-clamp-4 leading-relaxed drop-shadow-md">
                             {currentDescription}
                         </p>
+                    )}
+
+                    {ctaHref && (
+                        <div className="relative z-50 mt-4 flex justify-center">
+                            <a
+                                href={ctaHref}
+                                onClick={(e) => e.stopPropagation()}
+                                className="rounded-full bg-white px-5 py-2 text-sm font-bold text-black shadow-lg hover:bg-gray-100"
+                            >
+                                {currentCtaText}
+                            </a>
+                        </div>
                     )}
 
                     {/* "Read More" CTA (Visual Only for now) */}

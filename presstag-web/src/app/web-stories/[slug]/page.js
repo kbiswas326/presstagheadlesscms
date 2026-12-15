@@ -2,6 +2,7 @@ import React from 'react';
 import { getPostById } from '../../../lib/api';
 import { notFound, permanentRedirect } from 'next/navigation';
 import WebStoryViewer from '../../../components/WebStoryViewer';
+import { webStorySlidesOf } from '../../../lib/webStorySlides';
 import { fetchWithTenant } from '../../../lib/fetchWithTenant';
 import { buildOpenGraphImage, resolveSiteAssetUrl } from '../../../lib/seo';
 
@@ -87,15 +88,14 @@ export default async function WebStoryPage({ params }) {
     notFound(); 
   }
 
-  let storyImages = [];
-  if (post.stories && post.stories.length > 0) {
-      storyImages = post.stories.map(story => ({
-          url: story.image,
-          caption: story.title,
-          description: story.paragraph
-      }));
-  } else if (post.images && post.images.length > 0) {
-      storyImages = post.images;
+  let storyImages = webStorySlidesOf(post);
+
+  // A story with no slides saved at all still shows its cover picture, title and
+  // summary rather than an empty page.
+  if (storyImages.length === 0) {
+    const cover = post.featuredImage?.url || post.featuredImage || post.banner_image || post.coverImage;
+    if (!cover || typeof cover !== 'string') notFound();
+    storyImages = [{ url: cover, caption: post.title || '', description: post.summary || post.excerpt || '' }];
   }
 
   return (
