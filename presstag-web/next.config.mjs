@@ -1,4 +1,6 @@
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
+import { PHASE_PRODUCTION_BUILD } from 'next/constants.js';
+import { applySiteBuildEnv } from './site-build-env.mjs';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -113,4 +115,9 @@ const nextConfig = {
 
 initOpenNextCloudflareForDev();
 
-export default nextConfig;
+// The tenant and API go into the built code, so a production build must have them.
+// Local development (npm run dev) keeps its own settings.
+export default function config(phase) {
+  if (phase === PHASE_PRODUCTION_BUILD) applySiteBuildEnv();
+  return nextConfig;
+}
