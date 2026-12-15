@@ -219,6 +219,8 @@ export default async function RootLayout({ children }) {
         ) : null}
         {/* Lets readers add the site to their Home Screen (needed for alerts on iPhone). */}
         <link rel="manifest" href="/manifest.json" />
+        {/* Tells feed readers and news apps where the RSS feed is. */}
+        <link rel="alternate" type="application/rss+xml" title={config?.branding?.siteTitle || 'News'} href={siteOrigin ? `${siteOrigin}/feed` : '/feed'} />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content={config?.branding?.siteTitle || 'News'} />
