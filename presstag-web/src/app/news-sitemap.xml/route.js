@@ -1,13 +1,12 @@
 import { fetchWithTenant } from '@/lib/fetchWithTenant';
 import { buildPostUrl, buildPostUrlByStructure } from '@/lib/urlBuilder';
+import { pickNewsPosts } from '@/lib/newsSitemap.mjs';
 
 // Google News sitemap: articles published in the last 48 hours (Google reads
-// no older ones from a news sitemap). Sponsored posts and web stories stay out.
-// robots.txt points to it.
+// no older ones from a news sitemap), or the newest one when there are none.
+// Sponsored posts and web stories stay out. robots.txt points to it.
 
-const WINDOW_MS = 48 * 60 * 60 * 1000;
 const LIMIT = 200;
-const MAX_URLS = 1000;
 
 const xmlEscape = (value) =>
   String(value || '')
@@ -33,8 +32,6 @@ function resolveBaseUrl(config, requestUrl) {
   return new URL(requestUrl).origin;
 }
 
-const isWebStory = (post) => /web[\s_-]?story|^story$/i.test(String(post?.type || '').trim());
-
 export async function GET(request) {
   const [config, data] = await Promise.all([
     fetchJson('/layout-config'),
@@ -44,15 +41,11 @@ export async function GET(request) {
   const publication = String(config?.branding?.siteTitle || '').trim() || new URL(baseUrl).hostname;
   const preservePostUrls = Boolean(config?.seo?.preservePostUrls);
   const urlStructure = config?.seo?.postUrlStructure || '/{category}/{slug}';
-  const since = Date.now() - WINDOW_MS;
 
   const seen = new Set();
   const entries = [];
-  for (const post of Array.isArray(data?.posts) ? data.posts : []) {
-    if (entries.length >= MAX_URLS) break;
-    if (!post?.title || post?.sponsored === true || isWebStory(post)) continue;
+  for (const post of pickNewsPosts(data?.posts)) {
     const published = new Date(post.publishedAt || post.createdAt);
-    if (Number.isNaN(published.getTime()) || published.getTime() < since || published.getTime() > Date.now() + 5 * 60 * 1000) continue;
     const path = preservePostUrls ? buildPostUrl(post, urlStructure) : buildPostUrlByStructure(post, urlStructure);
     if (!path) continue;
     const loc = new URL(path, baseUrl).toString();
