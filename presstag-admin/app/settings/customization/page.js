@@ -1187,6 +1187,7 @@ export default function CustomizationPage() {
                                               <option value="linkedin">LinkedIn</option>
                                               <option value="whatsapp">WhatsApp</option>
                                               <option value="telegram">Telegram</option>
+                                              <option value="flipboard">Flipboard</option>
                                           </select>
                                           <input 
                                               type="text"
@@ -1230,6 +1231,7 @@ export default function CustomizationPage() {
                     { key: 'reddit', label: 'Reddit', placeholder: 'https://reddit.com/user/youruser' },
                     { key: 'whatsapp', label: 'WhatsApp', placeholder: 'https://wa.me/1234567890' },
                     { key: 'telegram', label: 'Telegram', placeholder: 'https://t.me/yourchannel' },
+                    { key: 'flipboard', label: 'Flipboard', placeholder: 'https://flipboard.com/@you/your-magazine' },
                   ];
 
                   const widgets = Array.isArray(settings.sidebar?.widgets) ? settings.sidebar.widgets : [];

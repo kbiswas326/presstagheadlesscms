@@ -88,6 +88,13 @@ const ExtraIcon = ({ platform }) => {
       </svg>
     );
   }
+  if (name === 'flipboard') {
+    return (
+      <svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" role="img"><title>Flipboard</title>
+        <path d="M2 2h20v6.67h-6.67v6.66H8.67V22H2z" />
+      </svg>
+    );
+  }
   return null;
 };
 

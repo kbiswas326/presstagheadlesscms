@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from './ArticleLink';
 import NewsletterForm from './NewsletterForm';
 import Image from 'next/image';
-import { FaFacebook, FaTwitter, FaInstagram, FaYoutube, FaLinkedin, FaTiktok, FaGlobe, FaPinterest, FaReddit, FaWhatsapp, FaTelegram } from 'react-icons/fa';
+import { FaFacebook, FaTwitter, FaInstagram, FaYoutube, FaLinkedin, FaTiktok, FaGlobe, FaPinterest, FaReddit, FaWhatsapp, FaTelegram, FaFlipboard } from 'react-icons/fa';
 import usePostStore from '../store/postStore';
 import { buildPostUrl } from '@/lib/urlBuilder';
 
@@ -440,6 +440,7 @@ const SocialLinksWidget = ({ widget }) => {
       case 'reddit': return <FaReddit size={24} />;
       case 'whatsapp': return <FaWhatsapp size={24} />;
       case 'telegram': return <FaTelegram size={24} />;
+      case 'flipboard': return <FaFlipboard size={24} />;
       default: return <FaGlobe size={24} />;
     }
   };
@@ -455,6 +456,7 @@ const SocialLinksWidget = ({ widget }) => {
       case 'reddit': return 'text-orange-600';
       case 'whatsapp': return 'text-green-500';
       case 'telegram': return 'text-sky-500';
+      case 'flipboard': return 'text-red-600';
       default: return 'text-gray-600';
     }
   };
