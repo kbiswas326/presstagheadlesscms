@@ -5,7 +5,7 @@ import { fetchWithTenant } from '../../../lib/fetchWithTenant';
 import { buildOpenGraphImage, fillTemplate, resolveSiteAssetUrl } from '../../../lib/seo';
 import { resolveTemplateId } from '../../../lib/templates';
 import { headers } from 'next/headers';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 
 export const revalidate = 120;
 
@@ -122,7 +122,10 @@ export default async function CategoryPage({ params, searchParams }) {
   ]);
   if (category === null) notFound();
   const { articles: posts, totalPages } = postsResult;
-  if (page > 1 && totalPages >= 1 && page > totalPages) notFound();
+  // Past the last page (old links, crawlers): go to the last page instead of a 404
+  if (page > 1 && totalPages >= 1 && page > totalPages) {
+    redirect(totalPages > 1 ? `/category/${encodeURIComponent(String(slug))}?page=${totalPages}` : `/category/${encodeURIComponent(String(slug))}`);
+  }
   const h = await headers();
   const templateOverride = h.get('x-template-id');
   const templateId = resolveTemplateId(templateOverride || config?.branding?.templateId);

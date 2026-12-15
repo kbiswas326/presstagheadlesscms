@@ -4,7 +4,7 @@ import { resolveTemplateId } from '../../../lib/templates';
 import { headers } from 'next/headers';
 import { fetchWithTenant } from '../../../lib/fetchWithTenant';
 import { buildOpenGraphImage, fillTemplate, resolveSiteAssetUrl } from '../../../lib/seo';
-import { notFound, permanentRedirect } from 'next/navigation';
+import { notFound, permanentRedirect, redirect } from 'next/navigation';
 
 async function getLayoutConfig() {
   try {
@@ -155,7 +155,11 @@ export default async function TagPage({ params, searchParams }) {
   const tagKey = tag._id ? String(tag._id) : decodedSlug;
   const urlStructure = config?.seo?.postUrlStructure || '/{category}/{slug}';
   const { articles: posts, totalPages } = await getTagPosts(tagKey, page);
-  if (page > 1 && totalPages >= 1 && page > totalPages) notFound();
+  // Past the last page (old links, crawlers): go to the last page instead of a 404
+  if (page > 1 && totalPages >= 1 && page > totalPages) {
+    const base = `/tags/${encodeURIComponent(decodedSlug)}`;
+    redirect(totalPages > 1 ? `${base}?page=${totalPages}` : base);
+  }
 
   const title = decodedSlug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 

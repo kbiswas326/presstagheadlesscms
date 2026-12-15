@@ -2,7 +2,7 @@ import React from 'react';
 import TemplateListing from '../../../components/TemplateListing';
 import { fetchWithTenant } from '../../../lib/fetchWithTenant';
 import { buildOpenGraphImage, fillTemplate, resolveSiteAssetUrl } from '../../../lib/seo';
-import { notFound, permanentRedirect } from 'next/navigation';
+import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { resolveTemplateId } from '../../../lib/templates';
 import { headers } from 'next/headers';
 
@@ -141,7 +141,11 @@ export default async function TagPage({ params, searchParams }) {
 
   const tagKey = tag._id ? String(tag._id) : decodedSlug;
   const { articles: posts, totalPages } = await getTagPosts(tagKey, page);
-  if (page > 1 && totalPages >= 1 && page > totalPages) notFound();
+  // Past the last page (old links, crawlers): go to the last page instead of a 404
+  if (page > 1 && totalPages >= 1 && page > totalPages) {
+    const base = `/tag/${encodeURIComponent(decodedSlug)}`;
+    redirect(totalPages > 1 ? `${base}?page=${totalPages}` : base);
+  }
   const h = await headers();
   const templateOverride = h.get('x-template-id');
   const templateId = resolveTemplateId(templateOverride || config?.branding?.templateId);

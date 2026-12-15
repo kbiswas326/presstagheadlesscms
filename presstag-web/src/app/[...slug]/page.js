@@ -71,12 +71,29 @@ async function getCategoryBySlug(slug) {
   return null;
 }
 
+async function getTagBySlug(slug) {
+  try {
+    const res = await fetchWithTenant(`/tags/by-slug/${encodeURIComponent(String(slug))}`, { next: { revalidate: 3600 } });
+    if (res.ok) return res.json();
+  } catch {}
+  return null;
+}
+
+// Old-site topic pages (/topic/andre-agassi) are the new site's tag pages.
+const LEGACY_TOPIC_PREFIXES = new Set(['topic', 'topics']);
+
 // The old site showed a category at /cricket (and /cricket/news, /football/transfer-news);
 // the new site shows it at /category/<slug>. Returns the new address, or '' if none.
-async function legacySectionRedirect(slugParts) {
+// Old-site topic pages (/topic/x) go to the tag page, or home if there is no such tag.
+async function legacySectionRedirect(slugParts, tagPrefix = 'tag') {
   const parts = slugParts.map((p) => {
     try { return decodeURIComponent(String(p)).toLowerCase(); } catch { return String(p).toLowerCase(); }
   });
+  if (parts.length === 2 && LEGACY_TOPIC_PREFIXES.has(parts[0])) {
+    const tag = await getTagBySlug(parts[1]);
+    if (tag && (tag.slug || tag._id)) return `/${tagPrefix}/${encodeURIComponent(String(tag.slug || parts[1]))}`;
+    return '/';
+  }
   const candidates = [];
   if (parts.length === 1) candidates.push(parts[0]);
   if (parts.length === 2) {
@@ -91,6 +108,46 @@ async function legacySectionRedirect(slugParts) {
   }
   if (parts.length === 1 && LEGACY_LISTING_PATHS.has(parts[0])) return '/';
   return '';
+}
+
+// Clean up a slug the way the old site wrote them: lower case, only letters, digits
+// and single hyphens. Turns "arsenal-vs-man-utd:-preview,-lineups" and slugs with a
+// stray "\uFFFC" (object replacement character pasted from apps) into a real slug.
+function cleanSlug(raw) {
+  let s = String(raw || '');
+  try { s = decodeURIComponent(s); } catch {}
+  // Text decoded twice by the old site ("Ã¶" for "ö", "ï¿¼" for U+FFFC): undo it
+  if (/[\u00c2-\u00ef][\u0080-\u00bf]/.test(s)) {
+    try { s = decodeURIComponent(escape(s)); } catch {}
+  }
+  return s
+    .replace(/\ufffc/g, '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+// Slugs to try when the address as written finds no post. Old multi-page articles
+// (/football/some-article/2) and slugs with stray characters point at a real post.
+function fallbackSlugs(slugParts) {
+  const parts = slugParts.map((p) => String(p || '')).filter(Boolean);
+  const tried = new Set([parts[parts.length - 1]]);
+  const out = [];
+  const add = (slug) => {
+    const value = String(slug || '');
+    if (!value || value.length < 3 || tried.has(value)) return;
+    tried.add(value);
+    out.push(value);
+  };
+  const last = parts[parts.length - 1] || '';
+  const pageNumber = parts.length >= 2 && /^\d{1,3}$/.test(last);
+  const base = pageNumber ? parts[parts.length - 2] : last;
+  if (pageNumber) add(base);
+  add(cleanSlug(base));
+  return out.slice(0, 3);
 }
 
 async function getPostByPreviousSlug(slug) {
@@ -377,6 +434,7 @@ export default async function CatchAllPostPage({ params }) {
     }
     notFound();
   }
+  const tagPrefixForLegacy = (cfg) => (String(cfg?.seo?.tagPrefix || 'tag').trim() === 'tags' ? 'tags' : 'tag');
 
   const [layoutConfig, initialPost] = await Promise.all([
     fetchWithTenant('/layout-config', { next: { revalidate: 60 } })
@@ -430,8 +488,19 @@ if (!post) {
       : (preservePostUrls ? buildPostUrl(oldPost, urlStructure) : buildPostUrlByStructure(oldPost, urlStructure));
     if (canonicalPath) permanentRedirect(canonicalPath);
   }
-  // Old section address (e.g. /cricket): permanent redirect to the category page
-  const sectionTarget = await legacySectionRedirect(slugParts);
+  // Old multi-page article (/cricket/some-article/2) or a slug with stray characters:
+  // send the reader to the article itself.
+  for (const altSlug of fallbackSlugs(slugParts)) {
+    const altPost = (await getPostBySlug(altSlug)) || (await getPostByPreviousSlug(altSlug));
+    if (!altPost) continue;
+    const urlStructure = layoutConfig?.seo?.postUrlStructure || '/{category}/{slug}';
+    const altPath = isCustomPageType(altPost?.type)
+      ? (preservePostUrls ? buildPageUrl(altPost, pageUrlStructure) : buildPageUrlByStructure(altPost, pageUrlStructure))
+      : (preservePostUrls ? buildPostUrl(altPost, urlStructure) : buildPostUrlByStructure(altPost, urlStructure));
+    if (altPath && normalizePath(altPath) !== normalizePath(`/${slugParts.join('/')}`)) permanentRedirect(altPath);
+  }
+  // Old section address (e.g. /cricket) or topic page (/topic/x): permanent redirect
+  const sectionTarget = await legacySectionRedirect(slugParts, tagPrefixForLegacy(layoutConfig));
   if (sectionTarget) permanentRedirect(sectionTarget);
   notFound();
 }

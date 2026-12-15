@@ -72,6 +72,13 @@ function legacyRedirect(pathname) {
   // WordPress-style paging: /page/2, /cricket/page/3 -> first page of that listing
   const paged = pathname.match(/^(.*?)\/page\/\d+\/?$/i);
   if (paged) return paged[1] || "/";
+  // Old date archives: /2023/03/01, /2022/05 -> home (the new site has no date pages)
+  if (/^\/(19|20)\d{2}(\/\d{1,2}){0,2}\/?$/.test(pathname)) return "/";
+  // The old site's book shop (WooCommerce): no new equivalent -> home
+  if (/^\/(product-tag|product-category|product|shop|cart|checkout|my-account|sports-book-store)(\/|$)/i.test(pathname)) return "/";
+  // Old app links: /football/home, /football/score/home -> the section (then its category page)
+  const sectionHome = pathname.match(/^\/([a-z0-9-]+)\/(score\/)?home\/?$/i);
+  if (sectionHome) return "/" + sectionHome[1];
   // Icons phones and browsers ask for by name
   if (/^\/apple-touch-icon(-precomposed)?(-\d+x\d+)?\.png$/i.test(pathname)) return "/favicon.ico";
   return "";
