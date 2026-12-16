@@ -2,7 +2,8 @@
 // The live-updates part of a live blog, drawn exactly like Classic's, for the
 // templates other than Classic. The page around it (title, featured image,
 // byline, sidebar, tags, author, Read More) is the template's own article
-// design. It checks for new updates every 20 seconds, as Classic does.
+// design. It checks for new updates every 20 seconds, as Classic does. The
+// opening text carries the editor's Read Also boxes, as an article's does.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Script from 'next/script';
 import { FaMapPin, FaSync } from 'react-icons/fa';
@@ -11,6 +12,7 @@ import { fetchWithTenant } from '@/lib/fetchWithTenant';
 import repairFigures from '@/lib/repairFigures';
 import cleanPastedHtml from '@/lib/cleanPastedHtml';
 import wrapTables from '@/lib/wrapTables';
+import LiveIntro from './LiveIntro';
 
 const fixHtml = (html) => wrapTables(repairFigures(cleanPastedHtml(String(html || '').replace(/http:\/\/localhost:5000/g, 'http://localhost:5001'))));
 
@@ -27,7 +29,7 @@ const stamp = (timestamp) => {
   return `${formatInTimeZone(date, 'Asia/Kolkata')} IST • ${formatInTimeZone(date, 'UTC')} GMT`;
 };
 
-export default function LiveUpdates({ post, proseClass = '' }) {
+export default function LiveUpdates({ post, proseClass = '', readAlso = [] }) {
   const [live, setLive] = useState(post);
   const rootRef = useRef(null);
   useEffect(() => { setLive(post); }, [post]);
@@ -93,7 +95,7 @@ export default function LiveUpdates({ post, proseClass = '' }) {
       {hasTwitter ? <Script src="https://platform.twitter.com/widgets.js" strategy="lazyOnload" /> : null}
       {hasInstagram ? <Script src="https://www.instagram.com/embed.js" strategy="lazyOnload" /> : null}
 
-      {content ? <div className={`${proseClass} mb-12`} dangerouslySetInnerHTML={{ __html: fixHtml(content) }} /> : null}
+      <LiveIntro html={content ? fixHtml(content) : ''} readAlso={readAlso} className={proseClass} />
 
       <div className={`pt-8 mt-8 ${isLive ? 'border-t-2' : 'border-t-4 border-gray-900'}`} style={isLive ? { borderTopColor: 'var(--primary-color)' } : undefined}>
         <AdSpot position="article_top" />

@@ -35,6 +35,9 @@ import { countInternalExternalLinks } from '../../../../../utils/linkAnalysis';
 import { includesNormalized, keywordDensity, slugifyForMatch } from '../../../../../utils/seoMatch';
 import { isSlugLocked, isCustomSlug, PUBLISHED_SLUG_NOTE } from '../../../../../utils/postSlug';
 import ExcludeFromHomepageToggle from '../../../../../components/ExcludeFromHomepageToggle';
+import ReadAlsoPicker, { nextParagraphFor } from '../../../../../components/ReadAlsoPicker';
+import LinkSuggestions from '../../../../../components/LinkSuggestions';
+import { toReadAlsoItem } from '../../../../../lib/linkTools';
 import setupCaptionEnter from '../../../../../lib/captionEnter';
 
 
@@ -167,6 +170,8 @@ export default function LiveBlogEditorPage() {
   const [categories, setCategories] = useState([]);
   const [primaryCategory, setPrimaryCategory] = useState('');
   const [tags, setTags] = useState([]);
+  // Read Also links shown inside the opening text (Properties > Read Also)
+  const [readAlso, setReadAlso] = useState([]);
 
   // multi-select dropdowns
   const [showAuthorDropdown, setShowAuthorDropdown] = useState(false);
@@ -259,6 +264,7 @@ useEffect(() => {
         setPrimaryCategory(id ? String(id) : '');
       }
       setTags((post.tags || []).map(t => t._id || t));
+      setReadAlso(Array.isArray(post.readAlso) ? post.readAlso : []);
 
       setFeaturedImage(post.featuredImage || null);
 
@@ -560,6 +566,7 @@ const buildPayload = (status) => ({
   categories,
   primary_category: primaryCategory ? [primaryCategory] : [],
   tags,
+  readAlso,
 
   status,
   publishDate,
@@ -820,6 +827,7 @@ const handlePublish = async () => {
         setPrimaryCategory(id ? String(id) : '');
       }
       setTags((refreshed.tags || []).map(t => t._id || t));
+      setReadAlso(Array.isArray(refreshed.readAlso) ? refreshed.readAlso : []);
       setFeaturedImage(refreshed.featuredImage || null);
       setLiveStatus(refreshed.isLive ? "live" : "stopped");
       setUpdates(normalizeLiveUpdates(refreshed.liveUpdates || []));
@@ -1358,6 +1366,7 @@ const sortedUpdates = [...updates].sort(
             {activeTab === 'properties' && (
               <div className="space-y-6">
                 <ExcludeFromHomepageToggle checked={excludeFromHomepage} onChange={setExcludeFromHomepage} isDark={isDark} />
+                <ReadAlsoPicker value={readAlso} onChange={setReadAlso} isDark={isDark} postId={postId} tags={tags} content={content} />
                 <div>
                   <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>Publish Date</label>
                   <input type="date" className={`w-full mt-2 p-2 rounded-lg border ${isDark ? "bg-gray-800 border-white/10 text-white" : "bg-white border-gray-100 text-gray-900"}`} value={publishDate} onChange={(e) => setPublishDate(e.target.value)} />
@@ -1798,6 +1807,22 @@ const sortedUpdates = [...updates].sort(
                 ))}
               </div>
             </div>
+
+            {/* Tag and link suggestions, as in the article editor. Tag names are
+                looked for in the title, the opening text and every update;
+                links can only go into the opening text. */}
+            <LinkSuggestions
+              title={[title, ...updates.map((u) => `${u?.title || ''} ${String(u?.content || '').replace(/<[^>]*>/g, ' ')}`)].join('\n')}
+              content={content}
+              setContent={setContent}
+              tags={tags}
+              availableTags={availableTags}
+              onAddTag={(id) => setTags((prev) => (prev.includes(id) ? prev : [...prev, id]))}
+              onAddReadAlso={(p) => setReadAlso((prev) => (prev.some((i) => String(i?.post?._id) === String(p._id)) ? prev : [...prev, toReadAlsoItem(p, nextParagraphFor(prev))]))}
+              readAlsoIds={readAlso.map((i) => i?.post?._id)}
+              postId={postId}
+              isDark={isDark}
+            />
 
           </div>
         </div>

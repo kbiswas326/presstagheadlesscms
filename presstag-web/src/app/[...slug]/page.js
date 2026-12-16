@@ -630,7 +630,7 @@ if (!post) {
   // Classic keeps its own gallery and live blog pages; the other templates use
   // their article design around the pictures or the live updates.
   if (isGallery && templateId === 'classic') return <GalleryClient post={post} templateId={templateId} tagPrefix={tagPrefix} />;
-  if (isLiveBlog && templateId === 'classic') return <LiveBlogViewer post={post} tagPrefix={tagPrefix} templateId={templateId} />;
+  if (isLiveBlog && templateId === 'classic') return <LiveBlogViewer post={post} tagPrefix={tagPrefix} templateId={templateId} readAlso={readAlso} />;
 
   const formattedDate = formatPublishDateTime(
     post.publishDate,

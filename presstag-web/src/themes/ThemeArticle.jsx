@@ -20,6 +20,7 @@ import { galleryOf } from '@/lib/galleryImages';
 import { getImageUrl } from '../lib/imageHelper';
 import { Pic, LABELS, postHref, postKey, categoryLabel, shortDate, authorName } from './kit';
 import SponsoredLabel from '../components/SponsoredLabel';
+import LiveBadge from '../components/LiveBadge';
 
 const catName = (cat) => String(cat?.name || cat?.title || cat?.slug || '').replace(/Ã—/g, '').replace(/×/g, '').trim();
 const catHref = (cat) => `/category/${cat?.slug || cat?.name || cat?.title || ''}`;
@@ -147,8 +148,12 @@ export default function ThemeArticle(props) {
   // Modern puts the byline and share buttons under the picture.
   const bylineUnder = tpl === 'modern';
 
-  const categories = cats.length ? (
+  // A live blog that is still running gets the red LIVE mark before its
+  // categories; once the editor ends it (isLive false) the mark goes.
+  const showLive = kind === 'live' && post?.isLive === true;
+  const categories = (cats.length || showLive) ? (
     <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 ${centered ? 'justify-center' : ''}`}>
+      <LiveBadge live={showLive} />
       {cats.map((c, i) => <Link key={i} href={catHref(c)} className={s.cat}>{catName(c)}</Link>)}
     </div>
   ) : null;
@@ -257,7 +262,7 @@ export default function ThemeArticle(props) {
 
   // Live blogs keep Classic's updates area; galleries show their pictures.
   const body = kind === 'live' ? (
-    <LiveUpdates post={post} proseClass={PROSE} />
+    <LiveUpdates post={post} proseClass={PROSE} readAlso={props.readAlso} />
   ) : kind === 'gallery' ? (
     <GalleryViewer {...galleryOf(post)} proseClass={PROSE} />
   ) : (

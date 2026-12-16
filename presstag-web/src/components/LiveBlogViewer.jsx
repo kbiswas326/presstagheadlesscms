@@ -15,9 +15,11 @@ import repairFigures from '@/lib/repairFigures';
 import cleanPastedHtml from '@/lib/cleanPastedHtml';
 import wrapTables from '@/lib/wrapTables';
 import StickyRail from '../themes/StickyRail';
+import LiveBadge from './LiveBadge';
+import LiveIntro from './LiveIntro';
 
 
-const LiveBlogViewer = ({ post, tagPrefix = 'tag', templateId = 'classic' }) => {
+const LiveBlogViewer = ({ post, tagPrefix = 'tag', templateId = 'classic', readAlso = [] }) => {
     const [livePost, setLivePost] = useState(post);
     const embedsRootRef = useRef(null);
     const [readMorePosts, setReadMorePosts] = useState([]);
@@ -426,15 +428,7 @@ const LiveBlogViewer = ({ post, tagPrefix = 'tag', templateId = 'classic' }) => 
                             </nav>
 
                             <div className="flex flex-wrap gap-2 mb-4 items-center">
-                                {isLive ? (
-                                    <div className="flex items-center gap-2 mr-1">
-                                        <span className="relative flex h-2 w-2">
-                                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-600 opacity-75"></span>
-                                            <span className="relative inline-flex rounded-full h-2 w-2 bg-red-600"></span>
-                                        </span>
-                                        <span className="text-red-600 font-bold uppercase tracking-wider text-xs">Live Blog</span>
-                                    </div>
-                                ) : null}
+                                <LiveBadge live={isLive} className="mr-1" />
 
                                 {categories && categories.length > 0 ? (
                                     categories.map((cat, index) => (
@@ -526,13 +520,12 @@ const LiveBlogViewer = ({ post, tagPrefix = 'tag', templateId = 'classic' }) => 
                              <div className="flex-1 min-w-0">
                                 
                                 {/* 1. Main Content (Before Updates) */}
-                                {content && (
-                                    <div 
-                                        className={`prose prose-lg max-w-none ${isEditorial ? '' : inter.className} prose-headings:font-sans prose-headings:text-gray-900 prose-img:rounded-xl prose-a:text-[var(--primary-color)] mb-12`}
-                                        style={{ '--tw-prose-links': 'var(--primary-color)' }}
-                                        dangerouslySetInnerHTML={{ __html: wrapTables(repairFigures(cleanPastedHtml(content.replace(/http:\/\/localhost:5000/g, 'http://localhost:5001')))) }}
-                                    />
-                                )}
+                                <LiveIntro
+                                    html={content ? wrapTables(repairFigures(cleanPastedHtml(content.replace(/http:\/\/localhost:5000/g, 'http://localhost:5001')))) : ''}
+                                    readAlso={readAlso}
+                                    className={`prose prose-lg max-w-none ${isEditorial ? '' : inter.className} prose-headings:font-sans prose-headings:text-gray-900 prose-img:rounded-xl prose-a:text-[var(--primary-color)]`}
+                                    style={{ '--tw-prose-links': 'var(--primary-color)' }}
+                                />
 
                                 {/* 2. Live Updates Section */}
                                 <div
