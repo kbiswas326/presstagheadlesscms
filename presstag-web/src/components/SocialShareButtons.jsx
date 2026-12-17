@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback } from 'react';
+import GoogleFavoritesButton from './GoogleFavoritesButton';
 
 const Icon = ({ title, children }) => (
   <svg
@@ -55,7 +56,7 @@ const openPopup = (url) => {
   );
 };
 
-export default function SocialShareButtons({ title = '', url: urlProp = '', showLabel = true, size = 20 }) {
+export default function SocialShareButtons({ title = '', url: urlProp = '', showLabel = true, size = 20, favorites = true }) {
   const getUrl = useCallback(() => {
     if (urlProp) return String(urlProp);
     if (typeof window === 'undefined') return '';
@@ -102,7 +103,8 @@ export default function SocialShareButtons({ title = '', url: urlProp = '', show
   }, [getUrl]);
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
+      {favorites && <GoogleFavoritesButton />}
       {showLabel && <span className="text-gray-500 font-medium text-sm hidden sm:block">Share On:</span>}
       <button
         type="button"

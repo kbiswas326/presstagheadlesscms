@@ -3,6 +3,7 @@
 // in Admin > Customization, the same place the footer reads them from.
 import { fetchLayoutConfig } from '../lib/fetchWithTenant';
 import { LABELS, Newsletter } from './kit';
+import GoogleFavoritesButton from '../components/GoogleFavoritesButton';
 
 const Icon = ({ title, children }) => (
   <svg
@@ -151,6 +152,7 @@ export default async function FollowNewsletter({ tpl, stack = false, newsletter 
                 </a>
               ))}
             </div>
+            <GoogleFavoritesButton className="mt-3" />
           </div>
         ) : null}
         {newsletter ? (
